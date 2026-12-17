@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE INDEX]
+   Hoja de estilos específica para la sección/página 'index'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA PÁGINA PRINCIPAL (POKÉMON)
    Degradados por tipo Pokémon
@@ -15,7 +20,7 @@
   padding: var(--spacing-lg);
   border-radius: var(--radius-lg);
   border: 1px solid var(--c-border);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px);
   overflow: visible !important; /* Allow search results to leak out */
 }
 
@@ -27,6 +32,7 @@
   overflow: visible !important;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 991px) {
   .team-row {
     grid-template-columns: repeat(3, 1fr);
@@ -135,7 +141,7 @@
 .team-slot .team-sprite {
   width: 80px; /* Ancho del sprite - MODIFICAR para cambiar tamaño */
   height: 80px; /* Alto del sprite */
-  image-rendering: pixelated; /* Mantiene estilo pixel-art */
+ /* Mantiene estilo pixel-art */
   margin-bottom: var(--spacing-sm);
 }
 
@@ -288,7 +294,7 @@
   padding: var(--spacing-lg);
   border-radius: var(--radius-lg);
   border: 1px solid var(--c-border);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px);
 }
 
 .team-stats table {
@@ -354,7 +360,7 @@
 #teamEditSprite {
   width: 160px;
   height: 160px;
-  image-rendering: pixelated; /* Consistent with other sprites */
+ /* Consistent with other sprites */
 }
 
 .team-edit-grid {

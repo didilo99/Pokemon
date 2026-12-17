@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+    <link rel="preconnect" href="https://pokeapi.co" crossorigin />
+    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
+    <link rel="dns-prefetch" href="https://pokeapi.co" />
+    <title>Preguntas Frecuentes (FAQ) — Pokédex</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
+    <link rel="stylesheet" href="../assets/css/cookies.css" />
+    <link rel="stylesheet" href="../assets/css/legal.css" />
+    <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
+
+    <script src="../assets/js/security.js"></script>
+    <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/i18n.js"></script>
+    <link rel="stylesheet" href="../assets/css/a11y.css" />
+    <script src="../assets/js/a11y.js" defer></script>
+    <script src="../assets/js/cookies.js" defer></script>
+    <script
+      src="https://unpkg.com/lucide@latest"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      .legal-main {
+        width: 100%;
+        max-width: 1240px;
+        width: 100%;
+        margin: 2rem auto 4rem;
+        padding: 0 1.25rem;
+        box-sizing: border-box;
+      }
+      .faq-card {
+        background: var(--c-bg-lighter, #232c42);
+        border: 1px solid var(--c-border, #4d5d80);
+        border-radius: 1.25rem;
+        padding: 2.25rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .faq-category-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #818cf8;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+      }
+      .faq-category-title:first-child {
+        margin-top: 0;
+      }
+      .faq-item {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 1.15rem 0;
+        box-sizing: border-box;
+      }
+      .faq-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .faq-question {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+        padding: 0;
+        gap: 1rem;
+        word-break: break-word;
+      }
+      .faq-question svg {
+        width: 20px;
+        height: 20px;
+        color: #818cf8;
+        transition: transform 0.25s ease;
+        flex-shrink: 0;
+      }
+      .faq-question[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+      }
+      .faq-answer {
+        font-size: 0.95rem;
+        color: var(--c-text-muted, #bfcad9);
+        line-height: 1.65;
+        padding-top: 0.85rem;
+        margin: 0;
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+      [data-theme="light"] .faq-card {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      }
+      [data-theme="light"] .faq-question {
+        color: #0f172a;
+      }
+      [data-theme="light"] .faq-category-title {
+        color: #4f46e5;
+        border-bottom-color: rgba(79, 70, 229, 0.15);
+      }
+      [data-theme="light"] .faq-item {
+        border-bottom-color: #f1f5f9;
+      }
+    </style>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
+  </head>
+
+  <body class="v2-theme">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <!-- Cabecera -->
+    <header>
+      <div class="dex-top">
+        <div class="inner container-fluid">
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="../index.html" class="brand">
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
+              <h1 class="title mb-0" data-i18n="legal.nav_faq">Preguntas Frecuentes</h1>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+              <div class="dropdown d-inline-block">
+                <button
+                  class="btn btn-sm dropdown-toggle dex-select d-flex align-items-center gap-2"
+                  type="button"
+                  id="langDropdown"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <img
+                    id="currentFlag"
+                    src="../assets/img/flags/espana.png"
+                    alt="ES"
+                    width="20"
+                    height="20"
+                  />
+                  <span id="currentLangLabel">ES</span>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end dex-dropdown-menu"
+                  aria-labelledby="langDropdown"
+                >
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="es"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/espana.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Español</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="en"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/reino-unido.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      English</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="fr"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/francia.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Français</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="de"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/alemania.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Deutsch</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="it"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/italia.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Italiano</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="pt"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/portugal.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Português</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="ja"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/japon.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      日本語</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="zh-tw"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/china.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      中文</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
+          <nav class="dex-nav">
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- Mundo Pokémon -->
+            <li class="nav-item dropdown d-inline-block">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="mundoDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                data-i18n="footer.nav_world"
+              >
+                Mundo Pokémon
+              </a>
+              <ul
+                class="dropdown-menu dex-dropdown-menu"
+                aria-labelledby="mundoDropdown"
+              >
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="../index.html"
+                    data-i18n="nav.pokemon"
+                    >Pokémon</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="regions.html"
+                    data-i18n="nav.regions"
+                    >Regiones</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="generations.html"
+                    data-i18n="nav.generations"
+                    >Generaciones</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="locations.html"
+                    data-i18n="nav.locations"
+                    >Localizaciones</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="breeding.html"
+                    data-i18n="nav.breeding"
+                    >Crianza</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="habitats.html"
+                    data-i18n="nav.habitats"
+                    >Hábitats</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="shapes.html"
+                    data-i18n="nav.shapes"
+                    >Formas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="capture-calculator.html"
+                    data-i18n="nav.capture_calc"
+                    >Calculadora de Captura</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <!-- Combate -->
+            <li class="nav-item dropdown d-inline-block">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="combateDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                data-i18n="footer.nav_combat"
+              >
+                Combate
+              </a>
+              <ul
+                class="dropdown-menu dex-dropdown-menu"
+                aria-labelledby="combateDropdown"
+              >
+                <li><a class="dropdown-item" href="battle.html" data-i18n="nav.battle">Simulador de Combate</a></li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="moves.html"
+                    data-i18n="nav.moves"
+                    >Movimientos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="abilities.html"
+                    data-i18n="nav.abilities"
+                    >Habilidades</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="types.html"
+                    data-i18n="nav.types"
+                    >Tabla de Tipos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="natures.html"
+                    data-i18n="nav.natures"
+                    >Naturalezas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="machines.html"
+                    data-i18n="nav.machines"
+                    >Máquinas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="contests.html"
+                    data-i18n="nav.contests"
+                    >Concursos</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <!-- Colección -->
+            <li class="nav-item dropdown d-inline-block">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="coleccionDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                data-i18n="footer.nav_collection"
+              >
+                Colección
+              </a>
+              <ul
+                class="dropdown-menu dex-dropdown-menu"
+                aria-labelledby="coleccionDropdown"
+              >
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="items.html"
+                    data-i18n="nav.items"
+                    >Objetos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="berries.html"
+                    data-i18n="nav.berries"
+                    >Bayas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="games.html"
+                    data-i18n="nav.games"
+                    >Juegos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="cards.html"
+                    data-i18n="nav.cards"
+                    >Cartas TCG</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="tcg-sets.html"
+                    data-i18n="nav.tcg_sets"
+                    >Sets TCG</a
+                  >
+                </li>
+                <li><a class="dropdown-item" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="my-album.html"
+                    data-i18n="nav.my_album"
+                    >Mi Álbum</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="legal-main">
+      <!-- Hero -->
+      <section class="legal-hero">
+        <div class="legal-badge">
+          <i data-lucide="help-circle"></i>
+          <span data-i18n="legal.last_updated">Actualizado: Noviembre 2026</span>
+        </div>
+        <h2 class="legal-hero-title">Preguntas Frecuentes (FAQ)</h2>
+        <p class="legal-hero-desc">
+          Respuestas claras a las dudas más habituales sobre las herramientas, el simulador de combates, la privacidad y el funcionamiento técnico de la Pokédex.
+        </p>
+      </section>
+
+      <!-- Navegación entre páginas legales y de sistema -->
+      <nav class="legal-nav-tabs" aria-label="Secciones legales">
+        <a href="aviso-legal.html" class="legal-tab-link">
+          <i data-lucide="scale"></i>
+          <span data-i18n="legal.nav_notice">Aviso Legal</span>
+        </a>
+        <a href="politica-privacidad.html" class="legal-tab-link">
+          <i data-lucide="shield-check"></i>
+          <span data-i18n="legal.nav_privacy">Política de Privacidad</span>
+        </a>
+        <a href="politica-cookies.html" class="legal-tab-link">
+          <i data-lucide="cookie"></i>
+          <span data-i18n="legal.nav_cookies">Política de Cookies</span>
+        </a>
+        <a href="faq.html" class="legal-tab-link active">
+          <i data-lucide="help-circle"></i>
+          <span data-i18n="legal.nav_faq">Preguntas Frecuentes</span>
+        </a>
+      </nav>
+
+      <!-- FAQ Acordeón Principal -->
+      <section class="faq-card">
+        <div class="faq-list">
+          <!-- SECCIÓN: COMBATE Y ARENA -->
+          <h3 class="faq-category-title">
+            <i data-lucide="swords"></i>
+            <span data-i18n="faq_page.c1">Simulador de Combate y Estrategia</span>
+          </h3>
+
+          <!-- Item 1: Modo Servidor Seguro del Combate -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q1">¿Cómo funciona el "Modo Servidor Seguro" en el Simulador de Combate?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              En el Simulador de Combate, el <strong>Modo Servidor Seguro</strong> mantiene en el servidor (a través de una sesión efímera en <code>battle_api.php</code>) la información oculta del equipo rival (movimientos que aún no ha usado, estadísticas base, EVs y objeto equipado). De este modo, es imposible ver las sorpresas de la IA inspeccionando el código en las herramientas de desarrollador del navegador, reproduciendo con total fidelidad la niebla de guerra de un combate competitivo oficial. Si el servidor no está disponible, el motor conmuta automáticamente al Modo Local sin interrumpir la partida.
+            </div>
+          </div>
+
+          <!-- Item 2: Megaevolución y Dinamax -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q2">¿Puedo usar la Megaevolución y el Dinamax en el mismo combate?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              Sí, puedes activar ambas mecánicas a lo largo del combate, pero siguiendo las reglas canónicas: no puedes Megaevolucionar y Dinamaxizar al mismo Pokémon a la vez. Además, la Megaevolución perdura durante todo el combate para esa criatura, mientras que el Dinamax tiene un límite estricto de 3 turnos antes de que el Pokémon regrese a su tamaño habitual y sus ataques vuelvan a ser convencionales.
+            </div>
+          </div>
+
+          <!-- Item 3: IA y Niveles de Dificultad -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q3">¿Qué diferencia hay entre los niveles de dificultad de la Inteligencia Artificial?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              En nivel <strong>Fácil</strong>, el rival escoge movimientos con cierta aleatoriedad y rara vez cambia. En <strong>Normal</strong>, evalúa el daño directo y suele atacar con efectividad elemental. En <strong>Difícil (Táctico VGC)</strong>, la IA utiliza un árbol de decisión heurístico avanzado: anticipa si vas a cambiar para absorber daño, calcula coberturas de tipos, preserva a sus atacantes principales con cambios estratégicos y activa transformaciones en momentos clave.
+            </div>
+          </div>
+
+          <!-- Item 4: Climas y Terrenos -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q4">¿Cómo afectan los Climas y Terrenos al daño y a los movimientos?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              El motor reproduce la normativa oficial: el <em>Sol</em> incrementa el daño de Fuego (+50%) y reduce Agua (-50%), mientras que la <em>Lluvia</em> hace lo inverso. La <em>Tormenta de Arena</em> daña al final de cada turno a Pokémon que no sean Roca, Tierra o Acero y aumenta la Defensa Especial de tipo Roca un 50%. En cuanto a los <em>Terrenos</em>, por ejemplo, el <strong>Terreno Eléctrico</strong> impide que los Pokémon en tierra se duerman y el <strong>Terreno Psíquico</strong> bloquea movimientos con prioridad rivales como <em>Ataque Rápido</em> o <em>Golpe Bajo</em>.
+            </div>
+          </div>
+
+          <!-- SECCIÓN: CAPTURA, CRIANZA Y ESTADÍSTICAS -->
+          <h3 class="faq-category-title">
+            <i data-lucide="target"></i>
+            <span data-i18n="faq_page.c2">Herramientas, Captura y Colecciones</span>
+          </h3>
+
+          <!-- Item 5: Fórmulas de Captura Gen I vs Gen IX -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q5">¿Por qué la Calculadora de Captura me da un número diferente al de la 1ª Generación?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              Porque las matemáticas oficiales cambiaron con los años. En los juegos de Game Boy (Rojo, Azul, Amarillo) la fórmula tenía limitaciones de memoria y un fallo donde la Master Ball podía llegar a fallar en condiciones anómalas. En la 3ª Generación se introdujo el sistema moderno de 4 sacudidas independientes (shakes), y en la 5ª Generación se añadió la Captura Crítica. Nuestra calculadora utiliza los algoritmos exactos de la 8ª y 9ª Generación.
+            </div>
+          </div>
+
+          <!-- Item 6: Colección Mi Álbum y Caché -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q6">¿Qué ocurre con las cartas guardadas en "Mi Álbum" si borro el historial de mi navegador?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              Si borras las "cookies y datos de sitios web" de tu navegador, el almacenamiento local se limpiará. Por eso, te recomendamos encarecidamente pulsar el botón <strong>"Exportar Colección"</strong> en Mi Álbum para descargar un archivo <code>.json</code> de respaldo en tu ordenador o móvil, el cual podrás restaurar en cualquier instante con la opción "Importar".
+            </div>
+          </div>
+
+          <!-- Item 7: Naturalezas y Rendimiento Competitivo -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q7">¿Todas las naturalezas alteran las estadísticas?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              No todas. De las 25 naturalezas existentes, 20 aumentan una estadística un +10% y disminuyen otra un -10%. Existen 5 naturalezas llamadas <strong>neutras</strong> (Fuerte, Dócil, Tímida, Rara y Seria) que aumentan y disminuyen la misma estadística simultáneamente, por lo que su impacto neto en combate es del 0% de variación.
+            </div>
+          </div>
+
+          <!-- Item 12: Simulador de Apertura de Sobres TCG -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q12">¿Cómo funciona el Simulador de Apertura de Sobres TCG y se guardan las cartas en "Mi Álbum"?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              El simulador (<a href="pack-simulator.html">Abrir sobres Pokémon</a>) reproduce la apertura de sobres oficiales con probabilidades de rareza, estado de conservación de las cartas y estimación de valor. Las cartas que consigas pueden añadirse directamente a tu colección en <a href="my-album.html">Mi Álbum</a> para llevar un registro completo.
+            </div>
+          </div>
+
+          <!-- SECCIÓN: SISTEMA, DATOS Y PRIVACIDAD -->
+          <h3 class="faq-category-title">
+            <i data-lucide="shield-check"></i>
+            <span data-i18n="faq_page.c3">Sistema, Rendimiento y Privacidad</span>
+          </h3>
+
+          <!-- Item 8: Conexión y Modo Offline -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q8">¿Necesito conexión a internet constante para usar la aplicación?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              No para la mayoría de herramientas. La aplicación guarda las fichas de datos matemáticos, tipos y especies en el almacenamiento interno de tu navegador (IndexedDB). Una vez consultadas, las calculadoras, tablas y simuladores siguen funcionando incluso si te quedas sin conexión o viajas en modo avión.
+            </div>
+          </div>
+
+          <!-- Item 9: Idiomas -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q9">¿Cómo puedo cambiar el idioma de la aplicación y las explicaciones?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              En la esquina superior derecha de cualquier página encontrarás el selector con la bandera. Puedes cambiar instantáneamente entre Español, Inglés, Francés, Alemán, Italiano, Portugués, Japonés y Chino tradicional, actualizando todos los textos en vivo.
+            </div>
+          </div>
+
+          <!-- Item 10: Datos y Privacidad -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q10">¿Poke App recopila datos personales o incluye publicidad?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              No. Poke App es un proyecto 100% libre de anuncios, rastreadores comerciales o venta de datos. No se requiere registro de cuenta y toda tu información (preferencias, colecciones y equipos) permanece en tu propio dispositivo. Puedes consultar todos los detalles en nuestra <a href="politica-privacidad.html">Política de Privacidad</a>.
+            </div>
+          </div>
+
+          <!-- Item 11: Cómo borrar la caché sin perder la configuración -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q11">¿Qué hace el botón "Borrar Caché" del pie de página?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              El botón <strong>Borrar Caché</strong> vacía la base de datos local IndexedDB donde se almacenan temporalmente las especies y sprites para forzar una sincronización limpia con las APIs oficiales. No elimina tu idioma favorito ni las preferencias esenciales de cookies.
+            </div>
+          </div>
+
+          <!-- Item 13: Accesibilidad y Temas -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" aria-expanded="false">
+              <span data-i18n="faq_page.q13">¿Qué opciones de accesibilidad y temas visuales incluye la aplicación?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-answer" style="display: none">
+              En la barra superior encontrarás el botón de <strong>Accesibilidad</strong> (para ajustar el tamaño del texto, el contraste o reducir animaciones) y el selector de <strong>Tema</strong> (modo oscuro o claro). Todas tus preferencias se guardan automáticamente en tu dispositivo.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bootstrap Bundle JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Footer cargado dinámicamente -->
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (typeof lucide !== "undefined") {
+          lucide.createIcons();
+        }
+
+        // Lógica de acordeón FAQ (cierra el anterior abierto al abrir uno nuevo)
+        const questions = document.querySelectorAll(".faq-question");
+        questions.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const isCurrentlyExpanded = btn.getAttribute("aria-expanded") === "true";
+            
+            // Cerrar todos los demás ítems abiertos
+            questions.forEach((otherBtn) => {
+              if (otherBtn !== btn) {
+                otherBtn.setAttribute("aria-expanded", "false");
+                const otherAnswer = otherBtn.nextElementSibling;
+                if (otherAnswer) {
+                  otherAnswer.style.display = "none";
+                }
+              }
+            });
+
+            // Alternar el actual
+            const nextState = !isCurrentlyExpanded;
+            btn.setAttribute("aria-expanded", nextState ? "true" : "false");
+            const answer = btn.nextElementSibling;
+            if (answer) {
+              answer.style.display = nextState ? "block" : "none";
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
+

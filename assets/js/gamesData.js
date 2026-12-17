@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO GAMESDATA]
+// Lógica JavaScript para 'gamesData' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Authentic Rich Data for Pokémon Games
  */

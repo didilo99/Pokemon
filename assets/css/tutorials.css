@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE TUTORIALS]
+   Hoja de estilos específica para la sección/página 'tutorials'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS DE LA PÁGINA DE TUTORIALES DE HERRAMIENTAS
    Diseño premium, pedagógico, moderno e interactivo
@@ -111,9 +116,9 @@
   color: #fff;
   font-size: 1rem;
   outline: none;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
 }
 
 .tutorials-search-input:focus {
@@ -172,7 +177,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: none;
 }
 
@@ -244,7 +249,7 @@
   text-decoration: none;
   font-size: 0.88rem;
   font-weight: 600;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .quick-jump-link:hover {
@@ -271,9 +276,12 @@
   display: flex;
   flex-direction: column;
   gap: 2.75rem;
+  width: 100%;
 }
 
 .tutorial-card {
+  width: 100%;
+  max-width: 100%;
   background: var(--c-bg-lighter, #232c42);
   border: 1px solid var(--c-border, #4d5d80);
   border-radius: 1.5rem;
@@ -393,7 +401,7 @@
   text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
 
@@ -481,7 +489,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: all 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .step-card:hover {
@@ -705,7 +713,7 @@
   padding: 0.3rem 0.75rem;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .mini-pill-btn:hover {
@@ -858,6 +866,7 @@
 }
 
 /* Responsive adjustments */
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 768px) {
   .tutorial-card-header {
     flex-direction: column;

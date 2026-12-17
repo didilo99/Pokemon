@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO I18N]
+// Lógica JavaScript para 'i18n' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 // --- Global Image Fallback ---
 (function () {
   const isSubPage = window.location.pathname.includes("/pages/");
@@ -180,13 +185,28 @@ const I18n = {
 
       footerPlaceholder.innerHTML = html;
 
-      // Special case: cards.html and tcg-sets.html don't need the DB sync section
-      if (
-        window.location.pathname.includes("cards.html") ||
-        window.location.pathname.includes("tcg-sets.html")
-      ) {
+      // Only show PokéAPI DB sync section on pages that primarily use PokéAPI
+      const nonPokeApiPages = [
+        "cards.html",
+        "tcg-sets.html",
+        "my-album.html",
+        "tutorials.html",
+        "faq.html",
+        "aviso-legal.html",
+        "politica-privacidad.html",
+        "politica-cookies.html",
+      ];
+
+      const currentPath = window.location.pathname.toLowerCase();
+      const isNonPokeApiPage = nonPokeApiPages.some((page) =>
+        currentPath.includes(page)
+      );
+
+      if (isNonPokeApiPage) {
         const statsSection = footerPlaceholder.querySelector(".footer-stats");
         if (statsSection) statsSection.remove();
+        const footerGrid = footerPlaceholder.querySelector(".footer-grid");
+        if (footerGrid) footerGrid.classList.add("no-stats");
       }
 
       // Re-apply translations for the newly loaded footer
@@ -495,6 +515,7 @@ const I18n = {
 };
 
 // Initialize on load
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
 document.addEventListener("DOMContentLoaded", () => {
   I18n.init();
 
@@ -522,6 +543,7 @@ let localDictsI18n = {
   ability: null,
 };
 
+// [SECCIÓN: CARGA DE DATOS Y API]
 async function fetchI18nDictLocal(type) {
   if (localDictsI18n[type]) return localDictsI18n[type];
   try {

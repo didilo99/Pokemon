@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO LOCATIONS]
+// Lógica JavaScript para 'locations' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
   const STORAGE_KEY = "pokedex_locations_filters";
@@ -14,6 +19,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);
@@ -79,8 +85,8 @@
 
     try {
       const [locRes, regionRes] = await Promise.all([
-        window.fetchCached(`${API}/location?limit=1000`), // There are ~850 locations
-        window.fetchCached(`${API}/region?limit=20`),
+        window.fetchCached(`${API}/location?limit=3000`), // Scalable limit for all present & future locations
+        window.fetchCached(`${API}/region?limit=100`),
       ]);
 
       // Regions into Dropdown and build mapping
@@ -349,8 +355,8 @@
       // Fetch Encounters from all areas
       fetchEncounters(d.areas, encounterList);
     } else {
-      locationAreasList.innerHTML = `<span class="text-muted">${I18n.t("locations.no_areas", "No hay áreas específicas conocidas.")}</span>`;
-      encounterList.innerHTML = `<span class="text-muted">${I18n.t("locations.no_pokemon", "No hay Pokémon salvajes registrados en esta zona.")}</span>`;
+      locationAreasList.innerHTML = `<span class="text-muted">${I18n.t("locations.no_areas", I18n.t("locations.no_specific_areas"))}</span>`;
+      encounterList.innerHTML = `<span class="text-muted">${I18n.t("locations.no_pokemon", I18n.t("locations.no_wild_pokemon"))}</span>`;
     }
 
     Bulbapedia.renderSection('bulbapediaSection', d.name, 'location');
@@ -375,7 +381,7 @@
       });
 
       if (pokemonMap.size === 0) {
-        container.innerHTML = `<span class="text-muted">${I18n.t("locations.no_pokemon", "No hay Pokémon salvajes registrados en esta zona.")}</span>`;
+        container.innerHTML = `<span class="text-muted">${I18n.t("locations.no_pokemon", I18n.t("locations.no_wild_pokemon"))}</span>`;
         return;
       }
 

@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE A11Y]
+   Hoja de estilos específica para la sección/página 'a11y'.
+   ========================================================================== */
+
 /* Accessibility Panel Styles */
 .a11y-panel {
   position: fixed;
@@ -46,6 +51,11 @@
   color: var(--c-text);
   font-size: 1.2rem;
   cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
   transition: background 0.2s;
@@ -66,6 +76,7 @@
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   color: var(--c-text);
+  min-height: 44px;
   padding: 0.875rem 1.25rem;
   border-radius: var(--radius);
   cursor: pointer;
@@ -73,7 +84,12 @@
   align-items: center;
   justify-content: space-between;
   font-size: 0.9rem;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .a11y-btn:hover {
@@ -94,7 +110,12 @@
   background: var(--c-border);
   border-radius: 20px;
   position: relative;
-  transition: all 0.3s;
+  transition:
+    transform 0.3s,
+    opacity 0.3s,
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
 }
 
 .a11y-toggle-switch::after {
@@ -106,7 +127,12 @@
   height: 16px;
   background: white;
   border-radius: 50%;
-  transition: all 0.3s;
+  transition:
+    transform 0.3s,
+    opacity 0.3s,
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
 }
 
 .a11y-btn.active .a11y-toggle-switch {
@@ -204,7 +230,8 @@ body.a11y-highlight-links a {
   background: transparent !important;
   border-color: transparent !important;
   padding: 4px 8px !important;
-  height: 42px !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
   color: var(--c-text) !important;
 }
 
@@ -222,7 +249,8 @@ body.a11y-highlight-links a {
 #themeDropdown {
   background: transparent !important;
   border-color: transparent !important;
-  height: 42px !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
   padding: 4px 8px !important;
   color: var(--c-text) !important;
 }
@@ -236,4 +264,351 @@ body.a11y-highlight-links a {
   background: transparent !important;
   display: block;
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+   [WCAG 2.2] Skip Link, Focus Visible y Preferencia de Movimiento Reducido
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 10000;
+  background: var(--c-accent, #e3350d);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0 0 8px 8px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 0;
+  outline: 2px solid #ffd600;
+  outline-offset: 1px;
+  color: #fff;
+}
+
+body.keyboard-nav :focus-visible {
+  outline: 2px solid #ffd600 !important;
+  outline-offset: 1px !important;
+}
+
+body:not(.keyboard-nav) :focus-visible {
+  outline: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ==========================================================================
+   [SECCIÓN: PÁGINA DE DECLARACIÓN DE ACCESIBILIDAD]
+   Diseño amplio, editorial y sin cajas repetitivas.
+   ========================================================================== */
+
+.a11y-page {
+  max-width: 1200px;
+  margin: 2rem auto 4.5rem;
+  padding: 0 1.5rem;
+  color: var(--c-text, #f8fafc);
+}
+
+.a11y-hero {
+  padding: 2.5rem 0 2.25rem;
+  border-bottom: 1px solid var(--c-border, #4d5d80);
+  margin-bottom: 2.5rem;
+}
+
+.a11y-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
+  background: var(--c-accent-10, rgba(99, 102, 241, 0.12));
+  color: #a5b4fc;
+  border: 1px solid var(--c-accent-30, rgba(99, 102, 241, 0.3));
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.a11y-hero-badge svg {
+  width: 15px;
+  height: 15px;
+}
+
+.a11y-hero-title {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+  color: var(--c-text, #f8fafc);
+}
+
+.a11y-hero-desc {
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--c-text-muted, #cfd8e6);
+  max-width: 72ch;
+  margin-bottom: 1.75rem;
+}
+
+.a11y-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+
+.a11y-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.a11y-meta-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--c-text-muted, #cfd8e6);
+  opacity: 0.8;
+}
+
+.a11y-meta-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--c-text, #f8fafc);
+}
+
+.a11y-status-partial {
+  color: #fbbf24;
+}
+
+.a11y-status-full {
+  color: #4ade80;
+}
+
+.a11y-meta-divider {
+  width: 1px;
+  height: 2rem;
+  background: var(--c-border, #4d5d80);
+  opacity: 0.6;
+}
+
+/* Layout de 2 columnas */
+.a11y-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.a11y-sidebar {
+  position: sticky;
+  top: 2rem;
+}
+
+.a11y-toc-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--c-text-muted, #cfd8e6);
+  margin-bottom: 0.85rem;
+}
+
+.a11y-toc ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 2px solid var(--c-border, #4d5d80);
+}
+
+.a11y-toc a {
+  display: block;
+  padding: 0.45rem 0 0.45rem 1rem;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  color: var(--c-text-muted, #cfd8e6);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.a11y-toc a:hover,
+.a11y-toc a:focus-visible {
+  color: var(--c-text, #f8fafc);
+  border-left-color: var(--c-accent, #6366f1);
+}
+
+/* Contenido principal abierto */
+.a11y-article {
+  min-width: 0;
+}
+
+.a11y-section {
+  padding-bottom: 2.25rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  scroll-margin-top: 2rem;
+}
+
+.a11y-section-last {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.a11y-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--c-text, #f8fafc);
+}
+
+.a11y-section-index {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  font-variant-numeric: tabular-nums;
+}
+
+.a11y-section p {
+  line-height: 1.75;
+  color: var(--c-text-muted, #cfd8e6);
+  max-width: 74ch;
+}
+
+.a11y-lead {
+  font-size: 1.05rem;
+}
+
+.a11y-callout {
+  border-left: 3px solid var(--c-accent, #6366f1);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+}
+
+/* Grid de medidas sin cajas pesadas */
+.a11y-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 2.25rem;
+  margin-top: 1.25rem;
+}
+
+.a11y-feature {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.a11y-feature-wide {
+  grid-column: 1 / -1;
+}
+
+.a11y-feature-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-accent-10, rgba(99, 102, 241, 0.12));
+  color: #a5b4fc;
+}
+
+.a11y-feature-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.a11y-feature h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+  color: var(--c-text, #f8fafc);
+}
+
+.a11y-feature p {
+  font-size: 0.92rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.a11y-clean-list {
+  padding-left: 1.25rem;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 74ch;
+}
+
+.a11y-clean-list li {
+  line-height: 1.7;
+  color: var(--c-text-muted, #cfd8e6);
+}
+
+.a11y-link {
+  color: #a5b4fc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.a11y-link:hover {
+  color: #c7d2fe;
+}
+
+@media (max-width: 900px) {
+  .a11y-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .a11y-sidebar {
+    position: static;
+  }
+
+  .a11y-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    border-left: none;
+  }
+
+  .a11y-toc a {
+    padding: 0.25rem 0;
+    margin-left: 0;
+    border-left: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .a11y-features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .a11y-meta-divider {
+    display: none;
+  }
 }

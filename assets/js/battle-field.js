@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-FIELD]
+// Lógica JavaScript para 'battle-field' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Battle Field Engine
  * Single Source of Truth for weather, terrains, room effects (Trick Room),

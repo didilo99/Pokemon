@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO A11Y]
+// Lógica JavaScript para 'a11y' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 // Initialize security protections if not already loaded
 if (!document.querySelector('script[src*="security.js"]')) {
   const isPagesDir = window.location.pathname.includes('/pages/');
@@ -6,7 +11,29 @@ if (!document.querySelector('script[src*="security.js"]')) {
   document.head.appendChild(secScript);
 }
 
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
+window.addEventListener("pageshow", () => {
+  document.body.classList.remove("page-exiting");
+  document.body.classList.add("page-loaded");
+});
+
 document.addEventListener("DOMContentLoaded", () => {
+  // Distinguish keyboard navigation from pointer/mouse clicks
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Tab" ||
+      e.key.startsWith("Arrow") ||
+      e.key === "Enter" ||
+      e.key === " " ||
+      e.key === "Escape"
+    ) {
+      document.body.classList.add("keyboard-nav");
+    }
+  });
+
+  document.addEventListener("pointerdown", () => {
+    document.body.classList.remove("keyboard-nav");
+  });
   // Page entry animation
   requestAnimationFrame(() => {
     document.body.classList.add("page-loaded");
@@ -281,12 +308,14 @@ class SwipeDetector {
     this.callback = callback; // { left: fn, right: fn, up: fn, down: fn }
     this.startX = 0;
     this.startY = 0;
+    this.ignoreSwipe = false;
     this.threshold = options.threshold || 50;
     this.allowedAngle = options.allowedAngle || 30; // degrees from horizontal/vertical
 
     this.element.addEventListener(
       "touchstart",
       (e) => {
+        this.ignoreSwipe = this.isInsideHorizontalScrollable(e.target);
         this.startX = e.changedTouches[0].clientX;
         this.startY = e.changedTouches[0].clientY;
       },
@@ -296,12 +325,37 @@ class SwipeDetector {
     this.element.addEventListener(
       "touchend",
       (e) => {
+        if (this.ignoreSwipe) {
+          this.ignoreSwipe = false;
+          return;
+        }
         const endX = e.changedTouches[0].clientX;
         const endY = e.changedTouches[0].clientY;
         this.handleGesture(endX, endY);
       },
       { passive: true },
     );
+  }
+
+  isInsideHorizontalScrollable(target) {
+    let el = target;
+    while (el && el !== this.element && el !== document.body) {
+      if (
+        el.tagName === "INPUT" ||
+        el.tagName === "SELECT" ||
+        el.tagName === "TEXTAREA"
+      ) {
+        return true;
+      }
+      if (el.scrollWidth > el.clientWidth + 1) {
+        const overflowX = window.getComputedStyle(el).overflowX;
+        if (overflowX === "auto" || overflowX === "scroll") {
+          return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
   }
 
   handleGesture(endX, endY) {
@@ -365,5 +419,14 @@ if (window.SwipeDetector) {
         if (prev && !prev.disabled) prev.click();
       }
     },
+  });
+}
+
+// Registro del Service Worker (PWA - W3C Web App)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const isPagesDir = window.location.pathname.includes('/pages/');
+    const swPath = (isPagesDir ? '../' : './') + 'sw.js';
+    navigator.serviceWorker.register(swPath).catch(() => {});
   });
 }

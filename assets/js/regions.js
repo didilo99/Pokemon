@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO REGIONS]
+// Lógica JavaScript para 'regions' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
 
@@ -15,10 +20,10 @@
     unova: bp + "assets/img/regions/300px-Unova_B2W2_alt.png",
     kalos: bp + "assets/img/regions/300px-Kalos_alt.png",
     alola: bp + "assets/img/regions/300px-Alola_USUM_artwork.png",
-    galar: bp + "assets/img/regions/300px-Galar_artwork.png",
+    galar: bp + "assets/img/regions/300px-Galar_artwork.webp",
     hisui: bp + "assets/img/regions/300px-Legends_Arceus_Hisui.png",
     paldea: bp + "assets/img/regions/300px-Paldea_artwork.png",
-    orre: bp + "assets/img/regions/Orre_Map.png",
+    orre: bp + "assets/img/regions/Orre_Map.webp",
   };
 
   // DOM Elements - moved to init to ensure they exist
@@ -55,6 +60,7 @@
   }
 
   // Helper to fetch pokemon data (needed for location details)
+// [SECCIÓN: CARGA DE DATOS Y API]
   async function getPokemon(idOrName) {
     return window.fetchCached(`${API}/pokemon/${idOrName}`);
   }

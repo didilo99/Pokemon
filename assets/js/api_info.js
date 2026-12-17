@@ -1,3 +1,9 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO API_INFO]
+// Lógica JavaScript para 'api_info' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
 document.addEventListener("DOMContentLoaded", async () => {
   // Load footer
   try {
@@ -21,6 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadTcgStats();
 });
 
+// [SECCIÓN: CARGA DE DATOS Y API]
 async function loadPokeApiStats() {
   try {
     const stats = await cacheManager.getStats();
@@ -117,6 +124,36 @@ async function loadTcgStats() {
     document.getElementById("tcg-total-sets").textContent =
       sets.length.toLocaleString();
 
+    // Fetch real global API update date from GitHub repository (cards-database) via proxy
+    try {
+      const bp = window.I18n ? I18n.getBasePath() : "";
+      const tcgGhRes = await fetch(`${bp}proxy.php?endpoint=tcgCommits`);
+      if (tcgGhRes.ok) {
+        const ghData = await tcgGhRes.json();
+        if (ghData && ghData.length > 0) {
+          const ghDate = new Date(ghData[0].commit.committer.date);
+          document.getElementById("tcg-global-update").textContent =
+            `${ghDate.toLocaleDateString()} ${ghDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+
+          const commitMsg = ghData[0].commit.message.split("\n")[0];
+          const latestChangeEl = document.getElementById("tcg-latest-change");
+          if (latestChangeEl) {
+            latestChangeEl.textContent = commitMsg;
+            latestChangeEl.title = commitMsg;
+          }
+        } else {
+          document.getElementById("tcg-global-update").textContent = "Desconocida";
+          const latestChangeEl = document.getElementById("tcg-latest-change");
+          if (latestChangeEl) latestChangeEl.textContent = "-";
+        }
+      } else {
+        document.getElementById("tcg-global-update").textContent = "Desconocida";
+      }
+    } catch (errGh) {
+      console.warn("Could not fetch TCG global update from GitHub:", errGh);
+      document.getElementById("tcg-global-update").textContent = "Desconocida";
+    }
+
     // Always fetch from API directly to get the latest live updates for "recently added sets"
     // so it shows what the state of the API actually is (latest data).
     // 1. Get sets from Live API to see if there are new ones
@@ -163,26 +200,24 @@ async function loadTcgStats() {
       return dateB.localeCompare(dateA);
     });
 
-    // Find max updatedAt for global API update date
-    let globalUpdatedDate = null;
-    setsToDisplay.forEach((set) => {
-      // Use updatedAt if available, otherwise fallback to releaseDate
-      const dateString = set.updatedAt || set.releaseDate;
-      if (dateString) {
-        const setDate = new Date(dateString);
-        if (!isNaN(setDate.getTime())) {
-          if (!globalUpdatedDate || setDate > globalUpdatedDate) {
-            globalUpdatedDate = setDate;
+    // Fallback for global API update date if GitHub endpoint failed
+    const tcgGlobalEl = document.getElementById("tcg-global-update");
+    if (!tcgGlobalEl.textContent || tcgGlobalEl.textContent === "Cargando..." || tcgGlobalEl.textContent === "Desconocida") {
+      let maxSetDate = null;
+      setsToDisplay.forEach((set) => {
+        const dateString = set.updatedAt || set.releaseDate;
+        if (dateString) {
+          const setDate = new Date(dateString);
+          if (!isNaN(setDate.getTime())) {
+            if (!maxSetDate || setDate > maxSetDate) {
+              maxSetDate = setDate;
+            }
           }
         }
+      });
+      if (maxSetDate && tcgGlobalEl.textContent !== "Desconocida") {
+        tcgGlobalEl.textContent = `${maxSetDate.toLocaleDateString()}`;
       }
-    });
-
-    if (globalUpdatedDate) {
-      document.getElementById("tcg-global-update").textContent =
-        `${globalUpdatedDate.toLocaleDateString()}`;
-    } else {
-      document.getElementById("tcg-global-update").textContent = "Desconocida";
     }
 
     // Top 10 recent

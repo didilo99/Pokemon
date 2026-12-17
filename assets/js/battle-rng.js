@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-RNG]
+// Lógica JavaScript para 'battle-rng' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Battle PRNG (Deterministic Pseudo-Random Number Generator)
  * Uses standard Mulberry32 / SplitMix32 algorithm to generate reproducible seeds,

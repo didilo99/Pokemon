@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO CONTESTS]
+// Lógica JavaScript para 'contests' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
 

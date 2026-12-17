@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO COLLECTIONSTORAGE]
+// Lógica JavaScript para 'collectionStorage' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 const CollectionStorage = {
   STORAGE_KEY: "my_tcg_collection",
 
@@ -72,6 +77,68 @@ const CollectionStorage = {
     } else {
       this.addCard(cardId);
       return true;
+    }
+  },
+
+  /**
+   * Exporta la colección como un objeto estructurado.
+   * @returns {Object}
+   */
+  exportCollection: function () {
+    const col = this._getCollection();
+    return {
+      version: 1,
+      appName: "Pokedex TCG Album",
+      exportedAt: new Date().toISOString(),
+      cardCount: col.length,
+      cards: col
+    };
+  },
+
+  /**
+   * Importa un array o un objeto de colección exportado.
+   * @param {Array|Object} data 
+   * @param {boolean} merge Si es true, añade las cartas sin borrar las existentes; si es false, reemplaza.
+   * @returns {{success: boolean, added: number, total: number, message?: string}}
+   */
+  importCollection: function (data, merge = false) {
+    try {
+      let incomingCards = [];
+      if (Array.isArray(data)) {
+        incomingCards = data;
+      } else if (data && Array.isArray(data.cards)) {
+        incomingCards = data.cards;
+      } else {
+        return { success: false, added: 0, total: 0, message: "Formato de archivo inválido." };
+      }
+
+      // Filtrar y validar IDs de cartas válidos (strings no vacíos)
+      const validCards = incomingCards
+        .filter((id) => typeof id === "string" && id.trim().length > 0)
+        .map((id) => id.trim());
+
+      const current = this._getCollection();
+      let finalCards = [];
+
+      if (merge) {
+        const set = new Set([...current, ...validCards]);
+        finalCards = Array.from(set);
+      } else {
+        const set = new Set(validCards);
+        finalCards = Array.from(set);
+      }
+
+      this._saveCollection(finalCards);
+
+      const addedCount = merge ? finalCards.length - current.length : finalCards.length;
+      return {
+        success: true,
+        added: Math.max(0, addedCount),
+        total: finalCards.length
+      };
+    } catch (e) {
+      console.error("Error importing collection", e);
+      return { success: false, added: 0, total: 0, message: e.message };
     }
   }
 };

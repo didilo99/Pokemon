@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO TYPES]
+// Lógica JavaScript para 'types' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 const STORAGE_KEY = "pokedex_types_simulator_settings";
 
 function saveSettings() {
@@ -10,6 +15,7 @@ function saveSettings() {
   );
 }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
 function loadSettings() {
   try {
     const s = localStorage.getItem(STORAGE_KEY);
@@ -417,6 +423,7 @@ function updateSimulator() {
   `;
 }
 
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
 document.addEventListener("DOMContentLoaded", init);
 if (document.readyState === "complete" || document.readyState === "interactive")
   init();

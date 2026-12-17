@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO CACHE]
+// Lógica JavaScript para 'cache' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Cache Manager using IndexedDB
  * Provides persistent caching for API requests to improve performance.
@@ -50,6 +55,7 @@ function normalizeCacheKey(url) {
  * @param {string} url
  * @returns {string} store name
  */
+// [SECCIÓN: CARGA DE DATOS Y API]
 function getStoreForUrl(url) {
   try {
     const canonical = normalizeCacheKey(url);
@@ -1190,6 +1196,7 @@ function startCacheAutoProcesses() {
 
 // Run cache status update when DOM is ready (handles both loading and interactive/complete states)
 if (document.readyState === "loading") {
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
   document.addEventListener("DOMContentLoaded", startCacheAutoProcesses);
 } else {
   startCacheAutoProcesses();

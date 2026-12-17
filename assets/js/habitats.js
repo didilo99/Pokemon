@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO HABITATS]
+// Lógica JavaScript para 'habitats' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
 
@@ -79,6 +84,7 @@
     }
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getIconByValue(name) {
     const map = {
       cave: "mountain",
@@ -160,7 +166,7 @@
         }
         pokemonList.appendChild(domFrag);
       } else {
-        pokemonList.innerHTML = `<span class="text-muted">${I18n.t("habitats.no_pokemon", "No hay Pokémon en este hábitat.")}</span>`;
+        pokemonList.innerHTML = `<span class="text-muted">${I18n.t("habitats.no_pokemon", I18n.t("habitats.no_pokemon_in_habitat"))}</span>`;
       }
     }, 100);
 

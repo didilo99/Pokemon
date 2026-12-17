@@ -1,8 +1,14 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE MACHINES]
+   Hoja de estilos específica para la sección/página 'machines'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA LA PÁGINA DE MÁQUINAS (TM/HM/TR)
    Basado en items.css para mantener un diseño consistente
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-machine-color: #00bcd4;
   --item-tm: #ff9800; /* Naranja para TMs clásicos */
@@ -17,6 +23,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #machinesGrid.grid {
     grid-template-columns: repeat(5, 1fr);
@@ -44,7 +51,7 @@
   border-radius: 20px;
   padding: var(--spacing-xl);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -106,7 +113,7 @@
   border-radius: 50%;
   margin-bottom: var(--spacing-md);
   padding: 12px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
 .interactive-card:hover .item-icon-wrapper {
@@ -116,7 +123,7 @@
 .item-icon {
   width: 48px;
   height: 48px;
-  image-rendering: pixelated;
+
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
@@ -288,7 +295,7 @@
   letter-spacing: 0.5px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -359,7 +366,7 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
   min-width: 80px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .type-badge:hover {

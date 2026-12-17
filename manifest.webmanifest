@@ -1,0 +1,25 @@
+{
+  "name": "Pokédex — Enciclopedia Pokémon",
+  "short_name": "Pokédex",
+  "description": "Enciclopedia interactiva Pokémon con simulador de combates, cartas TCG, movimientos, habilidades y más.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#e3350d",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "assets/icon/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon/logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

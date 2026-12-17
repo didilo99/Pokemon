@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
   <head>
+    <!-- [SECCIÓN: METADATOS Y RECURSOS HEAD]
+         Configuración de codificación, pre-conexiones a PokéAPI/GitHub, estilos CSS y scripts base. -->
     <!-- Meta tags -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,6 +11,31 @@
     <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
     <link rel="dns-prefetch" href="https://pokeapi.co" />
     <title data-i18n="nav.pokemon">Pokédex</title>
+    <meta name="description" content="Enciclopedia interactiva Pokémon con Pokédex completa, simulador de combates, cartas TCG, movimientos, habilidades, bayas y más." />
+
+    <!-- Open Graph / Twitter Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pokédex — Enciclopedia Pokémon" />
+    <meta property="og:description" content="Enciclopedia interactiva Pokémon con Pokédex completa, simulador de combates, cartas TCG, movimientos, habilidades y más." />
+    <meta property="og:image" content="assets/poke-app-logo.webp" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pokédex — Enciclopedia Pokémon" />
+    <meta name="twitter:description" content="Enciclopedia interactiva Pokémon con Pokédex completa, simulador de combates, cartas TCG y más." />
+    <meta name="twitter:image" content="assets/poke-app-logo.webp" />
+
+    <!-- Datos Estructurados Schema.org -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Pokédex",
+        "applicationCategory": "EntertainmentApplication",
+        "operatingSystem": "All",
+        "inLanguage": ["es", "en", "fr", "de", "it", "pt", "ja", "zh-tw"],
+        "description": "Enciclopedia interactiva Pokémon con Pokédex completa, simulador de combates, cartas TCG, movimientos, habilidades y más."
+      }
+    </script>
 
     <!-- Bootstrap 5 -->
     <link
@@ -22,15 +49,21 @@
     <link rel="stylesheet" href="assets/css/index.css?v=12" />
     <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
     <link rel="stylesheet" href="assets/css/a11y.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css?v=5" />
     <script src="assets/js/security.js"></script>
     <script src="assets/js/cache.js" defer></script>
+    <script src="assets/js/layout.js" defer></script>
     <script src="assets/js/i18n.js" defer></script>
     <script src="assets/js/bulbapedia.js" defer></script>
     <script src="assets/js/a11y.js" defer></script>
     <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+      <link rel="manifest" href="manifest.webmanifest" />
   </head>
 
   <body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <!-- [SECCIÓN: CABECERA Y SELECTOR DE IDIOMA]
+         Contiene el logotipo, título principal y el menú desplegable para cambiar el idioma (i18n). -->
     <header>
       <!-- 
         ========================================================================================
@@ -46,7 +79,7 @@
           <div class="d-flex align-items-center justify-content-between">
             <a href="index.html" class="brand">
               <!-- Cambia la ruta del atributo src para poner tu propio logo (ej. "assets/icon/mi-logo.png") -->
-              <img src="assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60">
+              <img src="assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60">
               <!-- El texto principal de la web. Puedes cambiarlo editando "Pokédex" -->
               <h1 class="title mb-0">Pokédex</h1>
             </a>
@@ -57,14 +90,14 @@
                   <span id="currentLangLabel">ES</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end dex-dropdown-menu" aria-labelledby="langDropdown">
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="es"><img src="assets/img/flags/espana.png" width="20" height="20"> Español</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="en"><img src="assets/img/flags/reino-unido.png" width="20" height="20"> English</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="fr"><img src="assets/img/flags/francia.png" width="20" height="20"> Français</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="de"><img src="assets/img/flags/alemania.png" width="20" height="20"> Deutsch</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="it"><img src="assets/img/flags/italia.png" width="20" height="20"> Italiano</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="pt"><img src="assets/img/flags/portugal.png" width="20" height="20"> Português</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="ja"><img src="assets/img/flags/japon.png" width="20" height="20"> 日本語</a></li>
-                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="zh-tw"><img src="assets/img/flags/china.png" width="20" height="20"> 中文</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="es"><img loading="lazy" decoding="async" src="assets/img/flags/espana.png" width="20" height="20" alt=""> Español</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="en"><img loading="lazy" decoding="async" src="assets/img/flags/reino-unido.png" width="20" height="20" alt=""> English</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="fr"><img loading="lazy" decoding="async" src="assets/img/flags/francia.png" width="20" height="20" alt=""> Français</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="de"><img loading="lazy" decoding="async" src="assets/img/flags/alemania.png" width="20" height="20" alt=""> Deutsch</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="it"><img loading="lazy" decoding="async" src="assets/img/flags/italia.png" width="20" height="20" alt=""> Italiano</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="pt"><img loading="lazy" decoding="async" src="assets/img/flags/portugal.png" width="20" height="20" alt=""> Português</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="ja"><img loading="lazy" decoding="async" src="assets/img/flags/japon.png" width="20" height="20" alt=""> 日本語</a></li>
+                  <li><a class="dropdown-item d-flex align-items-center gap-2" href="#" data-lang="zh-tw"><img loading="lazy" decoding="async" src="assets/img/flags/china.png" width="20" height="20" alt=""> 中文</a></li>
                 </ul>
               </div>
               </div>
@@ -75,7 +108,8 @@
       <div class="panel">
         <div class="inner container-fluid">
           <nav class="dex-nav">
-            <!-- 
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- 
               =============================================================================
               MENÚ DE NAVEGACIÓN PRINCIPAL
               Si deseas agregar, eliminar o modificar los enlaces del menú superior, 
@@ -127,9 +161,11 @@
                     <li><a class="dropdown-item" href="pages/games.html" data-i18n="nav.games">Juegos</a></li>
                     <li><a class="dropdown-item" href="pages/cards.html" data-i18n="nav.cards">Cartas TCG</a></li>
                     <li><a class="dropdown-item" href="pages/tcg-sets.html" data-i18n="nav.tcg_sets">Sets TCG</a></li>
+                    <li><a class="dropdown-item" href="pages/pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
                     <li><a class="dropdown-item" href="pages/my-album.html" data-i18n="nav.my_album">Mi Álbum</a></li>
                 </ul>
             </li>
+          </ul>
 
           </nav>
           <div id="filtersCollapse">
@@ -460,16 +496,41 @@
             data-close-modal
           ><i data-lucide="x"></i></button>
           <div class="hero">
-            <img id="modalSprite" class="big-sprite" data-i18n-alt="modal.sprite" alt="Sprite del Pokémon" width="300" height="300" />
+            <div class="modal-sprite-wrap position-relative d-inline-flex align-items-center justify-content-center">
+              <div id="modalSpriteSpinner" class="spinner-border text-light position-absolute d-none" role="status" aria-hidden="true"></div>
+              <div id="modalSprite3dContainer" class="modal-sprite-3d-container d-none" title="Arrastra para girar el modelo 3D, rueda para zoom"></div>
+              <img loading="lazy" decoding="async" crossorigin="anonymous" id="modalSprite" class="big-sprite" data-i18n-alt="modal.sprite" alt="Sprite del Pokémon" width="300" height="300" />
+            </div>
             <div class="swapline">
-              <span class="pill">
-                <label for="spriteSelect" data-i18n="modal.sprite">Sprite</label>
-                <select
-                  id="spriteSelect"
-                  class="dex-select form-select-sm"
-                  autocomplete="off"
-                ></select>
+              <span class="pill sprite-pill">
+                <label for="spriteDropdownBtn" data-i18n="modal.sprite">Sprite</label>
+                <div class="sprite-dropdown" id="spriteDropdown">
+                  <input type="hidden" id="spriteSelect" value="auto" />
+                  <button
+                    type="button"
+                    id="spriteDropdownBtn"
+                    class="dex-select form-select-sm sprite-dropdown-btn"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    <span class="sprite-dropdown-label">Auto</span>
+                    <svg class="sprite-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div id="spriteDropdownPanel" class="sprite-dropdown-panel" hidden>
+                    <div class="sprite-search-wrap">
+                      <input
+                        type="search"
+                        id="spriteSearchInput"
+                        class="sprite-search-input"
+                        placeholder="Buscar sprite..."
+                        autocomplete="off"
+                      />
+                    </div>
+                    <div id="spriteDropdownList" class="sprite-dropdown-list" role="listbox"></div>
+                  </div>
+                </div>
               </span>
+              <div class="swapline-break" aria-hidden="true"></div>
               <span class="pill">
                 <label for="shinyToggle" data-i18n="modal.shiny">Shiny</label>
                 <input id="shinyToggle" type="checkbox" class="toggle" />
@@ -643,12 +704,12 @@
                 <table class="moves-learn-table" id="modalMovesTable">
                   <thead>
                     <tr>
-                      <th class="col-move-method" data-i18n="modal.col_method">Método</th>
-                      <th class="col-move-name" data-i18n="modal.col_move">Movimiento</th>
-                      <th class="col-move-type" data-i18n="modal.col_type">Tipo</th>
-                      <th class="col-move-cat" data-i18n="modal.col_cat">Cat.</th>
-                      <th class="col-move-pwr" data-i18n="modal.col_power">Pot.</th>
-                      <th class="col-move-acc" data-i18n="modal.col_acc">Prec.</th>
+                      <th class="col-move-method sortable-th" data-sort="method" data-i18n="modal.col_method">Método</th>
+                      <th class="col-move-name sortable-th" data-sort="name" data-i18n="modal.col_move">Movimiento</th>
+                      <th class="col-move-type sortable-th" data-sort="type" data-i18n="modal.col_type">Tipo</th>
+                      <th class="col-move-cat sortable-th" data-sort="category" data-i18n="modal.col_cat">Cat.</th>
+                      <th class="col-move-pwr sortable-th" data-sort="power" data-i18n="modal.col_power">Pot.</th>
+                      <th class="col-move-acc sortable-th" data-sort="accuracy" data-i18n="modal.col_acc">Prec.</th>
                     </tr>
                   </thead>
                   <tbody id="modalMovesBody">
@@ -709,7 +770,7 @@
             Editar Pokémon
           </h2>
           <div class="team-edit-sprite-container">
-            <img id="teamEditSprite" src="" alt="Pokemon Sprite" width="160" height="160" />
+            <img loading="lazy" decoding="async" crossorigin="anonymous" id="teamEditSprite" src="" alt="Pokemon Sprite" width="160" height="160" />
           </div>
           <div id="teamEditSummary"></div> <!-- Summary container moved out -->
         </div>
@@ -904,11 +965,13 @@
       </div>
     </dialog>
 
+    <!-- [SECCIÓN: PLANTILLA DE TARJETA POKÉMON]
+         Plantilla HTML clonada por app.js para renderizar cada Pokémon en la cuadrícula. -->
     <template id="card-tpl">
       <article class="card" role="button" aria-haspopup="dialog" tabindex="0">
         <span class="id">#000</span>
         <div class="spritewrap">
-          <img class="sprite" loading="lazy" decoding="async" alt="Sprite" width="96" height="96" />
+          <img class="sprite" loading="lazy" decoding="async" crossorigin="anonymous" alt="Sprite" width="96" height="96" />
         </div>
         <h3 class="name h6">pokemon</h3>
         <div class="card-controls"></div>
@@ -916,15 +979,28 @@
       </article>
     </template>
 
+    <!-- [SECCIÓN: SCRIPTS DE LA PÁGINA]
+         Bootstrap JS, almacenamiento de tarjetas y lógica principal de la Pokédex (app.js). -->
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
       crossorigin="anonymous"
     ></script>
 
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="assets/js/sprite3d.js"></script>
     <script src="assets/js/cardStorage.js?v=14" defer></script>
     <script src="assets/js/app.js?v=16" defer></script>
 
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
   </body>
 </html>

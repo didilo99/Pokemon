@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO NATURES]
+// Lógica JavaScript para 'natures' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
   const tbody = document.getElementById("naturesBody");
@@ -80,6 +85,7 @@
     updateSortIcons();
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getStatText(stat, otherStat) {
     if (stat && otherStat && stat.name === otherStat.name) {
       const neu = I18n.t("natures.neutral");

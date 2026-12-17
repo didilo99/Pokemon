@@ -1,0 +1,792 @@
+/* ==========================================================================
+   [SISTEMA RESPONSIVE GLOBAL - RECONSTRUIDO]
+   Cobertura integral:
+   - Móviles compactos (< 480px): 320px - 479.98px
+   - Móviles estándar / grandes (480px - 639.98px)
+   - Móvil horizontal / Plegables / Tableta pequeña (640px - 767.98px)
+   - Tabletas (768px - 1023.98px)
+   - Portátiles pequeños / Tableta grande (1024px - 1279.98px)
+   - Escritorio estándar (1280px - 1535.98px)
+   - Pantallas grandes, 2K, 4K y Ultrawide (>= 1536px)
+   ========================================================================== */
+
+:root {
+  --bp-xs: 360px;
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+  --reading-max-width: 1280px;
+  --layout-max-width: 1440px;
+  --ultrawide-max-width: 1600px;
+}
+
+/* --- 1. BASE UNIVERSAL ANTI-OVERFLOW Y SAFE AREA --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  min-width: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Evita que hijos flex/grid desborden su contenedor */
+main,
+section,
+article,
+.container,
+.container-fluid,
+.main-content {
+  min-width: 0;
+}
+
+/* Tipografía fluida para títulos */
+h1 {
+  font-size: clamp(1.35rem, 2.2vw + 0.8rem, 2.4rem);
+}
+
+h2 {
+  font-size: clamp(1.15rem, 1.6vw + 0.7rem, 1.9rem);
+}
+
+h3 {
+  font-size: clamp(1rem, 1.1vw + 0.65rem, 1.45rem);
+}
+
+/* --- 2. CABECERA, NAVEGACIÓN Y DROPDOWNS --- */
+.dex-sticky-header {
+  max-width: 100%;
+}
+
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .dex-sticky-header {
+    position: static !important;
+    top: auto !important;
+  }
+}
+
+.dex-top .inner > .d-flex {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dex-top .brand {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dex-top .title {
+  overflow-wrap: anywhere;
+}
+
+.dex-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dex-nav .dropdown-menu,
+.dex-top .dropdown-menu,
+.dropdown-menu.show {
+  max-width: calc(100vw - 24px);
+  max-height: 60dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* --- 2B. BOTÓN COLAPSABLE DE FILTROS EN MÓVIL --- */
+.dex-filters-toggle {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .dex-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--c-text, #f8fafc);
+    background: var(--c-surface, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--c-white-10, rgba(255, 255, 255, 0.14));
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .dex-filters-collapsible.is-collapsed {
+    display: none !important;
+  }
+}
+
+/* --- 3. TABLAS RESPONSIVAS --- */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Cabeceras de tabla fijas en dispositivos táctiles y pantallas pequeñas */
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .table-responsive {
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+
+  table thead th,
+  table.table thead th,
+  table.data-table thead th,
+  table.type-chart-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--c-surface, #1a1f2e);
+    box-shadow: 0 1px 0 var(--c-white-10, rgba(255, 255, 255, 0.1));
+  }
+
+  /* Primera columna sticky para scroll horizontal */
+  table thead th:first-child,
+  table.table thead th:first-child,
+  table.data-table thead th:first-child,
+  table.type-chart-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 11;
+  }
+
+  table tbody td:first-child,
+  table.table tbody td:first-child,
+  table.data-table tbody td:first-child,
+  table.type-chart-table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    background: var(--c-bg, #0b0f17);
+  }
+}
+
+@media (max-width: 767.98px) {
+  table.table,
+  table.data-table,
+  table.type-chart-table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* --- 4. BREAKPOINTS POR ANCHO DE VIEWPORT --- */
+
+/* 4.1 Móvil vertical (< 640px) */
+@media (max-width: 639.98px) {
+  .container,
+  .main-content,
+  main {
+    padding-left: max(12px, env(safe-area-inset-left, 12px));
+    padding-right: max(12px, env(safe-area-inset-right, 12px));
+  }
+
+  /* Cabecera compacta sin ocultar controles */
+  .dex-top .title-logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dex-top .inner > .d-flex,
+  .dex-top .inner > .d-flex > .d-flex {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+
+  .dex-top .brand {
+    order: 1;
+  }
+
+  .dex-top .inner > .d-flex > .d-flex {
+    order: 2;
+  }
+
+  .dex-breadcrumb {
+    order: 99;
+    flex: 1 0 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.78rem;
+    padding-top: 6px;
+  }
+
+  .dex-breadcrumb a,
+  .dex-breadcrumb span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .dex-nav,
+  .dex-nav .nav {
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .dex-nav .nav-link {
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Área táctil cómoda en controles de formulario (>= 44px) y contención */
+  select,
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="button"],
+  input[type="submit"],
+  button:not(.btn-close),
+  .btn,
+  .page-link {
+    min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .card-header,
+  .section-header,
+  .panel-header,
+  .dex-card-header,
+  main .d-flex:has(select),
+  main .d-flex:has(input) {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .card-header select,
+  .section-header select,
+  .panel-header select,
+  main .d-flex:has(select) > select,
+  main .d-flex:has(select) > div:has(> select),
+  main .d-flex:has(input) > input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dropdown-menu {
+    max-width: calc(100vw - 24px) !important;
+    overflow-x: hidden;
+  }
+
+  /* Barras de filtros y búsqueda apiladas */
+  .filters,
+  .filters-bar,
+  .filter-bar,
+  .controls-bar,
+  .search-controls,
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .filters select,
+  .filters input,
+  .filters button,
+  .filters-bar select,
+  .filters-bar input,
+  .filters-bar button,
+  .filter-bar select,
+  .filter-bar input,
+  .filter-bar button,
+  .controls-bar select,
+  .controls-bar input,
+  .controls-bar button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+
+  /* Footer en 1 columna en móvil */
+  .footer-nav-group {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .footer-legal-links {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* Sub-ajuste para móviles compactos (<= 380px) */
+@media (max-width: 380px) {
+  .container,
+  .main-content,
+  main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .grid {
+    gap: 10px;
+  }
+}
+
+/* 4.2 Móvil horizontal / Tableta pequeña (640px - 767.98px) */
+@media (min-width: 640px) and (max-width: 767.98px) {
+  .container,
+  .main-content,
+  main {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .footer-nav-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 4.3 Tableta (768px - 1023.98px) */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .container,
+  .main-content,
+  main {
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .footer-nav-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 4.4 Portátil pequeño / Tableta grande (1024px - 1279.98px) */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .container,
+  .main-content,
+  main {
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* 4.5 Escritorio estándar (1280px - 1535.98px) */
+@media (min-width: 1280px) and (max-width: 1535.98px) {
+  .container,
+  .main-content,
+  main {
+    max-width: var(--reading-max-width);
+    margin-inline: auto;
+  }
+}
+
+/* 4.6 Pantallas grandes, 2K, 4K y Ultrawide (>= 1536px) */
+@media (min-width: 1536px) {
+  .container,
+  .main-content,
+  main {
+    max-width: var(--layout-max-width);
+    margin-inline: auto;
+  }
+
+  p,
+  article,
+  .legal-content,
+  .faq-content,
+  .tutorial-content {
+    max-width: 75ch;
+  }
+}
+
+/* --- 5. MODALES RESPONSIVE UNIVERSALES --- */
+.modal {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.modal-dialog {
+  max-width: min(94vw, 1140px);
+  margin-inline: auto;
+}
+
+.modal-content {
+  max-height: 92vh;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header,
+.modal-footer {
+  flex-shrink: 0;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+dialog[open] {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.modal-content-v2 {
+  max-height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.poke-modal {
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow: hidden;
+}
+
+.poke-modal-head,
+.poke-modal-main {
+  min-height: 0;
+  min-width: 0;
+}
+
+@media (max-width: 639.98px) {
+  .modal-dialog {
+    margin: 8px auto;
+    max-width: calc(100vw - 16px);
+  }
+
+  .modal-content {
+    max-height: calc(100dvh - 16px);
+    border-radius: 12px;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 12px 14px;
+  }
+
+  .poke-modal-main .modal-section-box > div:first-child,
+  .poke-modal-main .section-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .poke-modal-main .modal-section-box > div:first-child button,
+  .poke-modal-main .section-header button,
+  .poke-modal-main .modal-section-box .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
+/* Modales .poke-modal en columna para móvil, plegables y tabletas (<= 1100px) */
+@media (max-width: 1100px) {
+  dialog#modal[open] {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    display: block;
+  }
+
+  .poke-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto !important;
+    min-height: 100%;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .poke-modal-head {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-height: none;
+    justify-content: flex-start;
+    overflow: visible;
+    padding: 48px 14px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--c-white-10, rgba(255, 255, 255, 0.1));
+  }
+
+  .poke-modal .close-btn {
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    z-index: 20;
+  }
+
+  .poke-modal-head .hero {
+    max-width: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .poke-modal-head .d-flex,
+  .poke-modal-head .btn-group {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .poke-modal-head .swapline {
+    width: 100%;
+    position: static;
+    transform: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-bottom: 12px !important;
+  }
+
+  .poke-modal-head .swapline .dex-select,
+  .poke-modal-head #formSelect {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 140px;
+  }
+
+  .poke-modal-head .swapline .swapline-break {
+    display: none;
+  }
+
+  .poke-modal-head .swapline .pill {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    position: static;
+  }
+
+  .poke-modal-head img {
+    max-height: 180px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .poke-modal-main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: visible !important;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  .poke-modal-main header {
+    position: static !important;
+    margin: 0 0 12px 0 !important;
+    padding: 8px 0 !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Desplegables dentro del modal contenidos dentro del viewport */
+  .poke-modal-head .dropdown-menu,
+  .swapline .dropdown-menu {
+    max-width: calc(100vw - 40px) !important;
+    width: 100% !important;
+    left: 0 !important;
+    right: auto !important;
+    max-height: 45dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sprite-dropdown {
+    max-width: 100%;
+  }
+
+  .sprite-dropdown-btn {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .sprite-dropdown-panel {
+    left: auto !important;
+    right: 0 !important;
+    width: min(270px, calc(100vw - 48px)) !important;
+    max-width: calc(100vw - 48px) !important;
+    max-height: 45dvh !important;
+  }
+
+  .evo-chain,
+  .evolution-chain,
+  .evo-list,
+  .evo-row {
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Pantallas con poca altura (max-height: 780px) */
+@media (max-height: 780px) {
+  .modal-dialog {
+    margin: 8px auto;
+  }
+
+  .modal-content,
+  .poke-modal {
+    max-height: calc(100dvh - 16px);
+  }
+}
+
+/* Pantallas grandes (>= 1536px) */
+@media (min-width: 1536px) {
+  .modal-dialog.modal-xl,
+  .modal-dialog.modal-lg {
+    max-width: min(90vw, 1320px);
+  }
+}
+
+/* Monitores Ultrawide (>= 1920px) */
+@media (min-width: 1920px) {
+  .container,
+  .main-content,
+  main {
+    max-width: var(--ultrawide-max-width);
+    margin-inline: auto;
+  }
+}
+
+/* Dispositivos táctiles: asegurar zonas táctiles mínimas */
+@media (pointer: coarse) {
+  .dex-nav .nav-link,
+  .dropdown-item,
+  .page-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Forzar orientación horizontal en Simulador de Combate y Tabla de Tipos cuando la pantalla es vertical */
+@media (orientation: portrait) {
+  html:has(body.force-landscape-page) {
+    overflow: hidden;
+    height: 100%;
+  }
+
+  body.force-landscape-page {
+    position: fixed;
+    top: 0;
+    left: 100vw;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior: contain;
+  }
+}

@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO GENERATIONS]
+// Lógica JavaScript para 'generations' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Generations Page
  * Displays all Pokémon generations with their regions and games
@@ -78,15 +83,36 @@
         });
       }
 
-      // Fetch all generations with individual error handling
+      // Fetch all generations dynamically from API
+      let genResults = [];
+      try {
+        const genListRes = await window.fetchCached(`${API}/generation?limit=100`);
+        if (genListRes && genListRes.results && genListRes.results.length > 0) {
+          genResults = genListRes.results;
+        }
+      } catch (e) {
+        console.warn("Could not fetch generation list, falling back to count:", e);
+      }
+
       const promises = [];
-      for (let i = 1; i <= GENERATION_COUNT; i++) {
-        promises.push(
-          window.fetchCached(`${API}/generation/${i}`).catch((err) => {
-            console.warn(`Failed to fetch generation ${i}:`, err);
-            return null;
-          }),
-        );
+      if (genResults.length > 0) {
+        for (const genItem of genResults) {
+          promises.push(
+            window.fetchCached(genItem.url).catch((err) => {
+              console.warn(`Failed to fetch generation at ${genItem.url}:`, err);
+              return null;
+            }),
+          );
+        }
+      } else {
+        for (let i = 1; i <= GENERATION_COUNT; i++) {
+          promises.push(
+            window.fetchCached(`${API}/generation/${i}`).catch((err) => {
+              console.warn(`Failed to fetch generation ${i}:`, err);
+              return null;
+            }),
+          );
+        }
       }
 
       const results = await Promise.all(promises);

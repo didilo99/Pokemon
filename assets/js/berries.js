@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BERRIES]
+// Lógica JavaScript para 'berries' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
   const STORAGE_KEY = "pokedex_berries_filters";
@@ -14,6 +19,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);

@@ -1,7 +1,13 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE LOCATIONS]
+   Hoja de estilos específica para la sección/página 'locations'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA LA PÁGINA DE LOCALIZACIONES
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-location-color: #4caf50;
 }
@@ -13,6 +19,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1200px) {
   #locationsGrid.grid {
     grid-template-columns: repeat(4, 1fr);
@@ -42,7 +49,7 @@
   border-radius: var(--radius-lg);
   padding: 0;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -107,7 +114,7 @@
   color: var(--badge-color) !important;
   box-shadow: 0 4px 10px -2px
     color-mix(in srgb, var(--badge-color), transparent 70%);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
 .interactive-card:hover .region-badge {
@@ -302,7 +309,7 @@
   height: 55px;
   object-fit: contain;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   z-index: 1;
 }
 

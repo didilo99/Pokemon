@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-DAMAGE]
+// Lógica JavaScript para 'battle-damage' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Official Battle Damage Calculator (Gen IX Scarlet & Violet Reference Engine)
  * Features:
@@ -37,6 +42,7 @@
   const STAT_STAGE_NUMERATORS = [2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8];
   const STAT_STAGE_DENOMINATORS = [8, 7, 6, 5, 4, 3, 2, 2, 2, 2, 2, 2, 2];
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getStatStageMultiplier(stage) {
     const clamped = Math.max(-6, Math.min(6, parseInt(stage, 10) || 0));
     const index = clamped + 6;
@@ -125,7 +131,7 @@
       if (move.type === "grass" && defAbility === "sap-sipper") {
         return { damage: 0, effectiveness: 0, isCrit: false, isImmune: true, immuneReason: defAbility, breakdown };
       }
-      if (move.type === "ground" && (defAbility === "levitate" || defender.item === "air-balloon") && !field.gravity) {
+      if (move.type === "ground" && (defAbility === "levitate" || defender.item === "air-balloon") && !field.gravity && defender.item !== "iron-ball") {
         return { damage: 0, effectiveness: 0, isCrit: false, isImmune: true, immuneReason: defAbility || "air-balloon", breakdown };
       }
       if (move.type === "ground" && defAbility === "earth-eater") {
@@ -143,7 +149,7 @@
     const effectiveness = calculateTypeEffectiveness(move.type, effectiveDefenderTypes, {
       moveName: mName,
       scrappy,
-      grounded: field.gravity,
+      grounded: field.gravity || defender.item === "iron-ball",
       field
     });
 
@@ -219,6 +225,9 @@
     // 6.2 Defense modifiers
     let dMod = 4096;
     if (!isPhysical && defender.item === "assault-vest") {
+      dMod = Math.floor(dMod * 1.5);
+    }
+    if (defender.item === "eviolite" && defender.canEvolve) {
       dMod = Math.floor(dMod * 1.5);
     }
     if (field.weather === "sandstorm" && !isPhysical && (defender.types || []).includes("rock")) {
@@ -370,11 +379,28 @@
       }
     }
 
-    // 18. Held Items (Life Orb 1.3x, Expert Belt 1.2x if supereffective)
+    // 18. Held Items (Life Orb 1.3x, Expert Belt 1.2x, Muscle Band / Wise Glasses 1.1x, Type Boosters 1.2x, Gems 1.3x, Metronome)
     if (attacker.item === "life-orb") {
       baseDamage = applyModifier(baseDamage, 5324);
     } else if (attacker.item === "expert-belt" && effectiveness > 1) {
       baseDamage = applyModifier(baseDamage, 4915);
+    } else if (attacker.item === "muscle-band" && isPhysical) {
+      baseDamage = applyModifier(baseDamage, 4505);
+    } else if (attacker.item === "wise-glasses" && !isPhysical) {
+      baseDamage = applyModifier(baseDamage, 4505);
+    }
+
+    const heldItemsDict = (typeof BattleData !== "undefined" && BattleData.HELD_ITEMS) || (typeof window !== "undefined" && window.BattleData && window.BattleData.HELD_ITEMS) || {};
+    const atkItemData = attacker.item ? heldItemsDict[attacker.item] : null;
+    if (atkItemData && atkItemData.boostType && atkItemData.boostType === move.type.toLowerCase()) {
+      baseDamage = applyModifier(baseDamage, 4915); // 1.2x
+    }
+    if (atkItemData && atkItemData.gemType && atkItemData.gemType === move.type.toLowerCase()) {
+      baseDamage = applyModifier(baseDamage, 5325); // 1.3x
+    }
+    if (attacker.item === "metronome" && attacker.metronomeCount > 0) {
+      const metroMult = 1 + Math.min(5, attacker.metronomeCount) * 0.2;
+      baseDamage = applyModifier(baseDamage, Math.round(4096 * metroMult));
     }
 
     // Defensive berries (half damage from super effective move)

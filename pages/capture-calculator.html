@@ -14,11 +14,12 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
     <link rel="stylesheet" href="../assets/css/capture-calculator.css?v=2" />
     <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
     <script src="../assets/js/security.js"></script>
     <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
     <script src="../assets/js/i18n.js"></script>
     <link rel="stylesheet" href="../assets/css/a11y.css" />
     <script src="../assets/js/a11y.js" defer></script>
@@ -26,9 +27,12 @@
       src="https://unpkg.com/lucide@latest"
       crossorigin="anonymous"
     ></script>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
   </head>
 
   <body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <header>
       <!-- 
         ========================================================================================
@@ -42,7 +46,7 @@
         <div class="inner container-fluid">
           <div class="d-flex align-items-center justify-content-between">
             <a href="../index.html" class="brand">
-              <img src="../assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60" />
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
               <h1 class="title mb-0" data-i18n="capture_calc.title">Calculadora de Captura</h1>
             </a>
             <div class="d-flex align-items-center gap-2">
@@ -72,10 +76,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="es"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/espana.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Español</a
                     >
@@ -85,10 +89,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="en"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/reino-unido.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       English</a
                     >
@@ -98,10 +102,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="fr"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/francia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Français</a
                     >
@@ -111,10 +115,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="de"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/alemania.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Deutsch</a
                     >
@@ -124,10 +128,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="it"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/italia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Italiano</a
                     >
@@ -137,10 +141,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="pt"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/portugal.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Português</a
                     >
@@ -150,10 +154,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="ja"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/japon.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       日本語</a
                     >
@@ -163,10 +167,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="zh-tw"
-                      ><img
+                      ><img decoding="async"
                         src="../assets/img/flags/china.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       中文</a
                     >
@@ -180,8 +184,11 @@
 
       <div class="panel">
         <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
           <nav class="dex-nav">
-            <li class="nav-item dropdown d-inline-block">
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<li class="nav-item dropdown d-inline-block">
               <a
                 class="nav-link dropdown-toggle active"
                 href="#"
@@ -385,18 +392,22 @@
                     >Sets TCG</a
                   >
                 </li>
+                <li><a class="dropdown-item" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
                 <li>
                   <a class="dropdown-item" href="my-album.html" data-i18n="nav.my_album">Mi Álbum</a>
                 </li>
               </ul>
             </li>
+          </ul>
 
           </nav>
         </div>
       </div>
     </header>
 
-    <main class="inner">
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="inner">
       <div class="capture-hero">
         <div class="capture-hero-icon">
           <svg viewBox="0 0 100 100" width="72" height="72" class="poke-hero-svg">
@@ -473,7 +484,7 @@
                   <i data-lucide="help-circle"></i>
                   <span data-i18n="capture_calc.select_pokemon">Selecciona un Pokémon</span>
                 </div>
-                <img
+                <img decoding="async"
                   id="pokemonSprite"
                   src=""
                   alt="Sprite del Pokémon"
@@ -620,7 +631,7 @@
             </div>
             <div class="ball-preview">
               <div class="ball-sprite-box">
-                <img
+                <img decoding="async"
                   id="ballSprite"
                   src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
                   alt="Poké Ball"
@@ -648,7 +659,7 @@
             <div class="conditions-grid">
               <div class="condition-card" id="condTimerBall">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/timer-ball.png" alt="Turno Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/timer-ball.png" alt="Turno Ball" width="24" height="24"/>
                   <span>Turno Ball</span>
                 </div>
                 <div class="ctrl">
@@ -670,7 +681,7 @@
 
               <div class="condition-card" id="condDuskBall">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dusk-ball.png" alt="Ocaso Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dusk-ball.png" alt="Ocaso Ball" width="24" height="24"/>
                   <span>Ocaso Ball</span>
                 </div>
                 <div class="ctrl">
@@ -684,7 +695,7 @@
               </div>
               <div class="condition-card" id="condDiveBall">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dive-ball.png" alt="Buceo Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dive-ball.png" alt="Buceo Ball" width="24" height="24"/>
                   <span>Buceo Ball</span>
                 </div>
                 <div class="condition-check">
@@ -696,7 +707,7 @@
               </div>
               <div class="condition-card" id="condRepeatBall">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/repeat-ball.png" alt="Acopio Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/repeat-ball.png" alt="Acopio Ball" width="24" height="24"/>
                   <span>Acopio Ball</span>
                 </div>
                 <div class="condition-check">
@@ -708,7 +719,7 @@
               </div>
               <div class="condition-card" id="condLoveBall">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/love-ball.png" alt="Amor Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/love-ball.png" alt="Amor Ball" width="24" height="24"/>
                   <span>Amor Ball</span>
                 </div>
                 <div class="condition-check">
@@ -721,7 +732,7 @@
 
               <div class="condition-card" id="condTargetLevel">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/nest-ball.png" alt="Nido Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/nest-ball.png" alt="Nido Ball" width="24" height="24"/>
                   <span data-i18n="capture_calc.nest_ball">Nido Ball</span>
                 </div>
                 <div class="mt-2 small text-muted" data-i18n="capture_calc.target_level_desc">
@@ -731,7 +742,7 @@
 
               <div class="condition-card" id="condMyLevel">
                 <div class="condition-header">
-                  <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/level-ball.png" alt="Nivel Ball" width="24" height="24"/>
+                  <img decoding="async" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/level-ball.png" alt="Nivel Ball" width="24" height="24"/>
                   <span data-i18n="capture_calc.level_ball">Nivel Ball</span>
                 </div>
                 <div class="ctrl">
@@ -821,6 +832,9 @@
       crossorigin="anonymous"
     ></script>
     <script src="../assets/js/capture-calculator.js"></script>
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
   </body>
 </html>
+

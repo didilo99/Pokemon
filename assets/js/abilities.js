@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO ABILITIES]
+// Lógica JavaScript para 'abilities' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
   const STORAGE_KEY = "pokedex_abilities_filters";
@@ -13,6 +18,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);
@@ -68,7 +74,7 @@
     // Fetch All Abilities & Localized Names
     const bp = I18n.getBasePath();
     const [res, namesRes] = await Promise.all([
-      window.fetchCached(`${API}/ability?limit=1000`),
+      window.fetchCached(`${API}/ability?limit=2000`),
       fetch(`${bp}assets/i18n/ability_names.json`)
         .then((r) => r.json())
         .catch(() => ({})),

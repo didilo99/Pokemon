@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi_256.png" alt="PokeAPI Logo" width="160" />
-  <h1>🐉 PokéApp — La Enciclopedia Pokémon Definitiva v3.0</h1>
+  <img src="assets/poke-app-logo.png" alt="PokéApp Logo" width="280" />
+  <h1>PokéApp — La Enciclopedia Pokémon Definitiva v3.0</h1>
   <p><b>Una aplicación web masiva, moderna e integral para explorar el universo Pokémon al completo.</b><br>
   Consulta estadísticas oficiales, mecánicas competitivas avanzadas, gestión de colecciones TCG, simuladores matemáticos de captura, tutoriales interactivos, sistema de accesibilidad universal y mucho más.</p>
 
@@ -117,6 +117,7 @@ A continuación se detalla exhaustivamente cada una de las secciones y funcional
 
 - **Explorador General de Cartas (`pages/cards.html`):** Navegación interactiva por miles de cartas del juego físico: ataques, costes de energía, HP, debilidades, rarezas (Común, Holográfica, Ultra Rara, Secreta) y precios de mercado en tiempo real.
 - **Expansiones y Sets TCG (`pages/tcg-sets.html`):** Catálogo completo de expansiones lanzadas desde la era clásica del _Base Set_ (1999) hasta las colecciones contemporáneas de _Escarlata y Púrpura_.
+- **Simulador de Apertura de Sobres (pages/pack-simulator.html):** Abre sobres virtuales de cualquier expansión oficial con perfiles de rareza por era, simulación de estado físico de las cartas, valoración de mercado en tiempo real, efectos de sonido y panel de estadísticas de sesión (ROI, mejor carta e historial).
 - **Mi Álbum Personal de Cartas (`pages/my-album.html`):**
   - Gestor para llevar el inventario de tu colección física y digital de cartas.
   - **Seguimiento de Progreso:** Muestra el porcentaje completado (%) de cada expansión y la cantidad de cartas obtenidas frente al total del set.
@@ -131,18 +132,19 @@ A continuación se detalla exhaustivamente cada una de las secciones y funcional
 Disponible en `pages/tutorials.html`, es un centro de aprendizaje interactivo con guías estructuradas paso a paso tanto para principiantes como para jugadores experimentados:
 
 - **Buscador en Tiempo Real y Filtros por Categoría:** Encuentra explicaciones rápidas filtrando por _Combate & Captura_, _Mundo & Aventura_, _Coleccionismo_ o _Sistema & Accesibilidad_.
-- **11 Guías Paso a Paso Exhaustivas:**
-  1. *Simulador de Combate:* Cómo disputar batallas por turnos contra la IA, importar equipos y usar la mochila.
-  2. *Calculadora de Captura:* Cómo maximizar tus opciones frente a legendarios paso a paso.
-  3. *Tabla Interactiva de Tipos:* Cómo leer coberturas defensivas y debilidades dobles.
-  4. *Buscador de Movimientos:* Cómo filtrar ataques idóneos para competitivo.
-  5. *Centro de Crianza Pokémon:* Guía para criar con 6 IVs perfectos y movimientos huevo.
-  6. *Matriz de Naturalezas:* Cuándo conviene cada personalidad y su impacto en stats.
-  7. *Cartas TCG & Mi Álbum:* Cómo catalogar tu mazo y calcular el valor de tus cartas.
-  8. *Simulador de Concursos:* Puntuación por apelación e inhibición.
-  9. *Rastreador de Encuentros:* Cómo usar la Pokédex de campo y condiciones horarias.
-  10. *Gestor de Caché Offline:* Cómo navegar sin conexión y optimizar tu memoria local.
-  11. *Panel de Accesibilidad:* Cómo adaptar la aplicación a cualquier necesidad visual o motriz.
+- **12 Guías Paso a Paso Exhaustivas:**
+  1. _Simulador de Combate:_ Cómo disputar batallas por turnos contra la IA, importar equipos y usar la mochila.
+  2. _Calculadora de Captura:_ Cómo maximizar tus opciones frente a legendarios paso a paso.
+  3. _Tabla Interactiva de Tipos:_ Cómo leer coberturas defensivas y debilidades dobles.
+  4. _Buscador de Movimientos:_ Cómo filtrar ataques idóneos para competitivo.
+  5. _Centro de Crianza Pokémon:_ Guía para criar con 6 IVs perfectos y movimientos huevo.
+  6. _Matriz de Naturalezas:_ Cuándo conviene cada personalidad y su impacto en stats.
+  7. _Cartas TCG & Mi Álbum:_ Cómo catalogar tu mazo y calcular el valor de tus cartas.
+  8. _Simulador de Apertura de Sobres TCG:_ Cómo elegir sets, abrir sobres y analizar tus estadísticas de suerte y ROI.
+  9. _Simulador de Concursos:_ Puntuación por apelación e inhibición.
+  10. _Rastreador de Encuentros:_ Cómo usar la Pokédex de campo y condiciones horarias.
+  11. _Gestor de Caché Offline:_ Cómo navegar sin conexión y optimizar tu memoria local.
+  12. _Panel de Accesibilidad:_ Cómo adaptar la aplicación a cualquier necesidad visual o motriz.
 - **Simuladores Interactivos en Vivo:** Pequeños módulos interactivos incrustados en la propia guía (como un simulador de probabilidad rápida de atrapar a Mewtwo variando Pokéball y estado en directo).
 
 ---
@@ -170,16 +172,16 @@ La aplicación cumple con estándares modernos de accesibilidad universal e inte
 
 Toda la aplicación está internacionalizada mediante un motor propio y reactivo (`assets/js/i18n.js`):
 
-| Idioma | Código | Bandera | Archivo de Diccionario |
-| :--- | :---: | :---: | :--- |
-| **Español** | `es` | 🇪🇸 | `assets/i18n/es.json` |
-| **English** | `en` | 🇬🇧 | `assets/i18n/en.json` |
-| **Français** | `fr` | 🇫🇷 | `assets/i18n/fr.json` |
-| **Deutsch** | `de` | 🇩🇪 | `assets/i18n/de.json` |
-| **Italiano** | `it` | 🇮🇹 | `assets/i18n/it.json` |
-| **Português** | `pt` | 🇵🇹 | `assets/i18n/pt.json` |
-| **日本語 (Japonés)** | `ja` | 🇯🇵 | `assets/i18n/ja.json` |
-| **中文 (Chino)** | `zh` | 🇨🇳 | `assets/i18n/zh.json` |
+| Idioma               | Código | Bandera | Archivo de Diccionario |
+| :------------------- | :----: | :-----: | :--------------------- |
+| **Español**          |  `es`  |   🇪🇸    | `assets/i18n/es.json`  |
+| **English**          |  `en`  |   🇬🇧    | `assets/i18n/en.json`  |
+| **Français**         |  `fr`  |   🇫🇷    | `assets/i18n/fr.json`  |
+| **Deutsch**          |  `de`  |   🇩🇪    | `assets/i18n/de.json`  |
+| **Italiano**         |  `it`  |   🇮🇹    | `assets/i18n/it.json`  |
+| **Português**        |  `pt`  |   🇵🇹    | `assets/i18n/pt.json`  |
+| **日本語 (Japonés)** |  `ja`  |   🇯🇵    | `assets/i18n/ja.json`  |
+| **中文 (Chino)**     |  `zh`  |   🇨🇳    | `assets/i18n/zh.json`  |
 
 - Traducción en tiempo real de títulos, textos, botones, atributos de accesibilidad (`aria-label`, `title`) y nombres de objetos (`assets/i18n/item_names.json`).
 - Selector de idioma con banderas visuales y persistencia automática en las sesiones del usuario.
@@ -217,14 +219,14 @@ El proyecto está diseñado bajo una arquitectura de cliente enriquecido (Rich C
 
 ### Stack Tecnológico
 
-| Área | Tecnologías Principales |
-| :--- | :--- |
-| **Frontend Base** | **HTML5 Semántico**, **CSS3 Vanilla Avanzado** (Variables CSS, Grid, Flexbox, Media Queries), **Bootstrap 5.3** (utilidades y componentes estructurales). |
-| **Interactividad y Lógica** | **JavaScript ES6+ Moderno**. Modularizado en componentes específicos (`app.js`, `cards.js`, `moves.js`, `my-album.js`, etc.) con cero dependencias pesadas de frameworks externos. |
-| **Iconografía y Tipografía** | **Lucide Icons** (vectorial SVG ultraligero) y fuentes tipográficas optimizadas para legibilidad y dislexia. |
-| **Almacenamiento Local** | **LocalStorage** e **IndexedDB** para cachés masivas de criaturas, sprites, cartas de TCG y colecciones personales. |
-| **Backend & Pasarelas** | **PHP 8.x** con soporte para `cURL`. Pasarelas locales seguras (`proxy.php` y `bulbapedia_proxy.php`). |
-| **APIs Externas Integradas** | [PokeAPI v2](https://pokeapi.co/), [Pokémon TCG API](https://pokemontcg.io/), [Bulbapedia MediaWiki API](https://bulbapedia.bulbagarden.net/). |
+| Área                         | Tecnologías Principales                                                                                                                                                            |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend Base**            | **HTML5 Semántico**, **CSS3 Vanilla Avanzado** (Variables CSS, Grid, Flexbox, Media Queries), **Bootstrap 5.3** (utilidades y componentes estructurales).                          |
+| **Interactividad y Lógica**  | **JavaScript ES6+ Moderno**. Modularizado en componentes específicos (`app.js`, `cards.js`, `moves.js`, `my-album.js`, etc.) con cero dependencias pesadas de frameworks externos. |
+| **Iconografía y Tipografía** | **Lucide Icons** (vectorial SVG ultraligero) y fuentes tipográficas optimizadas para legibilidad y dislexia.                                                                       |
+| **Almacenamiento Local**     | **LocalStorage** e **IndexedDB** para cachés masivas de criaturas, sprites, cartas de TCG y colecciones personales.                                                                |
+| **Backend & Pasarelas**      | **PHP 8.x** con soporte para `cURL`. Pasarelas locales seguras (`proxy.php` y `bulbapedia_proxy.php`).                                                                             |
+| **APIs Externas Integradas** | [PokeAPI v2](https://pokeapi.co/), [Pokémon TCG API](https://pokemontcg.io/), [Bulbapedia MediaWiki API](https://bulbapedia.bulbagarden.net/).                                     |
 
 ---
 
@@ -233,6 +235,7 @@ El proyecto está diseñado bajo una arquitectura de cliente enriquecido (Rich C
 PokeAPI alberga más de 1200 criaturas y millones de puntos de datos relacionales, lo que suele provocar sobrecarga y bloqueos por tiempo de espera (_HTTP 504 Gateway Timeout_).
 
 El módulo central `assets/js/cache.js` soluciona esto mediante una estrategia multicapa:
+
 - **`fetchCached(url)`**: Envuelve cada llamada HTTP. Si la petición ya fue resuelta previamente, la sirve de manera instantánea desde la memoria local del navegador en 0 milisegundos.
 - **Tolerancia a Fallos y Reintentos Inteligentes:** Si la red se interrumpe o la API devuelve un error temporal, el sistema no se rompe: reintenta exponencialmente o sirve la última copia local conocida.
 
@@ -241,6 +244,7 @@ El módulo central `assets/js/cache.js` soluciona esto mediante una estrategia m
 ### Sincronización en Segundo Plano (Deep Sync)
 
 En el pie de página de cada sección, los usuarios y administradores cuentan con un panel de control de datos en vivo:
+
 - **Contador de Registros en Caché:** Muestra cuántos miles de objetos están almacenados localmente.
 - **Marca Temporal:** Fecha y hora exacta de la última sincronización.
 - **Sincronización Profunda (`Deep Sync`):** Descarga proactivamente en segundo plano toda la base de datos de especies, movimientos y habilidades. Incluye una **barra de progreso porcentual en vivo** y un **botón para cancelar/detener** la tarea en cualquier momento.
@@ -258,6 +262,7 @@ En el pie de página de cada sección, los usuarios y administradores cuentan co
 ### Consola de Auditoría y Diagnóstico de APIs
 
 Ubicada en `pages/api_info.html`, actúa como una herramienta interna de telemetría:
+
 - Comprobación en vivo del estado de los endpoints externos de PokeAPI y Pokémon TCG.
 - Tiempos de respuesta (latencia en ms), códigos de respuesta HTTP (200 OK, 404, 500) y verificación de conectividad.
 
@@ -376,7 +381,7 @@ git clone https://github.com/didilo99/Pokemon.git Pokedex
    ```text
    http://localhost/Pokedex/index.html
    ```
-   *(Si utilizas Laragon con Virtual Hosts activos, también puedes acceder mediante `http://pokedex.test/`).*
+   _(Si utilizas Laragon con Virtual Hosts activos, también puedes acceder mediante `http://pokedex.test/`)._
 
 > ⚠️ **Advertencia Importante:** No abras los archivos HTML haciendo doble clic en el explorador de archivos (`file:///C:/...`). El protocolo `file://` bloquea las peticiones asíncronas (`fetch`), las llamadas a los proxies PHP y el almacenamiento local por directivas de seguridad del navegador.
 
@@ -385,19 +390,41 @@ git clone https://github.com/didilo99/Pokemon.git Pokedex
 ## 🩺 Solución de Problemas (Troubleshooting)
 
 ### 1. Las cartas de TCG o el lore de Bulbapedia no cargan
+
 - **Causa:** El servidor Apache no está ejecutándose o PHP no tiene la extensión `curl` activada.
 - **Solución:** Comprueba que puedes acceder a `http://localhost/Pokedex/proxy.php`. Si arroja error, abre tu `php.ini` y asegúrate de que la línea `extension=curl` no tenga punto y coma (`;`) al inicio. Luego reinicia Apache.
 
 ### 2. Los datos parecen lentos en la primera carga
+
 - **Causa:** Al ser la primera vez que visitas la app, tu navegador no tiene datos en caché y está consultando PokeAPI en vivo.
 - **Solución:** Dirígete al pie de página (footer) y pulsa en **"Sincronización Profunda"** o simplemente navega unos minutos. En visitas posteriores, todo cargará instantáneamente desde tu almacenamiento local en milisegundos.
 
 ### 3. El texto no cambia al cambiar el idioma
+
 - **Causa:** El navegador tiene en caché los archivos JSON de traducciones anteriores.
 - **Solución:** Realiza una recarga forzada con `Ctrl + F5` (o `Cmd + Shift + R` en Mac) para renovar los archivos de `assets/i18n/`.
 
 ### 4. No puedo hacer clic derecho o arrastrar imágenes
+
 - **Causa:** Es una característica de diseño y seguridad activa (`assets/js/security.js`) pensada para proteger la estabilidad visual de las cartas, sprites e interactividad.
+
+---
+
+## ✅ Estándares, Calidad y Cumplimiento
+
+Este proyecto implementa medidas técnicas verificables para cumplir con los principales estándares internacionales de desarrollo web:
+
+| Categoría              | Estándar / Norma            | Implementación en el proyecto                                                                                                                                                      |
+| :--------------------- | :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Accesibilidad**      | **WCAG 2.2 (AA)**           | `skip-link`, `:focus-visible`, `prefers-reduced-motion`, panel `a11y` y objetivos ≥ 44×44px. Ver [ACCESSIBILITY.md](docs/ACCESSIBILITY.md).                                        |
+| **Accesibilidad (UE)** | **UNE-EN 301 549**          | Cumplimiento de accesibilidad web y [Declaración de Accesibilidad](pages/accesibilidad.html) enlazada en el footer.                                                                |
+| **Seguridad**          | **OWASP ASVS**              | Cabeceras HTTP (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`), CORS restringido, cookies `HttpOnly`/`SameSite=Lax` y SRI. Ver [SECURITY.md](docs/SECURITY.md). |
+| **Calidad Software**   | **ISO/IEC 25010**           | Arquitectura modular por páginas, caché local, soporte multi-idioma (`i18n`) y documentación técnica.                                                                              |
+| **Estándar Web**       | **W3C HTML / CSS**          | HTML5 semántico (`<header>`, `<nav>`, `<main>`, `<footer>`), listas `<ul>` válidas en navegación y hojas CSS modulares.                                                            |
+| **Sostenibilidad**     | **W3C WSG**                 | Imágenes principales convertidas a **WebP** (-87% de peso), `loading="lazy"`, compresión Gzip y caché HTTP (`ETag` / `Expires`).                                                   |
+| **PWA**                | **W3C Web App**             | Instalable y soporte offline mediante [`manifest.webmanifest`](manifest.webmanifest) y Service Worker ([`sw.js`](sw.js)).                                                          |
+| **SEO / Datos**        | **Schema.org / Open Graph** | Metadatos `og:*`, Twitter Cards, JSON-LD `WebApplication`, [`robots.txt`](robots.txt) y [`sitemap.xml`](sitemap.xml).                                                              |
+| **Rendimiento**        | **Core Web Vitals**         | `decoding="async"` en imágenes diferidas y `fetchpriority="high"` en el logo principal para optimizar LCP y CLS.                                                                   |
 
 ---
 

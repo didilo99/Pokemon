@@ -1,7 +1,13 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE ENCOUNTERS]
+   Hoja de estilos específica para la sección/página 'encounters'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA LA PÁGINA DE ENCUENTROS
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-encounter-color: #607d8b;
   --item-condition-color: #795548;
@@ -13,7 +19,7 @@
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -129,6 +135,7 @@
   font-size: 1rem;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 640px) {
   .modal-header {
     padding: 1.5rem;

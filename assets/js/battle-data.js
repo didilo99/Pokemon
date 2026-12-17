@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-DATA]
+// Lógica JavaScript para 'battle-data' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Battle Data Module
  * Provides static type charts, nature modifiers, preset teams, moves and items.
@@ -72,6 +77,7 @@
   };
 
   // Helper: Official item sprite URL
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getItemSpriteUrl(slug) {
     if (!slug) return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png";
     const s = slug.toLowerCase().replace(/_/g, "-");
@@ -325,6 +331,188 @@
       speciesLocked: ["pikachu", "raichu"],
       trigger: "stat-boost"
     },
+    "black-sludge": {
+      name: "black-sludge",
+      displayName: "Lodo Negro",
+      description: "Recupera 1/16 de los PS máximos cada turno si es tipo Veneno; si no, resta 1/8 de PS.",
+      icon: getItemSpriteUrl("black-sludge"),
+      trigger: "turn-end"
+    },
+    "shell-bell": {
+      name: "shell-bell",
+      displayName: "Campana Concha",
+      description: "Recupera 1/8 del daño infligido al rival.",
+      icon: getItemSpriteUrl("shell-bell"),
+      trigger: "on-damage-dealt"
+    },
+    "eviolite": {
+      name: "eviolite",
+      displayName: "Mineral Evolutivo",
+      description: "Aumenta un 50% la Defensa y Defensa Especial si el Pokémon aún puede evolucionar.",
+      icon: getItemSpriteUrl("eviolite"),
+      trigger: "stat-boost"
+    },
+    "muscle-band": {
+      name: "muscle-band",
+      displayName: "Cinta Fuerte",
+      description: "Aumenta un 10% el daño de los ataques físicos sin penalización.",
+      icon: getItemSpriteUrl("muscle-band"),
+      trigger: "on-attack",
+      damageMultiplier: 1.1
+    },
+    "wise-glasses": {
+      name: "wise-glasses",
+      displayName: "Gafas Especiales",
+      description: "Aumenta un 10% el daño de los ataques especiales sin penalización.",
+      icon: getItemSpriteUrl("wise-glasses"),
+      trigger: "on-attack",
+      damageMultiplier: 1.1
+    },
+    "weakness-policy": {
+      name: "weakness-policy",
+      displayName: "Seguro Debilidad",
+      description: "Sube 2 niveles el Ataque y Ataque Especial al recibir un golpe supereficaz. De un solo uso.",
+      icon: getItemSpriteUrl("weakness-policy"),
+      trigger: "on-hit-supereffective",
+      consumable: true
+    },
+    "metronome": {
+      name: "metronome",
+      displayName: "Metrónomo",
+      description: "Aumenta progresivamente el daño de un movimiento al usarlo de forma consecutiva.",
+      icon: getItemSpriteUrl("metronome"),
+      trigger: "on-attack"
+    },
+    "wide-lens": {
+      name: "wide-lens",
+      displayName: "Lupa",
+      description: "Aumenta un 10% la precisión de los movimientos.",
+      icon: getItemSpriteUrl("wide-lens"),
+      trigger: "accuracy-boost"
+    },
+    "zoom-lens": {
+      name: "zoom-lens",
+      displayName: "Telescopio",
+      description: "Aumenta un 20% la precisión si el portador ataca después del rival.",
+      icon: getItemSpriteUrl("zoom-lens"),
+      trigger: "accuracy-boost"
+    },
+    "scope-lens": {
+      name: "scope-lens",
+      displayName: "Periscopio",
+      description: "Aumenta la probabilidad de asestar golpes críticos.",
+      icon: getItemSpriteUrl("scope-lens"),
+      trigger: "crit-boost"
+    },
+    // Type-boosting items (+20% power)
+    "charcoal": { name: "charcoal", displayName: "Carbón", description: "Aumenta un 20% la potencia de los ataques de tipo Fuego.", icon: getItemSpriteUrl("charcoal"), boostType: "fire", boostMultiplier: 1.2 },
+    "mystic-water": { name: "mystic-water", displayName: "Agua Mística", description: "Aumenta un 20% la potencia de los ataques de tipo Agua.", icon: getItemSpriteUrl("mystic-water"), boostType: "water", boostMultiplier: 1.2 },
+    "magnet": { name: "magnet", displayName: "Imán", description: "Aumenta un 20% la potencia de los ataques de tipo Eléctrico.", icon: getItemSpriteUrl("magnet"), boostType: "electric", boostMultiplier: 1.2 },
+    "miracle-seed": { name: "miracle-seed", displayName: "Semilla Milagro", description: "Aumenta un 20% la potencia de los ataques de tipo Planta.", icon: getItemSpriteUrl("miracle-seed"), boostType: "grass", boostMultiplier: 1.2 },
+    "never-melt-ice": { name: "never-melt-ice", displayName: "Antiderretir", description: "Aumenta un 20% la potencia de los ataques de tipo Hielo.", icon: getItemSpriteUrl("never-melt-ice"), boostType: "ice", boostMultiplier: 1.2 },
+    "black-belt": { name: "black-belt", displayName: "Cinturón Negro", description: "Aumenta un 20% la potencia de los ataques de tipo Lucha.", icon: getItemSpriteUrl("black-belt"), boostType: "fighting", boostMultiplier: 1.2 },
+    "poison-barb": { name: "poison-barb", displayName: "Flecha Venenosa", description: "Aumenta un 20% la potencia de los ataques de tipo Veneno.", icon: getItemSpriteUrl("poison-barb"), boostType: "poison", boostMultiplier: 1.2 },
+    "soft-sand": { name: "soft-sand", displayName: "Arena Fina", description: "Aumenta un 20% la potencia de los ataques de tipo Tierra.", icon: getItemSpriteUrl("soft-sand"), boostType: "ground", boostMultiplier: 1.2 },
+    "sharp-beak": { name: "sharp-beak", displayName: "Pico Afilado", description: "Aumenta un 20% la potencia de los ataques de tipo Volador.", icon: getItemSpriteUrl("sharp-beak"), boostType: "flying", boostMultiplier: 1.2 },
+    "twisted-spoon": { name: "twisted-spoon", displayName: "Cuchara Torcida", description: "Aumenta un 20% la potencia de los ataques de tipo Psíquico.", icon: getItemSpriteUrl("twisted-spoon"), boostType: "psychic", boostMultiplier: 1.2 },
+    "silver-powder": { name: "silver-powder", displayName: "Polvo Plata", description: "Aumenta un 20% la potencia de los ataques de tipo Bicho.", icon: getItemSpriteUrl("silver-powder"), boostType: "bug", boostMultiplier: 1.2 },
+    "hard-stone": { name: "hard-stone", displayName: "Piedra Dura", description: "Aumenta un 20% la potencia de los ataques de tipo Roca.", icon: getItemSpriteUrl("hard-stone"), boostType: "rock", boostMultiplier: 1.2 },
+    "spell-tag": { name: "spell-tag", displayName: "Hechizo", description: "Aumenta un 20% la potencia de los ataques de tipo Fantasma.", icon: getItemSpriteUrl("spell-tag"), boostType: "ghost", boostMultiplier: 1.2 },
+    "dragon-fang": { name: "dragon-fang", displayName: "Colmillo Dragón", description: "Aumenta un 20% la potencia de los ataques de tipo Dragón.", icon: getItemSpriteUrl("dragon-fang"), boostType: "dragon", boostMultiplier: 1.2 },
+    "black-glasses": { name: "black-glasses", displayName: "Gafas de Sol", description: "Aumenta un 20% la potencia de los ataques de tipo Siniestro.", icon: getItemSpriteUrl("black-glasses"), boostType: "dark", boostMultiplier: 1.2 },
+    "metal-coat": { name: "metal-coat", displayName: "Revestimiento Metálico", description: "Aumenta un 20% la potencia de los ataques de tipo Acero.", icon: getItemSpriteUrl("metal-coat"), boostType: "steel", boostMultiplier: 1.2 },
+    "silk-scarf": { name: "silk-scarf", displayName: "Pañuelo Seda", description: "Aumenta un 20% la potencia de los ataques de tipo Normal.", icon: getItemSpriteUrl("silk-scarf"), boostType: "normal", boostMultiplier: 1.2 },
+    "fairy-feather": { name: "fairy-feather", displayName: "Pluma Feérica", description: "Aumenta un 20% la potencia de los ataques de tipo Hada.", icon: getItemSpriteUrl("fairy-feather"), boostType: "fairy", boostMultiplier: 1.2 },
+    // Plates (+20% power)
+    "flame-plate": { name: "flame-plate", displayName: "Tabla Llama", description: "Aumenta un 20% la potencia de los ataques de tipo Fuego.", icon: getItemSpriteUrl("flame-plate"), boostType: "fire", boostMultiplier: 1.2 },
+    "splash-plate": { name: "splash-plate", displayName: "Tabla Linfa", description: "Aumenta un 20% la potencia de los ataques de tipo Agua.", icon: getItemSpriteUrl("splash-plate"), boostType: "water", boostMultiplier: 1.2 },
+    "zap-plate": { name: "zap-plate", displayName: "Tabla Trueno", description: "Aumenta un 20% la potencia de los ataques de tipo Eléctrico.", icon: getItemSpriteUrl("zap-plate"), boostType: "electric", boostMultiplier: 1.2 },
+    "meadow-plate": { name: "meadow-plate", displayName: "Tabla Pradal", description: "Aumenta un 20% la potencia de los ataques de tipo Planta.", icon: getItemSpriteUrl("meadow-plate"), boostType: "grass", boostMultiplier: 1.2 },
+    "icicle-plate": { name: "icicle-plate", displayName: "Tabla Helada", description: "Aumenta un 20% la potencia de los ataques de tipo Hielo.", icon: getItemSpriteUrl("icicle-plate"), boostType: "ice", boostMultiplier: 1.2 },
+    "fist-plate": { name: "fist-plate", displayName: "Tabla Fuerte", description: "Aumenta un 20% la potencia de los ataques de tipo Lucha.", icon: getItemSpriteUrl("fist-plate"), boostType: "fighting", boostMultiplier: 1.2 },
+    "toxic-plate": { name: "toxic-plate", displayName: "Tabla Tóxica", description: "Aumenta un 20% la potencia de los ataques de tipo Veneno.", icon: getItemSpriteUrl("toxic-plate"), boostType: "poison", boostMultiplier: 1.2 },
+    "earth-plate": { name: "earth-plate", displayName: "Tabla Terrax", description: "Aumenta un 20% la potencia de los ataques de tipo Tierra.", icon: getItemSpriteUrl("earth-plate"), boostType: "ground", boostMultiplier: 1.2 },
+    "sky-plate": { name: "sky-plate", displayName: "Tabla Cielo", description: "Aumenta un 20% la potencia de los ataques de tipo Volador.", icon: getItemSpriteUrl("sky-plate"), boostType: "flying", boostMultiplier: 1.2 },
+    "mind-plate": { name: "mind-plate", displayName: "Tabla Mental", description: "Aumenta un 20% la potencia de los ataques de tipo Psíquico.", icon: getItemSpriteUrl("mind-plate"), boostType: "psychic", boostMultiplier: 1.2 },
+    "insect-plate": { name: "insect-plate", displayName: "Tabla Bicho", description: "Aumenta un 20% la potencia de los ataques de tipo Bicho.", icon: getItemSpriteUrl("insect-plate"), boostType: "bug", boostMultiplier: 1.2 },
+    "stone-plate": { name: "stone-plate", displayName: "Tabla Pétrea", description: "Aumenta un 20% la potencia de los ataques de tipo Roca.", icon: getItemSpriteUrl("stone-plate"), boostType: "rock", boostMultiplier: 1.2 },
+    "spooky-plate": { name: "spooky-plate", displayName: "Tabla Terror", description: "Aumenta un 20% la potencia de los ataques de tipo Fantasma.", icon: getItemSpriteUrl("spooky-plate"), boostType: "ghost", boostMultiplier: 1.2 },
+    "draco-plate": { name: "draco-plate", displayName: "Tabla Draco", description: "Aumenta un 20% la potencia de los ataques de tipo Dragón.", icon: getItemSpriteUrl("draco-plate"), boostType: "dragon", boostMultiplier: 1.2 },
+    "dread-plate": { name: "dread-plate", displayName: "Tabla Oscura", description: "Aumenta un 20% la potencia de los ataques de tipo Siniestro.", icon: getItemSpriteUrl("dread-plate"), boostType: "dark", boostMultiplier: 1.2 },
+    "iron-plate": { name: "iron-plate", displayName: "Tabla Acero", description: "Aumenta un 20% la potencia de los ataques de tipo Acero.", icon: getItemSpriteUrl("iron-plate"), boostType: "steel", boostMultiplier: 1.2 },
+    "pixie-plate": { name: "pixie-plate", displayName: "Tabla Duende", description: "Aumenta un 20% la potencia de los ataques de tipo Hada.", icon: getItemSpriteUrl("pixie-plate"), boostType: "fairy", boostMultiplier: 1.2 },
+    // Gems (+30% power, single use)
+    "normal-gem": { name: "normal-gem", displayName: "Gema Normal", description: "Aumenta un 30% la potencia de un ataque de tipo Normal. De un solo uso.", icon: getItemSpriteUrl("normal-gem"), gemType: "normal", consumable: true },
+    "fire-gem": { name: "fire-gem", displayName: "Gema Fuego", description: "Aumenta un 30% la potencia de un ataque de tipo Fuego. De un solo uso.", icon: getItemSpriteUrl("fire-gem"), gemType: "fire", consumable: true },
+    "water-gem": { name: "water-gem", displayName: "Gema Agua", description: "Aumenta un 30% la potencia de un ataque de tipo Agua. De un solo uso.", icon: getItemSpriteUrl("water-gem"), gemType: "water", consumable: true },
+    "electric-gem": { name: "electric-gem", displayName: "Gema Eléctrica", description: "Aumenta un 30% la potencia de un ataque de tipo Eléctrico. De un solo uso.", icon: getItemSpriteUrl("electric-gem"), gemType: "electric", consumable: true },
+    "grass-gem": { name: "grass-gem", displayName: "Gema Planta", description: "Aumenta un 30% la potencia de un ataque de tipo Planta. De un solo uso.", icon: getItemSpriteUrl("grass-gem"), gemType: "grass", consumable: true },
+    "ice-gem": { name: "ice-gem", displayName: "Gema Hielo", description: "Aumenta un 30% la potencia de un ataque de tipo Hielo. De un solo uso.", icon: getItemSpriteUrl("ice-gem"), gemType: "ice", consumable: true },
+    "fighting-gem": { name: "fighting-gem", displayName: "Gema Lucha", description: "Aumenta un 30% la potencia de un ataque de tipo Lucha. De un solo uso.", icon: getItemSpriteUrl("fighting-gem"), gemType: "fighting", consumable: true },
+    "poison-gem": { name: "poison-gem", displayName: "Gema Veneno", description: "Aumenta un 30% la potencia de un ataque de tipo Veneno. De un solo uso.", icon: getItemSpriteUrl("poison-gem"), gemType: "poison", consumable: true },
+    "ground-gem": { name: "ground-gem", displayName: "Gema Tierra", description: "Aumenta un 30% la potencia de un ataque de tipo Tierra. De un solo uso.", icon: getItemSpriteUrl("ground-gem"), gemType: "ground", consumable: true },
+    "flying-gem": { name: "flying-gem", displayName: "Gema Voladora", description: "Aumenta un 30% la potencia de un ataque de tipo Volador. De un solo uso.", icon: getItemSpriteUrl("flying-gem"), gemType: "flying", consumable: true },
+    "psychic-gem": { name: "psychic-gem", displayName: "Gema Psíquica", description: "Aumenta un 30% la potencia de un ataque de tipo Psíquico. De un solo uso.", icon: getItemSpriteUrl("psychic-gem"), gemType: "psychic", consumable: true },
+    "bug-gem": { name: "bug-gem", displayName: "Gema Bicho", description: "Aumenta un 30% la potencia de un ataque de tipo Bicho. De un solo uso.", icon: getItemSpriteUrl("bug-gem"), gemType: "bug", consumable: true },
+    "rock-gem": { name: "rock-gem", displayName: "Gema Roca", description: "Aumenta un 30% la potencia de un ataque de tipo Roca. De un solo uso.", icon: getItemSpriteUrl("rock-gem"), gemType: "rock", consumable: true },
+    "ghost-gem": { name: "ghost-gem", displayName: "Gema Fantasma", description: "Aumenta un 30% la potencia de un ataque de tipo Fantasma. De un solo uso.", icon: getItemSpriteUrl("ghost-gem"), gemType: "ghost", consumable: true },
+    "dragon-gem": { name: "dragon-gem", displayName: "Gema Dragón", description: "Aumenta un 30% la potencia de un ataque de tipo Dragón. De un solo uso.", icon: getItemSpriteUrl("dragon-gem"), gemType: "dragon", consumable: true },
+    "dark-gem": { name: "dark-gem", displayName: "Gema Siniestra", description: "Aumenta un 30% la potencia de un ataque de tipo Siniestro. De un solo uso.", icon: getItemSpriteUrl("dark-gem"), gemType: "dark", consumable: true },
+    "steel-gem": { name: "steel-gem", displayName: "Gema Acero", description: "Aumenta un 30% la potencia de un ataque de tipo Acero. De un solo uso.", icon: getItemSpriteUrl("steel-gem"), gemType: "steel", consumable: true },
+    "fairy-gem": { name: "fairy-gem", displayName: "Gema Hada", description: "Aumenta un 30% la potencia de un ataque de tipo Hada. De un solo uso.", icon: getItemSpriteUrl("fairy-gem"), gemType: "fairy", consumable: true },
+    // Orbs & Herbs & Utility
+    "toxic-orb": { name: "toxic-orb", displayName: "Toxisfera", description: "Envenena gravemente al portador al final del turno.", icon: getItemSpriteUrl("toxic-orb"), trigger: "turn-end" },
+    "flame-orb": { name: "flame-orb", displayName: "Llamasfera", description: "Quema al portador al final del turno.", icon: getItemSpriteUrl("flame-orb"), trigger: "turn-end" },
+    "power-herb": { name: "power-herb", displayName: "Hierba Única", description: "Permite ejecutar en un solo turno ataques de dos turnos de carga. De un solo uso.", icon: getItemSpriteUrl("power-herb"), consumable: true },
+    "white-herb": { name: "white-herb", displayName: "Hierba Blanca", description: "Restaura cualquier bajada de estadísticas del portador. De un solo uso.", icon: getItemSpriteUrl("white-herb"), consumable: true },
+    "mental-herb": { name: "mental-herb", displayName: "Hierba Mental", description: "Cura efectos que impiden usar movimientos como Mofa u Otra Vez. De un solo uso.", icon: getItemSpriteUrl("mental-herb"), consumable: true },
+    "iron-ball": { name: "iron-ball", displayName: "Bola Férrea", description: "Reduce la Velocidad a la mitad y hace vulnerables al tipo Tierra a Pokémon Voladores o con Levitación.", icon: getItemSpriteUrl("iron-ball") },
+    "eject-button": { name: "eject-button", displayName: "Botón Escape", description: "Cambia automáticamente al portador por otro Pokémon del equipo tras recibir un golpe. De un solo uso.", icon: getItemSpriteUrl("eject-button"), consumable: true },
+    "red-card": { name: "red-card", displayName: "Tarjeta Roja", description: "Obliga al rival a cambiar de Pokémon tras golpear al portador. De un solo uso.", icon: getItemSpriteUrl("red-card"), consumable: true },
+    "shed-shell": { name: "shed-shell", displayName: "Muda Concha", description: "Permite cambiar de Pokémon libremente incluso bajo efectos que impiden escapar.", icon: getItemSpriteUrl("shed-shell") },
+    "covert-cloak": { name: "covert-cloak", displayName: "Capa Furtiva", description: "Protege al portador de los efectos secundarios de los ataques rivales.", icon: getItemSpriteUrl("covert-cloak") },
+    "loaded-dice": { name: "loaded-dice", displayName: "Dado Trucado", description: "Hace que los movimientos de 2 a 5 golpes golpeen siempre 4 o 5 veces.", icon: getItemSpriteUrl("loaded-dice") },
+    "clear-amulet": { name: "clear-amulet", displayName: "Amuleto Puro", description: "Evita que el rival baje las estadísticas del portador.", icon: getItemSpriteUrl("clear-amulet") },
+    // Weather / Terrain / Screen extenders
+    "damp-rock": { name: "damp-rock", displayName: "Roca Lluvia", description: "Extiende la duración de la lluvia de 5 a 8 turnos.", icon: getItemSpriteUrl("damp-rock") },
+    "heat-rock": { name: "heat-rock", displayName: "Roca Calor", description: "Extiende la duración del sol de 5 a 8 turnos.", icon: getItemSpriteUrl("heat-rock") },
+    "icy-rock": { name: "icy-rock", displayName: "Roca Helada", description: "Extiende la duración de la nieve/granizo de 5 a 8 turnos.", icon: getItemSpriteUrl("icy-rock") },
+    "smooth-rock": { name: "smooth-rock", displayName: "Roca Suave", description: "Extiende la duración de la tormenta de arena de 5 a 8 turnos.", icon: getItemSpriteUrl("smooth-rock") },
+    "terrain-extender": { name: "terrain-extender", displayName: "Cubresuelos", description: "Extiende la duración de los campos de 5 a 8 turnos.", icon: getItemSpriteUrl("terrain-extender") },
+    "light-clay": { name: "light-clay", displayName: "Refleluz", description: "Extiende la duración de Reflejo, Pantalla de Luz y Velo Aurora de 5 a 8 turnos.", icon: getItemSpriteUrl("light-clay") },
+    // Flavor berries (33% HP at <25% HP, confuse if disliked flavor)
+    "figy-berry": { name: "figy-berry", displayName: "Baya Higog", description: "Recupera 33% de PS al bajar del 25%. Confunde si no le gusta lo picante. De un solo uso.", icon: getItemSpriteUrl("figy-berry"), trigger: "hp-threshold", threshold: 0.25, healFraction: 0.33, dislikedStat: "atk", consumable: true },
+    "wiki-berry": { name: "wiki-berry", displayName: "Baya Wiki", description: "Recupera 33% de PS al bajar del 25%. Confunde si no le gusta lo seco. De un solo uso.", icon: getItemSpriteUrl("wiki-berry"), trigger: "hp-threshold", threshold: 0.25, healFraction: 0.33, dislikedStat: "spa", consumable: true },
+    "mago-berry": { name: "mago-berry", displayName: "Baya Ango", description: "Recupera 33% de PS al bajar del 25%. Confunde si no le gusta lo dulce. De un solo uso.", icon: getItemSpriteUrl("mago-berry"), trigger: "hp-threshold", threshold: 0.25, healFraction: 0.33, dislikedStat: "spe", consumable: true },
+    "aguav-berry": { name: "aguav-berry", displayName: "Baya Guaya", description: "Recupera 33% de PS al bajar del 25%. Confunde si no le gusta lo amargo. De un solo uso.", icon: getItemSpriteUrl("aguav-berry"), trigger: "hp-threshold", threshold: 0.25, healFraction: 0.33, dislikedStat: "spd", consumable: true },
+    "iapapa-berry": { name: "iapapa-berry", displayName: "Baya Pabaya", description: "Recupera 33% de PS al bajar del 25%. Confunde si no le gusta lo ácido. De un solo uso.", icon: getItemSpriteUrl("iapapa-berry"), trigger: "hp-threshold", threshold: 0.25, healFraction: 0.33, dislikedStat: "def", consumable: true },
+    // Chesto Berry
+    "chesto-berry": { name: "chesto-berry", displayName: "Baya Atania", description: "Despierta inmediatamente al Pokémon si se duerme. De un solo uso.", icon: getItemSpriteUrl("chesto-berry"), trigger: "on-status", consumable: true },
+    // Type-resisting berries
+    "occa-berry": { name: "occa-berry", displayName: "Baya Caoca", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Fuego. De un solo uso.", icon: getItemSpriteUrl("occa-berry"), resistType: "fire", consumable: true },
+    "passho-berry": { name: "passho-berry", displayName: "Baya Pasio", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Agua. De un solo uso.", icon: getItemSpriteUrl("passho-berry"), resistType: "water", consumable: true },
+    "wacan-berry": { name: "wacan-berry", displayName: "Baya Gualot", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Eléctrico. De un solo uso.", icon: getItemSpriteUrl("wacan-berry"), resistType: "electric", consumable: true },
+    "rindo-berry": { name: "rindo-berry", displayName: "Baya Tamar", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Planta. De un solo uso.", icon: getItemSpriteUrl("rindo-berry"), resistType: "grass", consumable: true },
+    "yache-berry": { name: "yache-berry", displayName: "Baya Rimoya", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Hielo. De un solo uso.", icon: getItemSpriteUrl("yache-berry"), resistType: "ice", consumable: true },
+    "chople-berry": { name: "chople-berry", displayName: "Baya Pomaro", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Lucha. De un solo uso.", icon: getItemSpriteUrl("chople-berry"), resistType: "fighting", consumable: true },
+    "kebia-berry": { name: "kebia-berry", displayName: "Baya Kebia", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Veneno. De un solo uso.", icon: getItemSpriteUrl("kebia-berry"), resistType: "poison", consumable: true },
+    "shuca-berry": { name: "shuca-berry", displayName: "Baya Acardo", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Tierra. De un solo uso.", icon: getItemSpriteUrl("shuca-berry"), resistType: "ground", consumable: true },
+    "coba-berry": { name: "coba-berry", displayName: "Baya Kouba", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Volador. De un solo uso.", icon: getItemSpriteUrl("coba-berry"), resistType: "flying", consumable: true },
+    "payapa-berry": { name: "payapa-berry", displayName: "Baya Payapa", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Psíquico. De un solo uso.", icon: getItemSpriteUrl("payapa-berry"), resistType: "psychic", consumable: true },
+    "tanga-berry": { name: "tanga-berry", displayName: "Baya Yecana", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Bicho. De un solo uso.", icon: getItemSpriteUrl("tanga-berry"), resistType: "bug", consumable: true },
+    "charti-berry": { name: "charti-berry", displayName: "Baya Alcho", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Roca. De un solo uso.", icon: getItemSpriteUrl("charti-berry"), resistType: "rock", consumable: true },
+    "kasib-berry": { name: "kasib-berry", displayName: "Baya Drash", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Fantasma. De un solo uso.", icon: getItemSpriteUrl("kasib-berry"), resistType: "ghost", consumable: true },
+    "haban-berry": { name: "haban-berry", displayName: "Baya Anjiro", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Dragón. De un solo uso.", icon: getItemSpriteUrl("haban-berry"), resistType: "dragon", consumable: true },
+    "colbur-berry": { name: "colbur-berry", displayName: "Baya Dillo", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Siniestro. De un solo uso.", icon: getItemSpriteUrl("colbur-berry"), resistType: "dark", consumable: true },
+    "babiri-berry": { name: "babiri-berry", displayName: "Baya Baribá", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Acero. De un solo uso.", icon: getItemSpriteUrl("babiri-berry"), resistType: "steel", consumable: true },
+    "roseli-berry": { name: "roseli-berry", displayName: "Baya Hibis", description: "Reduce a la mitad el daño de un ataque supereficaz de tipo Hada. De un solo uso.", icon: getItemSpriteUrl("roseli-berry"), resistType: "fairy", consumable: true },
+    "chilan-berry": { name: "chilan-berry", displayName: "Baya Chilan", description: "Reduce a la mitad el daño de un ataque de tipo Normal. De un solo uso.", icon: getItemSpriteUrl("chilan-berry"), resistType: "normal", consumable: true },
+    // Pinch stat berries (+1 stat at <25% HP)
+    "liechi-berry": { name: "liechi-berry", displayName: "Baya Lichi", description: "Sube 1 nivel el Ataque cuando los PS bajan del 25%. De un solo uso.", icon: getItemSpriteUrl("liechi-berry"), trigger: "hp-threshold", threshold: 0.25, boostStat: "atk", consumable: true },
+    "ganlon-berry": { name: "ganlon-berry", displayName: "Baya Gonlan", description: "Sube 1 nivel la Defensa cuando los PS bajan del 25%. De un solo uso.", icon: getItemSpriteUrl("ganlon-berry"), trigger: "hp-threshold", threshold: 0.25, boostStat: "def", consumable: true },
+    "salac-berry": { name: "salac-berry", displayName: "Baya Aslac", description: "Sube 1 nivel la Velocidad cuando los PS bajan del 25%. De un solo uso.", icon: getItemSpriteUrl("salac-berry"), trigger: "hp-threshold", threshold: 0.25, boostStat: "spe", consumable: true },
+    "petaya-berry": { name: "petaya-berry", displayName: "Baya Yapap", description: "Sube 1 nivel el Ataque Especial cuando los PS bajan del 25%. De un solo uso.", icon: getItemSpriteUrl("petaya-berry"), trigger: "hp-threshold", threshold: 0.25, boostStat: "spa", consumable: true },
+    "apicot-berry": { name: "apicot-berry", displayName: "Baya Aricoc", description: "Sube 1 nivel la Defensa Especial cuando los PS bajan del 25%. De un solo uso.", icon: getItemSpriteUrl("apicot-berry"), trigger: "hp-threshold", threshold: 0.25, boostStat: "spd", consumable: true },
     // Mega Stones (Gen 6-7 & Custom)
     "charizardite-x": {
       name: "charizardite-x",
@@ -2008,9 +2196,9 @@
       triggerType: "water",
       gmaxMove: "g-max-cannonade",
       spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10197.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10197.gif",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10197.gif",
       spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10197.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10197.gif",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10197.png",
       artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10197.png"
     },
     venusaur: {
@@ -2018,11 +2206,11 @@
       gmaxName: "Venusaur Gigamax",
       triggerType: "grass",
       gmaxMove: "g-max-vine-lash",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10198.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10198.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10198.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10198.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10198.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10195.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10195.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10195.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10195.png",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10195.png"
     },
     pikachu: {
       species: "pikachu",
@@ -2030,9 +2218,9 @@
       triggerType: "electric",
       gmaxMove: "g-max-volt-crash",
       spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10199.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10199.gif",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10199.gif",
       spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10199.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10199.gif",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10199.gif",
       artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10199.png"
     },
     gengar: {
@@ -2040,11 +2228,11 @@
       gmaxName: "Gengar Gigamax",
       triggerType: "ghost",
       gmaxMove: "g-max-terror",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10203.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10203.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10203.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10203.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10203.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10202.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10202.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10202.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10202.gif",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10202.png"
     },
     snorlax: {
       species: "snorlax",
@@ -2052,9 +2240,9 @@
       triggerType: "normal",
       gmaxMove: "g-max-replenish",
       spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10206.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10206.gif",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10206.gif",
       spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10206.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10206.gif",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10206.gif",
       artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10206.png"
     },
     lapras: {
@@ -2063,9 +2251,9 @@
       triggerType: "ice",
       gmaxMove: "g-max-resonance",
       spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10204.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10204.gif",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10204.gif",
       spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10204.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10204.gif",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10204.gif",
       artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10204.png"
     },
     cinderace: {
@@ -2073,33 +2261,33 @@
       gmaxName: "Cinderace Gigamax",
       triggerType: "fire",
       gmaxMove: "g-max-fireball",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10220.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10220.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10220.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10220.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10220.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10210.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10210.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10210.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10210.png",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10210.png"
     },
     rillaboom: {
       species: "rillaboom",
       gmaxName: "Rillaboom Gigamax",
       triggerType: "grass",
       gmaxMove: "g-max-drum-solo",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10219.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10219.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10219.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10219.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10219.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10209.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10209.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10209.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10209.png",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10209.png"
     },
     inteleon: {
       species: "inteleon",
       gmaxName: "Inteleon Gigamax",
       triggerType: "water",
       gmaxMove: "g-max-hydrosnipe",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10221.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10221.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10221.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10221.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10221.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10211.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10211.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10211.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10211.png",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10211.png"
     },
     corviknight: {
       species: "corviknight",
@@ -2107,9 +2295,9 @@
       triggerType: "flying",
       gmaxMove: "g-max-wind-rage",
       spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10212.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10212.gif",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10212.gif",
       spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10212.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10212.gif",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10212.gif",
       artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10212.png"
     },
     machamp: {
@@ -2117,22 +2305,22 @@
       gmaxName: "Machamp Gigamax",
       triggerType: "fighting",
       gmaxMove: "g-max-chi-strike",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10202.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10202.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10202.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10202.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10202.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10201.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10201.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10201.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10201.gif",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10201.png"
     },
     alcremie: {
       species: "alcremie",
       gmaxName: "Alcremie Gigamax",
       triggerType: "fairy",
       gmaxMove: "g-max-finale",
-      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10217.png",
-        showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10217.gif",
-      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10217.png",
-        showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10217.gif",
-      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10217.png"
+      spriteFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10223.png",
+      showdownFront: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10223.gif",
+      spriteBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10223.png",
+      showdownBack: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/10223.gif",
+      artwork: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10223.png"
     }
   };
 
@@ -2465,6 +2653,10 @@
     }
 
     const poke = JSON.parse(JSON.stringify(basePokeOrPreset));
+    // Official Gen 6+ base shiny odds: 1/4096
+    if (!(options.preserveShiny && typeof poke.shiny === "boolean")) {
+      poke.shiny = Math.random() < 1 / 4096;
+    }
     const species = (poke.species || poke.name || "pikachu").toLowerCase();
     const stats = poke.baseStats || { hp: 75, atk: 75, def: 75, spa: 75, spd: 75, spe: 75 };
 
@@ -2522,8 +2714,12 @@
 
     let candidateItems = [];
 
-    // If options.allowMega !== false and Pokemon has a Mega Stone, 35% chance to equip it
-    if (options.allowMega !== false && megaStones.length > 0 && Math.random() < 0.35) {
+    // If options.allowMega !== false and Pokemon has a Mega Stone, equip if forced or 35% chance
+    if (
+      options.allowMega !== false &&
+      megaStones.length > 0 &&
+      (options.forceMega === true || Math.random() < 0.35)
+    ) {
       candidateItems = megaStones;
     } else if (isBulky && Math.random() < 0.55 && defensiveItems.length > 0) {
       candidateItems = defensiveItems;

@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO MOVES]
+// Lógica JavaScript para 'moves' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
   const STORAGE_KEY = "pokedex_moves_filters";
@@ -19,6 +24,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);
@@ -166,7 +172,7 @@
     const bp = I18n.getBasePath();
     const [_, moveData, namesRes] = await Promise.all([
       window.discoverDynamicLists ? window.discoverDynamicLists() : discoverDynamicLists(),
-      window.fetchCached(`${API}/move?limit=1000`),
+      window.fetchCached(`${API}/move?limit=2000`),
       fetch(`${bp}assets/i18n/move_names.json`)
         .then((r) => r.json())
         .catch(() => ({})),

@@ -1,4 +1,6 @@
 <?php
+// [SECCIÓN: API DEL SIMULADOR DE COMBATES]
+// Gestiona el estado secreto del equipo rival en sesión (IVs, EVs, naturaleza, movimientos y objetos).
 /**
  * Battle Simulator Backend Gateway & Session Manager
  * Provides server-side secret state isolation for the Rival team
@@ -9,7 +11,15 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
 header('Content-Type: application/json; charset=utf-8');
-header("Access-Control-Allow-Origin: *");
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$host = $_SERVER['HTTP_HOST'] ?? '';
+if ($origin && (parse_url($origin, PHP_URL_HOST) === $host || preg_match('/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/', $origin))) {
+    header("Access-Control-Allow-Origin: " . $origin);
+    header("Vary: Origin");
+}
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, X-Requested-With");
 
@@ -18,6 +28,11 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
+    ]);
     @session_start();
 }
 

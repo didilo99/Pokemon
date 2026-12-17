@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="nav.pack_simulator">Abrir sobres Pokémon — Pokédex</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
+    <link rel="stylesheet" href="../assets/css/pack-simulator.css?v=2" />
+    <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
+    <script src="../assets/js/security.js"></script>
+    <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/i18n.js"></script>
+    <link rel="stylesheet" href="../assets/css/a11y.css" />
+    <script src="../assets/js/a11y.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <header>
+      <div class="dex-top">
+        <div class="inner container-fluid">
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="../index.html" class="brand">
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
+              <h1 class="title mb-0" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</h1>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+              <div class="dropdown d-inline-block">
+                <button
+                  class="btn btn-sm dropdown-toggle dex-select d-flex align-items-center gap-2"
+                  type="button"
+                  id="langDropdown"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <img
+                    id="currentFlag"
+                    src="../assets/img/flags/espana.png"
+                    alt="ES"
+                    width="20"
+                    height="20"
+                  />
+                  <span id="currentLangLabel">ES</span>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end dex-dropdown-menu"
+                  aria-labelledby="langDropdown"
+                >
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="es"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/espana.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Español</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="en"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/reino-unido.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      English</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="fr"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/francia.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Français</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="de"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/alemania.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Deutsch</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="it"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/italia.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Italiano</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="pt"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/portugal.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      Português</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="ja"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/japon.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      日本語</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="zh-tw"
+                      ><img loading="lazy" decoding="async"
+                        src="../assets/img/flags/china.png"
+                        width="20"
+                        height="20" alt=""
+                      />
+                      中文</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
+          <nav class="dex-nav">
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- Mundo Pokémon -->
+            <li class="nav-item dropdown d-inline-block">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="mundoDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                data-i18n="footer.nav_world"
+              >
+                Mundo Pokémon
+              </a>
+              <ul
+                class="dropdown-menu dex-dropdown-menu"
+                aria-labelledby="mundoDropdown"
+              >
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="../index.html"
+                    data-i18n="nav.pokemon"
+                    >Pokémon</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="regions.html"
+                    data-i18n="nav.regions"
+                    >Regiones</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="generations.html"
+                    data-i18n="nav.generations"
+                    >Generaciones</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="locations.html"
+                    data-i18n="nav.locations"
+                    >Localizaciones</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="breeding.html"
+                    data-i18n="nav.breeding"
+                    >Crianza</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="habitats.html"
+                    data-i18n="nav.habitats"
+                    >Hábitats</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="shapes.html"
+                    data-i18n="nav.shapes"
+                    >Formas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="capture-calculator.html"
+                    data-i18n="nav.capture_calc"
+                    >Calculadora de Captura</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <!-- Combate -->
+            <li class="nav-item dropdown d-inline-block">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="combateDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                data-i18n="footer.nav_combat"
+              >
+                Combate
+              </a>
+              <ul
+                class="dropdown-menu dex-dropdown-menu"
+                aria-labelledby="combateDropdown"
+              >
+                <li><a class="dropdown-item" href="battle.html" data-i18n="nav.battle">Simulador de Combate</a></li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="moves.html"
+                    data-i18n="nav.moves"
+                    >Movimientos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="abilities.html"
+                    data-i18n="nav.abilities"
+                    >Habilidades</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="types.html"
+                    data-i18n="nav.types"
+                    >Tabla de Tipos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="natures.html"
+                    data-i18n="nav.natures"
+                    >Naturalezas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="machines.html"
+                    data-i18n="nav.machines"
+                    >Máquinas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="contests.html"
+                    data-i18n="nav.contests"
+                    >Concursos</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <!-- Colección -->
+            <li class="nav-item dropdown d-inline-block">
+              <a
+                class="nav-link dropdown-toggle active"
+                href="#"
+                id="coleccionDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                data-i18n="footer.nav_collection"
+              >
+                Colección
+              </a>
+              <ul
+                class="dropdown-menu dex-dropdown-menu"
+                aria-labelledby="coleccionDropdown"
+              >
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="items.html"
+                    data-i18n="nav.items"
+                    >Objetos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="berries.html"
+                    data-i18n="nav.berries"
+                    >Bayas</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="games.html"
+                    data-i18n="nav.games"
+                    >Juegos</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="cards.html"
+                    data-i18n="nav.cards"
+                    >Cartas TCG</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item" href="tcg-sets.html"
+                    data-i18n="nav.tcg_sets"
+                    >Sets TCG</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item active" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li><li><a class="dropdown-item" href="my-album.html" data-i18n="nav.my_album">Mi Álbum</a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="inner py-4 sim-shell">
+      <!-- Catalog Section -->
+      <section id="catalogSection">
+        <div class="mb-3 text-center">
+          <h2 class="title section-title mb-1" data-i18n="pack_sim.title">Simulador de Sobres Pokémon TCG</h2>
+          <p class="text-muted mb-0 text-center mx-auto" data-i18n="pack_sim.subtitle">Selecciona una expansión oficial para elegir tu sobre y descubrir tus cartas.</p>
+        </div>
+
+        <div class="filters mb-4">
+          <div class="ctrl">
+            <label for="simSearchSet" data-i18n="filters.search">Buscar</label>
+            <input id="simSearchSet" type="search" placeholder="Buscar colección (ej. 151, Base Set, Evolving Skies)..." data-i18n-placeholder="pack_sim.search_set_placeholder" />
+          </div>
+          <div class="ctrl">
+            <label for="simFilterEra" data-i18n="pack_sim.era">Generación</label>
+            <select id="simFilterEra" class="dex-select"><option value="" data-i18n="pack_sim.all_eras">Todas las generaciones</option></select>
+          </div>
+          <div class="ctrl">
+            <label for="simFilterYear" data-i18n="pack_sim.year">Año</label>
+            <select id="simFilterYear" class="dex-select"><option value="" data-i18n="pack_sim.all_years">Todos los años</option></select>
+          </div>
+          <div class="ctrl">
+            <label for="simSortSets" data-i18n="pack_sim.sort">Ordenar</label>
+            <select id="simSortSets" class="dex-select">
+              <option value="date-desc" data-i18n="pack_sim.sort_date_desc">Más recientes</option>
+              <option value="date-asc" data-i18n="pack_sim.sort_date_asc">Más antiguos</option>
+              <option value="name-asc" data-i18n="pack_sim.sort_name_asc">Nombre (A-Z)</option>
+              <option value="name-desc" data-i18n="pack_sim.sort_name_desc">Nombre (Z-A)</option>
+              <option value="cards-desc" data-i18n="pack_sim.sort_cards_desc">Más cartas (mayor a menor)</option>
+              <option value="cards-asc" data-i18n="pack_sim.sort_cards_asc">Menos cartas (menor a mayor)</option>
+              <option value="era-asc" data-i18n="pack_sim.sort_era_asc">Generación (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="simSetsGrid" class="sim-sets-grid"></div>
+        <div id="simPagination" class="pagination-controls d-flex flex-wrap align-items-center justify-content-center gap-2 gap-sm-3 mt-4">
+          <button id="simPrevBtn" class="btn btn-primary dex-btn alt" type="button" data-i18n="pagination.prev">← Anterior</button>
+          <span id="simPageInfo" class="pagination-info small">Página 1 de 1</span>
+          <button id="simNextBtn" class="btn btn-primary dex-btn" type="button" data-i18n="pagination.next">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- Pack Selection & Opening Section -->
+      <section id="packSection" class="d-none">
+        <div class="sim-workspace-card">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
+            <div class="d-flex align-items-center gap-3">
+              <button id="btnBackToCatalog" class="btn dex-btn alt sm" data-i18n="pack_sim.catalog">← Catálogo</button>
+              <div>
+                <h2 id="selectedSetTitle" class="mb-0 fw-bold fs-4"></h2>
+                <small id="selectedSetMeta" class="text-muted"></small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span id="reliabilityBadge" class="badge bg-secondary"></span>
+              <button id="btnViewProbabilities" class="btn dex-btn alt sm" data-i18n="pack_sim.odds">Probabilidades</button>
+            </div>
+          </div>
+
+          <div id="boosterPacksRow" class="booster-packs-row"></div>
+
+          <div class="sim-action-bar justify-content-end">
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn dex-btn alt btn-open-packs" data-count="1" data-i18n="pack_sim.open_1">Abrir 1 sobre</button>
+              <button class="btn dex-btn alt btn-open-packs" data-count="5" data-i18n="pack_sim.open_5">Abrir 5 sobres</button>
+              <button class="btn dex-btn alt btn-open-packs" data-count="10" data-i18n="pack_sim.open_10">Abrir 10 sobres</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cinematic Stage -->
+        <div id="openingStage" class="opening-stage d-none">
+          <div id="stageContent" class="w-100 d-flex justify-content-center"></div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="d-none mt-4 mb-5">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h4 class="fw-bold mb-0" data-i18n="pack_sim.results_title">Resultados de la apertura</h4>
+            <button id="btnOpenAgain" class="btn dex-btn alt sm" type="button" data-i18n="pack_sim.open_again">Abrir otro igual</button>
+          </div>
+          <div id="resultsSummary" class="mb-3"></div>
+          <div id="resultsFilters" class="filters mb-3">
+            <div class="ctrl">
+              <label for="resultsSearch" data-i18n="pack_sim.search_card">Buscar carta</label>
+              <input id="resultsSearch" type="search" placeholder="Nombre de la carta..." data-i18n-placeholder="pack_sim.search_card_placeholder" />
+            </div>
+            <div class="ctrl">
+              <label for="resultsFilterRarity" data-i18n="pack_sim.rarity">Rareza</label>
+              <select id="resultsFilterRarity" class="dex-select"><option value="" data-i18n="pack_sim.all_rarities">Todas las rarezas</option></select>
+            </div>
+            <div class="ctrl">
+              <label for="resultsFilterConditionBtn" data-i18n="pack_sim.condition">Estado</label>
+              <div class="cond-dropdown" id="resultsFilterConditionWrap">
+                <select id="resultsFilterCondition" class="dex-select d-none" aria-hidden="true" tabindex="-1"><option value="" data-i18n="pack_sim.all_conditions">Todos los estados</option></select>
+                <button type="button" id="resultsFilterConditionBtn" class="dex-select cond-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="cond-dropdown-btn-content" data-i18n="pack_sim.all_conditions">Todos los estados</span>
+                  <span class="cond-dropdown-arrow" aria-hidden="true">▾</span>
+                </button>
+                <ul id="resultsFilterConditionMenu" class="cond-dropdown-menu" role="listbox"></ul>
+              </div>
+            </div>
+            <div class="ctrl">
+              <label for="resultsSort" data-i18n="pack_sim.sort">Ordenar</label>
+              <select id="resultsSort" class="dex-select">
+                <option value="order" data-i18n="pack_sim.sort_order">Orden de apertura</option>
+                <option value="price-desc" data-i18n="pack_sim.sort_price_desc">Mayor valor</option>
+                <option value="price-asc" data-i18n="pack_sim.sort_price_asc">Menor valor</option>
+                <option value="rarity-desc" data-i18n="pack_sim.sort_rarity_desc">Mayor rareza</option>
+                <option value="rarity-asc" data-i18n="pack_sim.sort_rarity_asc">Menor rareza</option>
+                <option value="name-asc" data-i18n="pack_sim.sort_name_asc">Nombre (A-Z)</option>
+                <option value="name-desc" data-i18n="pack_sim.sort_name_desc">Nombre (Z-A)</option>
+              </select>
+            </div>
+          </div>
+          <div id="resultsGrid" class="sim-results-grid"></div>
+        </div>
+      </section>
+
+      <!-- Opening History Section -->
+      <section id="historySection" class="mt-4 mb-4">
+        <div class="sim-workspace-card">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h4 class="fw-bold mb-0" data-i18n="pack_sim.history_title">Historial de aperturas</h4>
+            <button id="btnClearHistory" class="btn btn-outline-danger btn-sm" type="button" data-i18n="pack_sim.clear_history">Limpiar historial</button>
+          </div>
+          <div id="historyList" class="d-flex flex-column gap-2">
+            <p class="text-muted small mb-0" data-i18n="pack_sim.history_empty">Aún no has abierto sobres en esta sesión.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Session Statistics Modal -->
+    <!-- [SECCIÓN: MODAL / DIÁLOGO]
+         Ventana modal de Bootstrap para detalles o acciones. -->
+    <div class="modal fade" id="statsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <!-- [SECCIÓN: MODAL / DIÁLOGO]
+             Ventana modal de Bootstrap para detalles o acciones. -->
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" data-i18n="pack_sim.session_stats">Estadísticas de la sesión</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" data-i18n-aria-label="pack_sim.close"></button>
+          </div>
+          <!-- [SECCIÓN: MODAL / DIÁLOGO]
+               Ventana modal de Bootstrap para detalles o acciones. -->
+          <div class="modal-body">
+            <div id="sessionStatsPanel"></div>
+          </div>
+          <!-- [SECCIÓN: MODAL / DIÁLOGO]
+               Ventana modal de Bootstrap para detalles o acciones. -->
+          <div class="modal-footer">
+            <button id="btnResetStats" class="btn btn-outline-danger btn-sm" data-i18n="pack_sim.reset_stats">Reiniciar estadísticas</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-i18n="pack_sim.close">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Probabilities Modal -->
+    <!-- [SECCIÓN: MODAL / DIÁLOGO]
+         Ventana modal de Bootstrap para detalles o acciones. -->
+    <div class="modal fade" id="probModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <!-- [SECCIÓN: MODAL / DIÁLOGO]
+             Ventana modal de Bootstrap para detalles o acciones. -->
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" data-i18n="pack_sim.odds_profile">Perfil de Probabilidades</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" data-i18n-aria-label="pack_sim.close"></button>
+          </div>
+          <!-- [SECCIÓN: MODAL / DIÁLOGO]
+               Ventana modal de Bootstrap para detalles o acciones. -->
+          <div id="probModalBody" class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Detail Modal -->
+    <!-- [SECCIÓN: MODAL / DIÁLOGO]
+         Ventana modal de Bootstrap para detalles o acciones. -->
+    <div class="modal fade" id="simCardModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <!-- [SECCIÓN: MODAL / DIÁLOGO]
+             Ventana modal de Bootstrap para detalles o acciones. -->
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" data-i18n="pack_sim.card_detail">Detalle de la carta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" data-i18n-aria-label="pack_sim.close"></button>
+          </div>
+          <!-- [SECCIÓN: MODAL / DIÁLOGO]
+               Ventana modal de Bootstrap para detalles o acciones. -->
+          <div id="simCardModalBody" class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [SECCIÓN: SCRIPTS DE LA PÁGINA]
+         Bootstrap JS y scripts específicos de funcionalidad de esta página. -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="../assets/js/cardStorage.js"></script>
+    <script src="../assets/js/pack-sim/pack-api.js"></script>
+    <script src="../assets/js/pack-sim/pack-condition.js"></script>
+    <script src="../assets/js/pack-sim/pack-pricing.js"></script>
+    <script src="../assets/js/pack-sim/pack-profiles.js"></script>
+    <script src="../assets/js/pack-sim/pack-generator.js"></script>
+    <script src="../assets/js/pack-sim/pack-audio.js"></script>
+    <script src="../assets/js/pack-sim/pack-stats.js"></script>
+    <script src="../assets/js/pack-sim/pack-ui.js"></script>
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
+    <div id="footer-placeholder"></div>
+  </body>
+</html>
+

@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO MACHINES]
+// Lógica JavaScript para 'machines' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
   const STORAGE_KEY = "pokedex_machines_filters";
@@ -41,6 +46,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);

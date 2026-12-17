@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE ABILITIES]
+   Hoja de estilos específica para la sección/página 'abilities'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA PÁGINA DE HABILIDADES
    Estilo inspirado en Generaciones con tema de habilidades
@@ -11,6 +16,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #abilitiesGrid.grid {
     grid-template-columns: repeat(5, 1fr);
@@ -42,7 +48,7 @@
   border: 2px solid var(--c-border);
   position: relative;
   background: var(--c-surface);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -229,7 +235,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .stat-card:hover {
@@ -292,7 +298,7 @@
   background: var(--c-surface);
   border-radius: 8px;
   border: 1px solid var(--c-border);
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s;
   cursor: pointer;
 }
 
@@ -306,7 +312,7 @@
 .pokemon-item img {
   width: 64px;
   height: 64px;
-  image-rendering: pixelated;
+
 }
 
 .pokemon-item span {

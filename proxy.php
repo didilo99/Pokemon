@@ -1,4 +1,6 @@
 <?php
+// [SECCIÓN: PROXY GENERAL DE PETICIONES Y CACHÉ]
+// Gestiona peticiones externas y almacenamiento en caché para mejorar el rendimiento y evitar CORS.
 // Ocultar errores de PHP en el output para no corromper el JSON
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -11,11 +13,19 @@ if (!ob_start("ob_gzhandler")) {
     ob_start();
 }
 
-// Forzar respuesta JSON desde el inicio
+// Forzar respuesta JSON y cabeceras de seguridad (OWASP ASVS)
 header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 
-// Permitir requests desde cualquier origen (CORS)
-header("Access-Control-Allow-Origin: *");
+// Restringir CORS al mismo origen o entorno local
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$host = $_SERVER['HTTP_HOST'] ?? '';
+if ($origin && (parse_url($origin, PHP_URL_HOST) === $host || preg_match('/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/', $origin))) {
+    header("Access-Control-Allow-Origin: " . $origin);
+    header("Vary: Origin");
+}
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, X-Requested-With");
 
@@ -111,6 +121,8 @@ if ($method === 'GET' && !empty($endpoint)) {
         $targetUrl = $baseUrlRest . "cards/" . rawurlencode($cardId);
     } elseif ($endpoint === 'githubCommits') {
         $targetUrl = "https://api.github.com/repos/PokeAPI/pokeapi/commits?per_page=1";
+    } elseif ($endpoint === 'tcgCommits') {
+        $targetUrl = "https://api.github.com/repos/tcgdex/cards-database/commits?per_page=1";
     } elseif ($endpoint === 'set') {
         // Endpoint para detalle de un set por ID
         $setId = isset($_GET['id']) ? $_GET['id'] : '';
@@ -126,6 +138,86 @@ if ($method === 'GET' && !empty($endpoint)) {
         exit;
     }
 
+} elseif ($method === 'POST' && $endpoint === 'cardDetailsBatch') {
+    $rawInput = file_get_contents('php://input');
+    $payload = json_decode($rawInput, true);
+    $ids = isset($payload['ids']) && is_array($payload['ids']) ? $payload['ids'] : [];
+    $ids = array_values(array_unique(array_filter(array_map('strval', $ids))));
+
+    if (empty($ids)) {
+        echo json_encode(["cards" => []]);
+        exit;
+    }
+
+    // Limitar tamaño de lote para evitar saturar la API externa
+    $ids = array_slice($ids, 0, 40);
+
+    $fetchBatchMulti = function (array $cardIds, string $targetLang): array {
+        $mh = curl_multi_init();
+        $handles = [];
+        $results = [];
+        $headers = [
+            "User-Agent: PokedexApp/1.0",
+            "Accept: application/json"
+        ];
+
+        foreach ($cardIds as $id) {
+            $ch = curl_init();
+            $url = "https://api.tcgdex.net/v2/" . $targetLang . "/cards/" . rawurlencode($id);
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 6);
+            curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            curl_multi_add_handle($mh, $ch);
+            $handles[$id] = $ch;
+        }
+
+        $running = null;
+        do {
+            $status = curl_multi_exec($mh, $running);
+            if ($running) {
+                curl_multi_select($mh, 0.2);
+            }
+        } while ($running > 0 && $status === CURLM_OK);
+
+        foreach ($handles as $id => $ch) {
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $body = curl_multi_getcontent($ch);
+            curl_multi_remove_handle($mh, $ch);
+            unset($ch);
+
+            if ($body !== false && $httpCode >= 200 && $httpCode < 300) {
+                $decoded = json_decode($body, true);
+                if (is_array($decoded) && !empty($decoded['id'])) {
+                    $results[$id] = $decoded;
+                }
+            }
+        }
+        curl_multi_close($mh);
+        return $results;
+    };
+
+    $cardsMap = $fetchBatchMulti($ids, $lang);
+
+    // Fallback a inglés para las cartas que no existan o fallen en el idioma solicitado
+    if ($lang !== 'en') {
+        $missingIds = array_values(array_diff($ids, array_keys($cardsMap)));
+        if (!empty($missingIds)) {
+            $fallbackMap = $fetchBatchMulti($missingIds, 'en');
+            foreach ($fallbackMap as $id => $cardData) {
+                $cardsMap[$id] = $cardData;
+            }
+        }
+    }
+
+    echo json_encode(["cards" => $cardsMap]);
+    exit;
+
 } else {
     http_response_code(400);
     echo json_encode(["error" => "Invalid endpoint or method"]);
@@ -135,11 +227,13 @@ if ($method === 'GET' && !empty($endpoint)) {
 // TTL sugerido para cabeceras HTTP del navegador (en segundos)
 if (in_array($endpoint, ['types', 'rarities', 'series', 'categories', 'suffixes', 'hp', 'retreats', 'illustrators'])) {
     $cacheTTL = 14 * 86400; // 14 días para listas estáticas
-} elseif (in_array($endpoint, ['cardDetail', 'set'])) {
-    $cacheTTL = 7 * 86400;  // 7 días para detalle de carta o set
+} elseif ($endpoint === 'cardDetail') {
+    $cacheTTL = 3600;       // 1 hora para detalle de carta (precios TCGplayer cada hora, Cardmarket diarios)
+} elseif ($endpoint === 'set') {
+    $cacheTTL = 7 * 86400;  // 7 días para detalle de set
 } elseif (in_array($endpoint, ['sets', 'cards'])) {
     $cacheTTL = 6 * 3600;   // 6 horas para listados
-} elseif ($endpoint === 'githubCommits') {
+} elseif ($endpoint === 'githubCommits' || $endpoint === 'tcgCommits') {
     $cacheTTL = 1800;       // 30 min para commits
 } else {
     $cacheTTL = 3600;
@@ -168,7 +262,7 @@ curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
 
 // Tiempo de espera dinámico
 $timeout = in_array($endpoint, $listEndpoints) ? 3 : 20;
-if ($endpoint === 'githubCommits') {
+if ($endpoint === 'githubCommits' || $endpoint === 'tcgCommits') {
     $timeout = 5;
 }
 curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);

@@ -1,15 +1,21 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE CONTESTS]
+   Hoja de estilos específica para la sección/página 'contests'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - SUPER PREMIUM CONTEST STYLES
    Vibrant, animated, and modern UI
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --contest-primary: #ff9800;
   --contest-accent: #ff0077;
-  --card-bg-glass: rgba(255, 255, 255, 0.04);
-  --card-border-glass: rgba(255, 255, 255, 0.1);
+  --card-bg-glass: var(--c-surface);
+  --card-border-glass: var(--c-border);
   --header-grad: linear-gradient(135deg, #ff8a00 0%, #ff0077 100%);
-  --modal-bg: #1e1e24;
+  --modal-bg: var(--c-bg);
 }
 
 #contestsGrid.grid {
@@ -19,6 +25,7 @@
   padding: 30px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1200px) {
   #contestsGrid.grid {
     grid-template-columns: repeat(3, 1fr);
@@ -45,8 +52,8 @@
 
 .contest-card-inner {
   background: var(--card-bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border: 1px solid var(--card-border-glass);
   border-radius: 24px;
   height: 100%;
@@ -115,7 +122,7 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   letter-spacing: 0.5px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
 .contest-card:hover .contest-id {
@@ -273,9 +280,9 @@ dialog[open].modal-premium-container {
 }
 
 .modal-premium-close {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -284,7 +291,7 @@ dialog[open].modal-premium-container {
   justify-content: center;
   font-size: 1.2rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   flex-shrink: 0;
 }
 
@@ -312,11 +319,11 @@ dialog[open].modal-premium-container {
 }
 
 .modal-stat-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
   border-radius: 24px;
   padding: 24px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
 .modal-stat-card:hover {

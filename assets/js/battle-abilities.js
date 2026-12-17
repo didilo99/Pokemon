@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-ABILITIES]
+// Lógica JavaScript para 'battle-abilities' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Battle Abilities & Stat Reactions Engine
  * Faithfully resolves entry abilities, stat-lowering reactions (Intimidate,

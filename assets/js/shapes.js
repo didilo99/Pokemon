@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO SHAPES]
+// Lógica JavaScript para 'shapes' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
 
@@ -78,6 +83,7 @@
     }
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getIconByValue(name) {
     const map = {
       ball: "circle",
@@ -164,7 +170,7 @@
         }
         pokemonList.appendChild(domFrag);
       } else {
-        pokemonList.innerHTML = `<span class="text-muted">${I18n.t("shapes.no_pokemon", "No hay Pokémon con esta forma.")}</span>`;
+        pokemonList.innerHTML = `<span class="text-muted">${I18n.t("shapes.no_pokemon", I18n.t("shapes.no_pokemon_with_shape"))}</span>`;
       }
     }, 100);
 

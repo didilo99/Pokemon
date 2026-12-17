@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE MOVES]
+   Hoja de estilos específica para la sección/página 'moves'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA PÁGINA DE MOVIMIENTOS
    Diseño moderno con colores basados en el tipo del movimiento
@@ -13,6 +18,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #movesGrid.grid {
     grid-template-columns: repeat(5, 1fr);

@@ -1,8 +1,14 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE BERRIES]
+   Hoja de estilos específica para la sección/página 'berries'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA LA PÁGINA DE BAYAS
    Basado en items.css para mantener un diseño consistente
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-berry-color: #e91e63;
 }
@@ -14,6 +20,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #berriesGrid.grid {
     grid-template-columns: repeat(5, 1fr);
@@ -104,7 +111,7 @@
 .item-icon {
   width: 48px;
   height: 48px;
-  image-rendering: pixelated;
+
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 

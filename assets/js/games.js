@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO GAMES]
+// Lógica JavaScript para 'games' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Games Page V3 Logic - Authentic & Clean
  */
@@ -33,6 +38,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
@@ -507,31 +513,53 @@
     grid.hidden = true;
     timeline.hidden = false;
     timeline.innerHTML = "";
-    
-    const frag = document.createDocumentFragment();
 
-    list.forEach((game, idx) => {
-      const item = document.createElement("div");
-      item.className = `timeline-item grid-item-enter ${idx % 2 === 0 ? "left" : "right"}`;
+    const frag = document.createDocumentFragment();
+    const groups = new Map();
+
+    list.forEach((game) => {
       const year = game.releaseDate
         ? game.releaseDate.jpn.split("-")[0]
         : "????";
-
-      item.innerHTML = `
-            <div class="timeline-node"></div>
-            <div class="timeline-content clickable">
-                <span class="year-badge">${year}</span>
-                <h4>${game.localizedName || toTitle(game.name)}</h4>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <small class="text-muted">${game.platform || ""}</small>
-                    <span class="text-accent">${I18n.t("games.gen_prefix", (game.generation?.name || "").split("-")[1]?.toUpperCase() || "?")}</span>
-                </div>
-            </div>
-        `;
-      item.onclick = () => openDetails(game);
-      frag.appendChild(item);
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push(game);
     });
-    
+
+    groups.forEach((gamesInYear, year) => {
+      const groupEl = document.createElement("section");
+      groupEl.className = "timeline-year-group grid-item-enter";
+
+      const markerEl = document.createElement("div");
+      markerEl.className = "timeline-year-marker";
+      markerEl.innerHTML = `
+        <div class="timeline-node"></div>
+        <span class="timeline-year-label">${year}</span>
+      `;
+
+      const yearGridEl = document.createElement("div");
+      yearGridEl.className = "timeline-year-grid";
+
+      gamesInYear.forEach((game) => {
+        const card = document.createElement("div");
+        card.className = "timeline-content clickable";
+        const genCode = (game.generation?.name || "").split("-")[1]?.toUpperCase() || "?";
+        card.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="year-badge">${year}</span>
+            <span class="text-accent">${I18n.t("games.gen_prefix", genCode)}</span>
+          </div>
+          <h4>${game.localizedName || toTitle(game.name)}</h4>
+          <small class="text-muted">${game.platform || ""}</small>
+        `;
+        card.onclick = () => openDetails(game);
+        yearGridEl.appendChild(card);
+      });
+
+      groupEl.appendChild(markerEl);
+      groupEl.appendChild(yearGridEl);
+      frag.appendChild(groupEl);
+    });
+
     timeline.appendChild(frag);
   }
 

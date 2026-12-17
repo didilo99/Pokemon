@@ -392,6 +392,7 @@
       originalName: initialName,
       level,
       gender: config.gender || (Math.random() < 0.5 ? "M" : "F"),
+      shiny: !!config.shiny,
       types: [...initialTypes],
       originalTypes: [...initialTypes],
       baseStats: { ...baseStats },
@@ -635,6 +636,8 @@
         ? { ...options.inventory }
         : defaultInventory,
       forcedSwitchSide: null, // 'player' | 'rival'
+        switchMode: options.switchMode || "shift", // 'shift' | 'set'
+        pendingRivalSwitchIndex: null,
       log: [],
       // Transformation trackers (1 Mega, 1 Dynamax/GMax, 1 Teracristalización per side per match)
       playerMegaUsed: false,
@@ -1602,6 +1605,7 @@
 
           // Determine Hit Count (Multi-Hit moves like Bullet Seed, Icicle Spear, Rock Blast)
           let totalHits = 1;
+          let totalDealt = 0;
           if (move.isMultiHit || (move.minHits && move.maxHits)) {
             const hasSkillLink = actor.ability === "skill-link";
             if (state.rng && typeof state.rng.multiHitRoll === "function") {
@@ -1648,6 +1652,7 @@
 
             // Check Focus Sash & Sturdy (Robustez)
             let dealt = damage;
+            totalDealt += dealt;
             const hasSturdy = !move.ignoreAbilities && defender.ability === "sturdy";
             if (
               (defender.item === "focus-sash" || hasSturdy) &&
@@ -1708,10 +1713,10 @@
           }
 
           // Recoil Damage (e.g. Flare Blitz, Brave Bird, Struggle)
-          if (move.recoilPercent && dealt > 0) {
+          if (move.recoilPercent && totalDealt > 0) {
             const recoil = Math.max(
               1,
-              Math.floor(dealt * (move.recoilPercent / 100)),
+              Math.floor(totalDealt * (move.recoilPercent / 100)),
             );
             actor.currentHp = Math.max(0, actor.currentHp - recoil);
             logMessage(
@@ -1729,10 +1734,10 @@
           }
 
           // Drain Healing (e.g. Giga Drain, Drain Punch)
-          if (move.drainPercent && dealt > 0 && actor.currentHp > 0) {
+          if (move.drainPercent && totalDealt > 0 && actor.currentHp > 0) {
             const drain = Math.max(
               1,
-              Math.floor(dealt * (move.drainPercent / 100)),
+              Math.floor(totalDealt * (move.drainPercent / 100)),
             );
             actor.currentHp = Math.min(actor.maxHp, actor.currentHp + drain);
             logMessage(`¡${actor.name} recuperó ${drain} PS con su ataque!`);
@@ -2331,14 +2336,34 @@
         // Automatic AI forced switch to next alive pokemon
         const nextRivalIdx = state.rivalTeam.findIndex((p) => !p.isFainted);
         if (nextRivalIdx !== -1) {
-          state.rivalActiveIndex = nextRivalIdx;
           const nextRival = state.rivalTeam[nextRivalIdx];
-          logMessage(`¡El rival envía al combate a ${nextRival.name}!`);
+          const playerHasSwitch = state.playerTeam.some(
+            (p, i) => i !== state.playerActiveIndex && !p.isFainted,
+          );
+
+          if (
+            state.switchMode === "shift" &&
+            !playerActiveFainted &&
+            playerHasSwitch
+          ) {
+            state.pendingRivalSwitchIndex = nextRivalIdx;
+            state.phase = "shift_prompt";
+            logMessage(
+              `¡El rival va a enviar a ${nextRival.name}! ¿Quieres cambiar de Pokémon?`,
+            );
+            events.push({
+              type: "shift_prompt",
+              nextRivalName: nextRival.name,
+            });
+          } else {
+            state.rivalActiveIndex = nextRivalIdx;
+            logMessage(`¡El rival envía al combate a ${nextRival.name}!`);
           events.push({
             type: "switch",
             side: "rival",
             toPokemon: sanitizeRival(nextRival),
           });
+          }
         }
       }
 
@@ -2347,7 +2372,7 @@
         state.forcedSwitchSide = "player";
         logMessage(`¡Elige a tu siguiente Pokémon para continuar!`);
         events.push({ type: "prompt_switch" });
-      } else {
+      } else if (state.phase !== "shift_prompt") {
         state.phase = "action_select";
         state.turn++;
       }
@@ -2396,6 +2421,63 @@
     };
   }
 
+  // Shift Mode decision resolver when rival's Pokémon fainted and player is offered a free switch
+  function resolveShiftDecision(state, targetIndex) {
+    const events = [];
+    const logMessage = (msg) => {
+      events.push({ type: "text", message: msg });
+      state.log.push(`[T${state.turn}] ${msg}`);
+    };
+
+    if (targetIndex !== null && targetIndex !== undefined) {
+      const newActive = state.playerTeam[targetIndex];
+      if (
+        !newActive ||
+        newActive.isFainted ||
+        targetIndex === state.playerActiveIndex
+      ) {
+        return { success: false, error: "Selección de Pokémon no válida." };
+      }
+
+      state.playerActiveIndex = targetIndex;
+      logMessage(`¡Adelante, ${newActive.name}!`);
+      events.push({
+        type: "switch",
+        side: "player",
+        toPokemon: newActive,
+      });
+    }
+
+    const nextRivalIdx = state.pendingRivalSwitchIndex;
+    state.pendingRivalSwitchIndex = null;
+
+    if (
+      nextRivalIdx !== null &&
+      nextRivalIdx !== undefined &&
+      state.rivalTeam[nextRivalIdx] &&
+      !state.rivalTeam[nextRivalIdx].isFainted
+    ) {
+      state.rivalActiveIndex = nextRivalIdx;
+      const nextRival = state.rivalTeam[nextRivalIdx];
+      logMessage(`¡El rival envía al combate a ${nextRival.name}!`);
+      events.push({
+        type: "switch",
+        side: "rival",
+        toPokemon: sanitizeRival(nextRival),
+      });
+    }
+
+    state.phase = "action_select";
+    state.turn++;
+
+    return {
+      success: true,
+      events,
+      state,
+      publicState: getPublicBattleState(state),
+    };
+  }
+
   return {
     calculateHp,
     calculateStat,
@@ -2411,6 +2493,7 @@
     initBattle,
     resolveTurn,
     resolveForcedSwitch,
+    resolveShiftDecision,
     triggerMegaEvolution,
     triggerDynamax,
     revertDynamax,

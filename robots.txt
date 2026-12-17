@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /proxy.php
+Disallow: /bulbapedia_proxy.php
+Disallow: /battle_api.php
+
+Sitemap: ./sitemap.xml

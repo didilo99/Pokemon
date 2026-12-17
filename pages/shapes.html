@@ -15,12 +15,13 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
     <link rel="stylesheet" href="../assets/css/shapes.css" />
     <!-- Reutilizamos el grid de breeding -->
     <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
     <script src="../assets/js/security.js"></script>
     <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
     <script src="../assets/js/i18n.js"></script>
     <link rel="stylesheet" href="../assets/css/a11y.css" />
     <script src="../assets/js/a11y.js" defer></script>
@@ -28,16 +29,19 @@
       src="https://unpkg.com/lucide@latest"
       crossorigin="anonymous"
     ></script>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
   </head>
 
   <body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <!-- Cabecera -->
     <header>
       <div class="dex-top">
         <div class="inner container-fluid">
           <div class="d-flex align-items-center justify-content-between">
             <a href="../index.html" class="brand">
-              <img src="../assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60" />
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
               <h1 class="title mb-0" data-i18n="nav.shapes">Formas</h1>
             </a>
             <div class="d-flex align-items-center gap-2">
@@ -67,10 +71,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="es"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/espana.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Español</a
                     >
@@ -80,10 +84,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="en"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/reino-unido.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       English</a
                     >
@@ -93,10 +97,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="fr"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/francia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Français</a
                     >
@@ -106,10 +110,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="de"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/alemania.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Deutsch</a
                     >
@@ -119,10 +123,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="it"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/italia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Italiano</a
                     >
@@ -132,10 +136,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="pt"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/portugal.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Português</a
                     >
@@ -145,10 +149,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="ja"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/japon.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       日本語</a
                     >
@@ -158,10 +162,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="zh-tw"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/china.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       中文</a
                     >
@@ -175,8 +179,11 @@
 
       <div class="panel">
         <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
           <nav class="dex-nav">
-            <!-- Mundo Pokémon -->
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- Mundo Pokémon -->
             <li class="nav-item dropdown d-inline-block">
               <a
                 class="nav-link dropdown-toggle active"
@@ -386,17 +393,21 @@
                     >Sets TCG</a
                   >
                 </li>
+                <li><a class="dropdown-item" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
                 <li>
                   <a class="dropdown-item" href="my-album.html" data-i18n="nav.my_album">Mi Álbum</a>
                 </li>
               </ul>
             </li>
+          </ul>
           </nav>
         </div>
       </div>
     </header>
 
-    <main class="inner">
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="inner">
       <h2 class="title section-title">
         <span data-i18n="shapes.title">Formas del Cuerpo Pokémon</span>
       </h2>
@@ -421,6 +432,8 @@
     </main>
 
     <!-- Modal -->
+    <!-- [SECCIÓN: MODAL / DIÁLOGO]
+         Ventana modal para mostrar detalles o formularios interactivos. -->
     <dialog id="shapeModal" style="--item-breeding-color: #03a9f4">
       <div class="modal-content">
         <header class="modal-header">
@@ -444,6 +457,8 @@
           </button>
         </header>
 
+        <!-- [SECCIÓN: MODAL / DIÁLOGO]
+             Ventana modal de Bootstrap para detalles o acciones. -->
         <div class="modal-body">
           <section id="shapeDetails">
             <div class="item-stats-row text-center mb-4">
@@ -477,6 +492,9 @@
       crossorigin="anonymous"
     ></script>
     <script src="../assets/js/shapes.js" defer></script>
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
   </body>
 </html>
+

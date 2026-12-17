@@ -1,9 +1,15 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE ITEMS]
+   Hoja de estilos específica para la sección/página 'items'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA PÁGINA DE OBJETOS
    Diseño elegante con acentos sutiles de color por categoría
    ============================================================================= */
 
 /* ===== COLORES POR CATEGORÍA (USO SUTIL) ===== */
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-pokeball: #ef5350;
   --item-healing: #4caf50;
@@ -23,6 +29,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #itemsGrid.grid {
     grid-template-columns: repeat(5, 1fr);
@@ -56,7 +63,7 @@
     --spacing-xl
   ); /* Increased from var(--spacing-lg) for better breathing room */
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,7 +107,7 @@
   border-radius: 50%;
   margin-bottom: var(--spacing-md);
   padding: 12px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
 }
@@ -112,7 +119,7 @@
 .item-icon {
   width: 48px;
   height: 48px;
-  image-rendering: pixelated;
+
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
@@ -263,7 +270,7 @@
     inset 0 1px 0 var(--c-white-10);
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   display: flex;
   flex-direction: column;
   max-height: 90vh;
@@ -351,7 +358,7 @@
   gap: 1rem;
   position: relative;
   overflow: hidden;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .stat-card:hover {

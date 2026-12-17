@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO COOKIES]
+// Lógica JavaScript para 'cookies' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * =============================================================================
  * POKÉDEX - GESTOR DE COOKIES Y PRIVACIDAD (CookieManager)
@@ -7,6 +12,7 @@
 
 (function () {
   const STORAGE_KEY = "pokedex_cookie_consent";
+  const CONSENT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 días (~1 mes) para volver a recordar
 
   const CookieManager = {
     isSubPage: window.location.pathname.includes("/pages/"),
@@ -26,7 +32,13 @@
     },
 
     hasAnswered() {
-      return this.getConsent() !== null;
+      const consent = this.getConsent();
+      if (!consent) return false;
+
+      // Si el consentimiento tiene más de 30 días, se considera vencido para volver a recordar
+      const timestamp = consent.timestamp || 0;
+      const isExpired = Date.now() - timestamp > CONSENT_MAX_AGE_MS;
+      return !isExpired;
     },
 
     setConsent(preferences = true, analytics = true) {
@@ -364,6 +376,7 @@
 
   // Auto-iniciar al cargar el DOM o si ya está listo
   if (document.readyState === "loading") {
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
     document.addEventListener("DOMContentLoaded", () => CookieManager.init());
   } else {
     CookieManager.init();

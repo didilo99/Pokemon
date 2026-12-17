@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-EVENTS]
+// Lógica JavaScript para 'battle-events' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Battle Event Bus & Hook Registry
  * Implements a prioritized lifecycle event manager modeled after the official Gen IX battle system.

@@ -1,7 +1,13 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE MY-ALBUM]
+   Hoja de estilos específica para la sección/página 'my-album'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA MI ÁLBUM
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-album-color: #6366f1;
 }
@@ -14,6 +20,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #albumGrid.grid {
     grid-template-columns: repeat(5, 1fr);
@@ -221,7 +228,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 #albumModal .close-btn:hover {
@@ -317,7 +324,7 @@
   color: var(--c-text);
   font-family: inherit;
   font-size: 0.95rem;
-  transition: all 0.2s;
+  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .album-modal-search input:focus {
@@ -363,7 +370,7 @@
   height: auto;
   aspect-ratio: 245 / 342; /* reserve space before load (prevents CLS) */
   border-radius: 10px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   display: block;
 }
@@ -463,5 +470,70 @@
   }
   .album-modal-progress-wrap {
     padding: 0 1rem;
+  }
+}
+
+/* ===== BARRA DE RESPALDO (EXPORTAR / IMPORTAR COLECCIÓN) ===== */
+.album-backup-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg, 12px);
+  padding: 1rem 1.5rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.album-backup-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  color: var(--c-text);
+  font-size: 1rem;
+}
+
+.album-backup-info svg {
+  color: #818cf8;
+  width: 20px;
+  height: 20px;
+}
+
+.album-backup-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.album-backup-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+}
+
+.album-backup-actions .btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 640px) {
+  .album-backup-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .album-backup-actions {
+    flex-direction: column;
+  }
+  .album-backup-actions .btn {
+    justify-content: center;
+    width: 100%;
   }
 }

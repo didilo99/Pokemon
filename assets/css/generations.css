@@ -1,25 +1,55 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE GENERATIONS]
+   Hoja de estilos específica para la sección/página 'generations'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA PÁGINA DE GENERACIONES
    Degradados por generación
    ============================================================================= */
 
-/* ===== GRID DE GENERACIONES ===== */
-#generationsGrid.grid {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-  padding: 20px clamp(20px, 4vw, 48px);
+/* ===== CONTENEDOR PRINCIPAL ===== */
+#main-content {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 0;
+  box-sizing: border-box;
 }
 
-@media (max-width: 1100px) {
+/* ===== GRID DE GENERACIONES ===== */
+#generationsGrid.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(14px, 2vw, 24px);
+  padding: 20px clamp(12px, 2vw, 28px);
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* Breakpoints alineados con responsive.css */
+@media (min-width: 640px) and (max-width: 1023.98px) {
   #generationsGrid.grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 640px) {
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
   #generationsGrid.grid {
-    grid-template-columns: repeat(1, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1535.98px) {
+  #generationsGrid.grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1536px) {
+  #generationsGrid.grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -31,7 +61,7 @@
   position: relative;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: all 0.4s ease;
+  transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
 }
 
 #generationsGrid .card::before {
@@ -88,7 +118,7 @@
 /* ===== MODAL DE GENERACIONES ===== */
 #generationModal {
   max-width: 1200px;
-  width: 90%;
+  width: min(94vw, 1200px);
   max-height: 85vh;
   border: 1px solid var(--c-border);
   border-radius: var(--radius-lg);
@@ -180,7 +210,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .stat-card:hover {
@@ -220,7 +250,7 @@
   font-weight: 600;
   color: var(--c-text);
   text-decoration: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -239,8 +269,8 @@
 /* Pokemon Grid */
 .pokemon-list {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 100px), 1fr));
+  gap: clamp(8px, 1.5vw, 12px);
   margin-top: var(--sp-md);
 }
 
@@ -254,7 +284,7 @@
   border-radius: var(--radius-md);
   text-decoration: none;
   color: var(--c-text);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   position: relative;
   overflow: hidden;
 }
@@ -273,7 +303,7 @@
 .gen-poke-card img {
   width: 64px;
   height: 64px;
-  image-rendering: pixelated;
+
   filter: drop-shadow(0 4px 4px var(--c-black-20));
   transition: transform 0.2s;
 }
@@ -308,6 +338,7 @@
 /* Pagination */
 .pagination-controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: var(--sp-md);
@@ -352,16 +383,13 @@
 }
 
 /* Responsive */
-@media (max-width: 1200px) {
-  .pokemon-list {
-    grid-template-columns: repeat(6, 1fr);
-  }
-}
-
 @media (max-width: 640px) {
-  #generationsGrid.grid {
-    gap: 20px;
-    padding: 10px;
+  .modal-header {
+    padding: var(--sp-md);
+  }
+
+  .modal-body {
+    padding: var(--sp-md);
   }
 
   .stats-row {
@@ -369,18 +397,15 @@
   }
 
   .pokemon-list {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 80px), 1fr));
   }
 
   .gen-poke-card img {
     width: 56px;
     height: 56px;
   }
-}
 
-/* --- RESPONSIVE GENERATIONS OVERRIDE --- */
-@media (max-width: 768px) {
-  #generationsGrid {
-    grid-template-columns: 1fr; /* Full width cards for generations on mobile */
+  .pagination-controls .dex-btn {
+    min-width: 100px;
   }
 }

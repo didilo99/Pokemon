@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO SECURITY]
+// Lógica JavaScript para 'security' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Pokédex Security Suite
  * - Bloqueo de clic derecho (Menú contextual)
@@ -45,6 +50,7 @@
   if (document.head) {
     document.head.appendChild(style);
   } else {
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
     document.addEventListener('DOMContentLoaded', function () {
       document.head.appendChild(style);
     });

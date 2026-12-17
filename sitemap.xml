@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>./index.html</loc><priority>1.0</priority></url>
+  <url><loc>./pages/abilities.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/accesibilidad.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/api_info.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/aviso-legal.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/battle.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/berries.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/breeding.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/capture-calculator.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/cards.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/contests.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/encounters.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/faq.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/games.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/generations.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/habitats.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/items.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/locations.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/machines.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/moves.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/my-album.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/natures.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/pack-simulator.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/politica-cookies.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/politica-privacidad.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/regions.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/shapes.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/tcg-sets.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/tutorials.html</loc><priority>0.8</priority></url>
+  <url><loc>./pages/types.html</loc><priority>0.8</priority></url>
+</urlset>

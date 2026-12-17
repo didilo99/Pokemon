@@ -1,3 +1,9 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO CAPTURE-CALCULATOR]
+// Lógica JavaScript para 'capture-calculator' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
 document.addEventListener("DOMContentLoaded", () => {
   const API_BASE = "https://pokeapi.co/api/v2";
 
@@ -244,6 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getActiveGen() {
     const gs = document.getElementById("calcGeneration");
     if (!gs) return 9;
@@ -384,7 +391,8 @@ document.addEventListener("DOMContentLoaded", () => {
               await window.fetchCached("https://pokeapi.co/api/v2/pokemon?limit=1025").catch(() => null);
       }
       if (res && res.results) {
-        allPokemon = res.results;
+        const excludedFormsRe = /-(mega(-[xy])?|gmax|dynamax|eternamax)$/i;
+        allPokemon = res.results.filter(p => !excludedFormsRe.test(p.name));
         // If user already typed or focused while loading, update suggestions immediately
         if (searchInput && searchInput.value.trim()) {
           handleSearchInput({ target: searchInput });
@@ -556,12 +564,12 @@ document.addEventListener("DOMContentLoaded", () => {
       let spriteUrl = pokeData.sprites.other["official-artwork"].front_default 
         || pokeData.sprites.front_default;
       
-      pokemonSprite.src = spriteUrl;
       pokemonSprite.onload = () => {
         spriteBox.querySelector(".sprite-placeholder").style.display = "none";
         pokemonSprite.style.display = "block";
         pokemonSprite.style.opacity = "1";
       };
+      pokemonSprite.src = spriteUrl;
 
       updateConditionVisibility();
       updateDynamicMultiplier();
@@ -653,12 +661,12 @@ document.addEventListener("DOMContentLoaded", () => {
       
       expectedShakes = (Math.random() < (finalPercent / 100)) ? 4 : 0;
       
-      detailsText = `Fórmula usada: GEN 1 (Red/Blue/Yellow)\n` +
+      detailsText = `${I18n.t("capture_calc.formula_used")} GEN 1 (Red/Blue/Yellow)\n` +
                     `Status Bonus: ${statusBonus}/256\n` +
                     `Valor A (HP): ${A}/256\n` +
-                    `Cálculo: Prob_Status + (1-Prob_Status)*Prob_A\n\n` +
-                    `⚠️ APROXIMACIONES:\n` +
-                    `- Simulando lógica oficial de Gen 1 corregida.`;
+                    `${I18n.t("capture_calc.calc_gen1")}\n\n` +
+                    `${I18n.t("capture_calc.approx_header")}\n` +
+                    `${I18n.t("capture_calc.approx_gen1")}`;
     } 
     // GEN 2 Logic
     else if (genNum === 2) {
@@ -675,7 +683,7 @@ document.addEventListener("DOMContentLoaded", () => {
       finalPercent = (ValB / 256) * 100;
       expectedShakes = (Math.random() < (ValB / 256)) ? 4 : 0;
 
-      detailsText = `Fórmula usada: GEN 2 (Gold/Silver/Crystal)\n` +
+      detailsText = `${I18n.t("capture_calc.formula_used")} GEN 2 (Gold/Silver/Crystal)\n` +
                     `Valor A = ${A} | Bono Ball = ${BonoBall} | Status = ${statusBonusVal}\n` +
                     `Valor B = min(255, A + BonoBall + Status) = ${ValB}\n` +
                     `Probabilidad = ${finalPercent.toFixed(2)}%\n`;
@@ -714,7 +722,7 @@ document.addEventListener("DOMContentLoaded", () => {
         finalPercent = 100;
         p_norm_val = 100;
         expectedShakes = 4;
-        detailsText = `Fórmula usada: MODERNA (Gen ${genNum})\n` +
+        detailsText = `${I18n.t("capture_calc.formula_used")} ${I18n.t("capture_calc.formula_modern").replace("{gen}", genNum)}\n` +
                       `Valor A = ${A.toFixed(2)} (>= 255) -> Captura Garantizada.`;
       } else {
         B = Math.floor(65536 / Math.pow(255 / A, 0.25));
@@ -741,16 +749,16 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        detailsText = `Fórmula usada: MODERNA (Gen ${genNum})\n` +
+        detailsText = `${I18n.t("capture_calc.formula_used")} ${I18n.t("capture_calc.formula_modern").replace("{gen}", genNum)}\n` +
                       `Valor A = ${A.toFixed(2)} | Valor B = ${B}\n` +
                       `Prob. Shake (B/65536) = ${probShake.toFixed(4)}\n` +
                       `Modificador Gen 8 (<30): x${levelMod.toFixed(2)}\n\n` +
-                      `CAPTURA CRÍTICA:\n` +
-                      `- Bono Pokédex: x${(a_cc / (Math.min(255, A) || 1)).toFixed(1)}\n` +
+                      `${I18n.t("capture_calc.crit_capture_header")}\n` +
+                      `${I18n.t("capture_calc.pokedex_bonus")} x${(a_cc / (Math.min(255, A) || 1)).toFixed(1)}\n` +
                       `- Valor a_cc = ${a_cc}\n` +
-                      `- Prob. Ocurrencia Crítica: ${(p_crit_occur * 100).toFixed(2)}%\n` +
-                      `- Prob. Captura Crítica (1 shake): ${(p_crit_occur * probShake * 100).toFixed(2)}%\n\n` +
-                      `PROBABILIDAD COMBINADA: ${finalPercent.toFixed(2)}%\n`;
+                      `${I18n.t("capture_calc.crit_occur_prob")} ${(p_crit_occur * 100).toFixed(2)}%\n` +
+                      `${I18n.t("capture_calc.crit_catch_prob")} ${(p_crit_occur * probShake * 100).toFixed(2)}%\n\n` +
+                      `${I18n.t("capture_calc.combined_prob")} ${finalPercent.toFixed(2)}%\n`;
       }
     }
 

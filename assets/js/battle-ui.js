@@ -1,9 +1,15 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-UI]
+// Lógica JavaScript para 'battle-ui' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Pokémon Battle Simulator - UI & Controller Module (Enhanced)
  * Handles Preparation phase, Team Builder modal, in-battle controls,
  * event dispatching, realistic sprites, item icons, and summary phase.
  */
 
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
@@ -20,9 +26,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-
   // Image cache and preloader to prevent jank/stutter during battle start and transitions
-  
+
   // --- APPLICATION STATE ---
   const EV_PRESETS = {
     atk_spe: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 },
@@ -50,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentModalPokemon: null,
     isMegaToggled: false,
     isDynamaxToggled: false,
+    isTeraToggled: false,
   };
 
   // --- DOM ELEMENTS ---
@@ -63,6 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     formatSelect: document.getElementById("formatSelect"),
     rulesSelect: document.getElementById("rulesSelect"),
     difficultySelect: document.getElementById("difficultySelect"),
+    switchModeSelect: document.getElementById("switchModeSelect"),
     backendBadge: document.getElementById("backendBadge"),
 
     // Prep
@@ -85,8 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
     playerName: document.getElementById("playerName"),
     rivalTransformBadge: document.getElementById("rivalTransformBadge"),
     playerTransformBadge: document.getElementById("playerTransformBadge"),
-    rivalDynamaxCounter: document.getElementById("rivalDynamaxCounter"),
-    playerDynamaxCounter: document.getElementById("playerDynamaxCounter"),
+    playerDynamaxClouds: document.getElementById("playerDynamaxClouds"),
+    rivalDynamaxClouds: document.getElementById("rivalDynamaxClouds"),
     rivalLevel: document.getElementById("rivalLevel"),
     playerLevel: document.getElementById("playerLevel"),
     rivalBalls: document.getElementById("rivalTeamBalls"),
@@ -108,9 +115,8 @@ document.addEventListener("DOMContentLoaded", () => {
     speedBtn15x: document.getElementById("speed15x"),
     speedBtn2x: document.getElementById("speed2x"),
     speedBtnInstant: document.getElementById("speedInstant"),
-    btnToggleLog: document.getElementById("btnToggleLog"),
-    logDrawer: document.getElementById("battleLogDrawer"),
-    logList: document.getElementById("battleLogList"),
+    btnAudioMute: document.getElementById("btnAudioMute"),
+    btnAudioMuteText: document.getElementById("btnAudioMuteText"),
 
     // Submenus
     mainActionsPanel: document.getElementById("mainActionsPanel"),
@@ -119,6 +125,8 @@ document.addEventListener("DOMContentLoaded", () => {
     btnMegaToggle: document.getElementById("btnMegaToggle"),
     btnDynamaxToggle: document.getElementById("btnDynamaxToggle"),
     btnDynamaxToggleText: document.getElementById("btnDynamaxToggleText"),
+    btnTeraToggle: document.getElementById("btnTeraToggle"),
+    btnTeraToggleText: document.getElementById("btnTeraToggleText"),
     switchPanel: document.getElementById("switchPanel"),
     bagPanel: document.getElementById("bagPanel"),
     movesGrid: document.getElementById("movesGrid"),
@@ -166,6 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modalPreviewSprite: document.getElementById("modalPreviewSprite"),
     modalPreviewName: document.getElementById("modalPreviewName"),
     modalPreviewTypes: document.getElementById("modalPreviewTypes"),
+    modalShinyToggle: document.getElementById("modalShinyToggle"),
     modalStatHp: document.getElementById("modalStatHp"),
     modalStatAtk: document.getElementById("modalStatAtk"),
     modalStatDef: document.getElementById("modalStatDef"),
@@ -245,22 +254,40 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       let data = null;
       if (window.cacheManager) {
-        data = await window.cacheManager.get(
-          "https://pokeapi.co/api/v2/pokemon?limit=1025",
-        );
+        data =
+          (await window.cacheManager.get(
+            "https://pokeapi.co/api/v2/pokemon?limit=10000&offset=0",
+          )) ||
+          (await window.cacheManager.get(
+            "https://pokeapi.co/api/v2/pokemon?limit=2000",
+          )) ||
+          (await window.cacheManager.get(
+            "https://pokeapi.co/api/v2/pokemon?limit=1025",
+          ));
       }
       if (!data && window.fetchCached) {
-        data = await window
-          .fetchCached("https://pokeapi.co/api/v2/pokemon?limit=1025")
-          .catch(() => null);
+        data =
+          (await window
+            .fetchCached(
+              "https://pokeapi.co/api/v2/pokemon?limit=10000&offset=0",
+            )
+            .catch(() => null)) ||
+          (await window
+            .fetchCached("https://pokeapi.co/api/v2/pokemon?limit=2000")
+            .catch(() => null));
       }
       if (!data) {
-        data = await fetch("https://pokeapi.co/api/v2/pokemon?limit=1025")
+        data = await fetch(
+          "https://pokeapi.co/api/v2/pokemon?limit=10000&offset=0",
+        )
           .then((r) => r.json())
           .catch(() => null);
       }
       if (data && data.results) {
-        APP_STATE.allPokemonSpecies = data.results;
+        // Excluir formas de batalla (Mega, Gigamax, Dinamax, Eternamax) para que solo ocurran en combate
+        APP_STATE.allPokemonSpecies = data.results.filter(
+          (p) => !/-(mega|gmax|dynamax|eternamax)(-|$)/i.test(p.name),
+        );
       }
     } catch (e) {
       console.warn("Could not preload species:", e);
@@ -322,6 +349,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Load default team of 6 from competitive presets
+  // [SECCIÓN: CARGA DE DATOS Y API]
   function loadDefaultPresets() {
     // Generate a cohesive, sensible starting team at standard competitive level 50
     // Guarantee unique species across the player's initial roster
@@ -338,13 +366,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if (chosenPlayerPresets.length === 6) break;
       }
     }
+    let initMegaAssigned = false;
     APP_STATE.playerTeamConfig = chosenPlayerPresets.map((preset) => {
-      return BattleData.randomizePokemonBuild
+      const built = BattleData.randomizePokemonBuild
         ? BattleData.randomizePokemonBuild(preset, {
             targetLevel: 50,
             variance: 0,
+            allowMega: !initMegaAssigned,
           })
         : JSON.parse(JSON.stringify(preset));
+      if (
+        built &&
+        built.item &&
+        BattleData.HELD_ITEMS?.[built.item]?.isMegaStone
+      ) {
+        initMegaAssigned = true;
+      }
+      return built;
     });
   }
 
@@ -359,9 +397,11 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let i = 0; i < maxSlots; i++) {
       const p = APP_STATE.playerTeamConfig[i];
       const card = document.createElement("div");
+      card.dataset.slotIndex = i;
 
       if (p) {
         card.className = "team-slot-card filled";
+        card.draggable = true;
         const typesHtml = (p.types || ["normal"])
           .map(
             (t) =>
@@ -392,15 +432,15 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="team-slot-header">
             <span class="team-slot-index">#${i + 1}</span>
             <div class="team-slot-actions">
-              <button class="slot-action-btn btn-edit-slot" data-index="${i}" title="Editar Pokémon">✏️</button>
-              <button class="slot-action-btn btn-remove-slot" data-index="${i}" title="Eliminar Pokémon">🗑️</button>
+              <button class="slot-action-btn btn-edit-slot" data-index="${i}" title="${t("battle_sim.edit_pokemon", "Editar Pokémon")}">✏️</button>
+              <button class="slot-action-btn btn-remove-slot" data-index="${i}" title="${t("battle_sim.remove_pokemon", "Eliminar Pokémon")}">🗑️</button>
             </div>
           </div>
           <div class="team-slot-sprite-wrap">
-            <img src="${p.showdownFront || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${p.id || 25}.gif`}" class="team-slot-sprite" alt="${p.name}"
-                 onerror="this.onerror=null;this.src='${(p.spriteFront || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id || 25}.png`).replace(/'/g, "\\'")}'" />
+            <img src="${p.shiny ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/shiny/${p.id || 25}.gif` : (p.showdownFront || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${p.id || 25}.gif`)}" class="team-slot-sprite" alt="${p.name}"
+                 onerror="this.onerror=null;this.src='${(p.shiny ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${p.id || 25}.png` : (p.spriteFront || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id || 25}.png`)).replace(/'/g, "\\'")}'" />
           </div>
-          <div class="team-slot-name">${p.name} <small class="text-warning">Nv.${p.level || 50}</small></div>
+          <div class="team-slot-name">${p.name}${p.shiny ? ' <span title="Shiny">✨</span>' : ""} <small class="text-warning">Nv.${p.level || 50}</small></div>
           <div class="team-slot-types">${typesHtml}</div>
           <div class="team-slot-meta">
             <div class="team-slot-item-badge">
@@ -425,6 +465,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
       DOM.teamBuilderGrid.appendChild(card);
     }
+
+    // Drag & Drop reordering for team slots
+    let draggedSlotIndex = null;
+    const allCards = DOM.teamBuilderGrid.querySelectorAll(".team-slot-card");
+    allCards.forEach((card) => {
+      const idx = parseInt(card.dataset.slotIndex, 10);
+
+      card.addEventListener("dragstart", (e) => {
+        if (!APP_STATE.playerTeamConfig[idx]) {
+          e.preventDefault();
+          return;
+        }
+        draggedSlotIndex = idx;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(idx));
+        requestAnimationFrame(() => card.classList.add("dragging"));
+      });
+
+      card.addEventListener("dragend", () => {
+        draggedSlotIndex = null;
+        allCards.forEach((c) => c.classList.remove("dragging", "drag-over"));
+      });
+
+      card.addEventListener("dragover", (e) => {
+        if (draggedSlotIndex === null || draggedSlotIndex === idx) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        card.classList.add("drag-over");
+      });
+
+      card.addEventListener("dragleave", () => {
+        card.classList.remove("drag-over");
+      });
+
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("drag-over");
+        if (draggedSlotIndex === null || draggedSlotIndex === idx) return;
+        const temp = APP_STATE.playerTeamConfig[draggedSlotIndex];
+        APP_STATE.playerTeamConfig[draggedSlotIndex] =
+          APP_STATE.playerTeamConfig[idx];
+        APP_STATE.playerTeamConfig[idx] = temp;
+        draggedSlotIndex = null;
+        renderTeamBuilder();
+      });
+    });
 
     // Attach edit/remove handlers
     DOM.teamBuilderGrid.querySelectorAll(".btn-edit-slot").forEach((btn) => {
@@ -464,10 +550,23 @@ document.addEventListener("DOMContentLoaded", () => {
       () => Math.random() - 0.5,
     );
     // Base team around standard level 50 with sensible synergy and tight variance (±2)
+    let randMegaAssigned = false;
     APP_STATE.playerTeamConfig = shuffled.slice(0, maxSlots).map((p) => {
-      return BattleData.randomizePokemonBuild
-        ? BattleData.randomizePokemonBuild(p, { targetLevel: 50, variance: 2 })
+      const built = BattleData.randomizePokemonBuild
+        ? BattleData.randomizePokemonBuild(p, {
+            targetLevel: 50,
+            variance: 2,
+            allowMega: !randMegaAssigned,
+          })
         : JSON.parse(JSON.stringify(p));
+      if (
+        built &&
+        built.item &&
+        BattleData.HELD_ITEMS?.[built.item]?.isMegaStone
+      ) {
+        randMegaAssigned = true;
+      }
+      return built;
     });
     renderTeamBuilder();
   }
@@ -570,7 +669,8 @@ document.addEventListener("DOMContentLoaded", () => {
     DOM.modalNatureSelect.innerHTML = "";
     Object.keys(BattleData.NATURES).forEach((n) => {
       const nat = BattleData.NATURES[n];
-      let label = n.charAt(0).toUpperCase() + n.slice(1);
+      const fallbackName = n.charAt(0).toUpperCase() + n.slice(1);
+      let label = t(`battle_sim.natures.${n}`, fallbackName);
       if (nat.plus && nat.minus) {
         label +=
           " (+" +
@@ -592,6 +692,11 @@ document.addEventListener("DOMContentLoaded", () => {
     DOM.modalLevelInput.value = current.level || 50;
     DOM.modalGenderSelect.value = current.gender || "M";
     DOM.modalNatureSelect.value = current.nature || "hardy";
+    if (DOM.modalShinyToggle) {
+      const isShiny = !!current.shiny;
+      DOM.modalShinyToggle.classList.toggle("active", isShiny);
+      DOM.modalShinyToggle.setAttribute("aria-pressed", isShiny ? "true" : "false");
+    }
 
     if (current.evPreset && DOM.modalEvPresetSelect) {
       DOM.modalEvPresetSelect.value = current.evPreset;
@@ -657,10 +762,99 @@ document.addEventListener("DOMContentLoaded", () => {
             APP_STATE.currentModalPokemon.name.toLowerCase() === speciesSlug)
         ) {
           APP_STATE.currentModalPokemon.learnableMoves = pokemon.learnableMoves;
+          // Preserve currently selected moves in the modal before re-populating
+          const currentSelectedMoves = [
+            DOM.modalMove1,
+            DOM.modalMove2,
+            DOM.modalMove3,
+            DOM.modalMove4,
+          ]
+            .map((sel) => (sel ? sel.value : ""))
+            .filter(Boolean);
+          if (currentSelectedMoves.length > 0) {
+            APP_STATE.currentModalPokemon.moves = currentSelectedMoves;
+          }
           populateModalMoves(APP_STATE.currentModalPokemon);
         }
       }
     } catch (e) {}
+  }
+
+  function getItemCategory(key, item) {
+    if (item.isMegaStone || item.speciesLocked) return "Megapiedras y Únicos";
+    if (key.endsWith("-berry")) return "Bayas";
+    if (item.gemType) return "Gemas";
+    if (key.endsWith("-plate")) return "Tablas";
+    if (item.boostType) return "Potenciadores de Tipo";
+    if (
+      [
+        "damp-rock",
+        "heat-rock",
+        "icy-rock",
+        "smooth-rock",
+        "terrain-extender",
+        "light-clay",
+      ].includes(key)
+    ) {
+      return "Clima, Campos y Pantallas";
+    }
+    return "Combate y Utilidad";
+  }
+
+  function renderModalItemOptions(legalItems, filterText, preserveValue) {
+    if (!DOM.modalItemSelect) return;
+    const query = (filterText || "").trim().toLowerCase();
+    const currentVal =
+      preserveValue !== undefined ? preserveValue : DOM.modalItemSelect.value;
+
+    DOM.modalItemSelect.innerHTML = `<option value="">${t("battle_sim.item_none", "(Ninguno)")}</option>`;
+
+    const groupOrder = [
+      "Megapiedras y Únicos",
+      "Combate y Utilidad",
+      "Bayas",
+      "Potenciadores de Tipo",
+      "Tablas",
+      "Gemas",
+      "Clima, Campos y Pantallas",
+    ];
+    const groups = {};
+    groupOrder.forEach((g) => (groups[g] = []));
+
+    legalItems.forEach((k) => {
+      const item = BattleData.HELD_ITEMS[k];
+      if (!item) return;
+      if (
+        query &&
+        !item.displayName.toLowerCase().includes(query) &&
+        !k.includes(query)
+      ) {
+        return;
+      }
+      const cat = getItemCategory(k, item);
+      if (!groups[cat]) groups[cat] = [];
+      groups[cat].push({ key: k, item });
+    });
+
+    groupOrder.forEach((cat) => {
+      const list = groups[cat];
+      if (!list || list.length === 0) return;
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = cat;
+      list.forEach(({ key, item }) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = item.displayName;
+        optgroup.appendChild(opt);
+      });
+      DOM.modalItemSelect.appendChild(optgroup);
+    });
+
+    if (currentVal && legalItems.includes(currentVal)) {
+      DOM.modalItemSelect.value = currentVal;
+    } else if (!query) {
+      DOM.modalItemSelect.value = "";
+    }
   }
 
   function populateModalItems(pokemon) {
@@ -669,24 +863,217 @@ document.addEventListener("DOMContentLoaded", () => {
       ? BattleData.getLegalItemsForPokemon(pokemon)
       : Object.keys(BattleData.HELD_ITEMS);
 
-    DOM.modalItemSelect.innerHTML = `<option value="">${t("battle_sim.item_none", "(Ninguno)")}</option>`;
-    legalItems.forEach((k) => {
-      const item = BattleData.HELD_ITEMS[k];
-      if (item) {
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = item.displayName;
-        DOM.modalItemSelect.appendChild(opt);
-      }
-    });
+    // Remove legacy separate search input if present
+    const oldSearch = document.getElementById("modal-item-search");
+    if (oldSearch) oldSearch.remove();
 
     const currentItem = (pokemon && pokemon.item) || "";
-    if (currentItem && legalItems.includes(currentItem)) {
-      DOM.modalItemSelect.value = currentItem;
-    } else {
-      DOM.modalItemSelect.value = "";
+    renderModalItemOptions(legalItems, "", currentItem);
+    if (!currentItem || !legalItems.includes(currentItem)) {
       if (pokemon) pokemon.item = "";
     }
+
+    // Hide native select and build/update integrated searchable combobox
+    DOM.modalItemSelect.style.display = "none";
+
+    let combo = document.getElementById("modal-item-combobox");
+    if (!combo && DOM.modalItemSelect.parentNode) {
+      combo = document.createElement("div");
+      combo.id = "modal-item-combobox";
+      combo.style.position = "relative";
+      combo.style.width = "100%";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = "modal-item-combo-input";
+      input.autocomplete = "off";
+      input.placeholder =
+        t("battle_sim.item_none", "(Ninguno)") + " — Escribe para buscar...";
+      input.className = DOM.modalItemSelect.className || "";
+      input.style.width = "100%";
+      input.style.paddingRight = "28px";
+      input.style.cursor = "text";
+
+      const arrow = document.createElement("span");
+      arrow.textContent = "▾";
+      arrow.style.position = "absolute";
+      arrow.style.right = "10px";
+      arrow.style.top = "50%";
+      arrow.style.transform = "translateY(-50%)";
+      arrow.style.pointerEvents = "none";
+      arrow.style.opacity = "0.7";
+
+      const list = document.createElement("div");
+      list.id = "modal-item-combo-list";
+      list.style.display = "none";
+      list.style.position = "absolute";
+      list.style.left = "0";
+      list.style.right = "0";
+      list.style.top = "calc(100% + 4px)";
+      list.style.maxHeight = "260px";
+      list.style.overflowY = "auto";
+      list.style.zIndex = "9999";
+      list.style.background = "var(--bg-card, #141824)";
+      list.style.border =
+        "1px solid var(--border-color, rgba(255,255,255,0.15))";
+      list.style.borderRadius = "8px";
+      list.style.boxShadow = "0 8px 24px rgba(0,0,0,0.45)";
+      list.style.padding = "4px 0";
+
+      combo.appendChild(input);
+      combo.appendChild(arrow);
+      combo.appendChild(list);
+      DOM.modalItemSelect.parentNode.insertBefore(combo, DOM.modalItemSelect);
+
+      document.addEventListener("click", (e) => {
+        if (!combo.contains(e.target)) {
+          list.style.display = "none";
+        }
+      });
+    }
+
+    const input = document.getElementById("modal-item-combo-input");
+    const list = document.getElementById("modal-item-combo-list");
+    if (!input || !list) {
+      updateItemPreview();
+      return;
+    }
+
+    const getDisplayLabel = (val) => {
+      if (!val) return "";
+      const it = BattleData.HELD_ITEMS[val];
+      return it ? it.displayName : val;
+    };
+
+    const selectItem = (val) => {
+      DOM.modalItemSelect.value = val || "";
+      input.value = getDisplayLabel(val);
+      list.style.display = "none";
+      DOM.modalItemSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      updateItemPreview();
+    };
+
+    const renderComboList = (filterText) => {
+      const query = (filterText || "").trim().toLowerCase();
+      list.innerHTML = "";
+
+      const noneOpt = document.createElement("div");
+      noneOpt.textContent = t("battle_sim.item_none", "(Ninguno)");
+      noneOpt.style.padding = "6px 12px";
+      noneOpt.style.cursor = "pointer";
+      noneOpt.style.fontSize = "0.9em";
+      noneOpt.style.opacity = "0.85";
+      noneOpt.onmouseenter = () =>
+        (noneOpt.style.background = "rgba(255,255,255,0.08)");
+      noneOpt.onmouseleave = () => (noneOpt.style.background = "transparent");
+      noneOpt.onmousedown = (e) => {
+        e.preventDefault();
+        selectItem("");
+      };
+      if (!query) list.appendChild(noneOpt);
+
+      const groupOrder = [
+        "Megapiedras y Únicos",
+        "Combate y Utilidad",
+        "Bayas",
+        "Potenciadores de Tipo",
+        "Tablas",
+        "Gemas",
+        "Clima, Campos y Pantallas",
+      ];
+      const groups = {};
+      groupOrder.forEach((g) => (groups[g] = []));
+
+      legalItems.forEach((k) => {
+        const item = BattleData.HELD_ITEMS[k];
+        if (!item) return;
+        if (
+          query &&
+          !item.displayName.toLowerCase().includes(query) &&
+          !k.includes(query)
+        ) {
+          return;
+        }
+        const cat = getItemCategory(k, item);
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push({ key: k, item });
+      });
+
+      let totalMatches = 0;
+      groupOrder.forEach((cat) => {
+        const items = groups[cat];
+        if (!items || items.length === 0) return;
+
+        const header = document.createElement("div");
+        header.textContent = cat;
+        header.style.padding = "6px 10px 3px";
+        header.style.fontSize = "0.75em";
+        header.style.fontWeight = "700";
+        header.style.textTransform = "uppercase";
+        header.style.letterSpacing = "0.04em";
+        header.style.opacity = "0.6";
+        list.appendChild(header);
+
+        items.forEach(({ key, item }) => {
+          totalMatches++;
+          const row = document.createElement("div");
+          row.textContent = item.displayName;
+          row.dataset.value = key;
+          row.style.padding = "6px 14px";
+          row.style.cursor = "pointer";
+          row.style.fontSize = "0.9em";
+          if (DOM.modalItemSelect.value === key) {
+            row.style.background = "rgba(99, 102, 241, 0.25)";
+          }
+          row.onmouseenter = () =>
+            (row.style.background = "rgba(255,255,255,0.1)");
+          row.onmouseleave = () =>
+            (row.style.background =
+              DOM.modalItemSelect.value === key
+                ? "rgba(99, 102, 241, 0.25)"
+                : "transparent");
+          row.onmousedown = (e) => {
+            e.preventDefault();
+            selectItem(key);
+          };
+          list.appendChild(row);
+        });
+      });
+
+      if (totalMatches === 0) {
+        const empty = document.createElement("div");
+        empty.textContent = "Sin resultados";
+        empty.style.padding = "8px 12px";
+        empty.style.opacity = "0.6";
+        empty.style.fontSize = "0.85em";
+        list.appendChild(empty);
+      }
+    };
+
+    input.value = getDisplayLabel(DOM.modalItemSelect.value);
+
+    input.onfocus = () => {
+      renderComboList("");
+      list.style.display = "block";
+      input.select();
+    };
+    input.oninput = () => {
+      renderComboList(input.value);
+      list.style.display = "block";
+    };
+    input.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        list.style.display = "none";
+        input.value = getDisplayLabel(DOM.modalItemSelect.value);
+      } else if (e.key === "Enter") {
+        const firstMatch = list.querySelector("[data-value]");
+        if (firstMatch) {
+          e.preventDefault();
+          selectItem(firstMatch.dataset.value);
+        }
+      }
+    };
+
     updateItemPreview();
   }
 
@@ -705,8 +1092,18 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     const legalMoves = BattleData.getLegalMovesForPokemon
-      ? BattleData.getLegalMovesForPokemon(pokemon)
+      ? [...BattleData.getLegalMovesForPokemon(pokemon)]
       : Object.keys(BattleData.COMMON_MOVES);
+
+    // Ensure any move already on the Pokémon is preserved in the selectable list
+    if (pokemon && Array.isArray(pokemon.moves)) {
+      pokemon.moves.forEach((m) => {
+        const mKey = typeof m === "string" ? m : m && m.name;
+        if (mKey && !legalMoves.includes(mKey)) {
+          legalMoves.push(mKey);
+        }
+      });
+    }
 
     // Prepare list of move objects with localized name and type
     const moveOptions = legalMoves.map((mKey) => {
@@ -1047,12 +1444,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!pokemon) return;
     DOM.modalPreviewName.textContent =
       pokemon.name || pokemon.species || "Pokémon";
-    const modalAnimatedUrl =
-      pokemon.showdownFront ||
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${pokemon.id || 25}.gif`;
-    const modalStaticUrl =
-      pokemon.spriteFront ||
-      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id || 25}.png`;
+    const isShiny = !!pokemon.shiny;
+    const pokeId = pokemon.id || 25;
+    const modalAnimatedUrl = isShiny
+      ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/shiny/${pokeId}.gif`
+      : pokemon.showdownFront ||
+        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${pokeId}.gif`;
+    const modalStaticUrl = isShiny
+      ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${pokeId}.png`
+      : pokemon.spriteFront ||
+        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokeId}.png`;
     DOM.modalPreviewSprite.onerror = () => {
       DOM.modalPreviewSprite.onerror = null;
       DOM.modalPreviewSprite.src = modalStaticUrl;
@@ -1126,6 +1527,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const validTeam = APP_STATE.playerTeamConfig.filter(Boolean);
     if (validTeam.length === 0) return;
 
+    if (window.BattleAudio) {
+      window.BattleAudio.startBattleMusic();
+      window.BattleAudio.playPokeballThrow();
+      const lead = validTeam[0];
+      if (lead) {
+        setTimeout(() => window.BattleAudio.playPokemonCry(lead), 320);
+      }
+    }
+
     // 1. Identify all species present in the player team
     const playerSpeciesSet = new Set(
       validTeam.map((p) => (p.species || p.name).toLowerCase()),
@@ -1171,6 +1581,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mod =
       difficultyModifier[APP_STATE.difficulty] || difficultyModifier.normal;
 
+    let rivalMegaAssigned = false;
     const rivalTeamConfig = chosenRivalPresets.map((p, index) => {
       const referenceLevel = playerLevels[index] || avgPlayerLevel;
       const offset =
@@ -1178,11 +1589,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const targetLvl = Math.max(1, Math.min(100, referenceLevel + offset));
 
       if (BattleData.randomizePokemonBuild) {
-        return BattleData.randomizePokemonBuild(p, {
+        const built = BattleData.randomizePokemonBuild(p, {
           targetLevel: targetLvl,
           variance: 1,
-          allowMega: true,
+          allowMega: !rivalMegaAssigned,
+          forceMega: !rivalMegaAssigned,
         });
+        if (
+          built &&
+          built.item &&
+          BattleData.HELD_ITEMS?.[built.item]?.isMegaStone
+        ) {
+          rivalMegaAssigned = true;
+        }
+        return built;
       }
 
       const copy = JSON.parse(JSON.stringify(p));
@@ -1217,6 +1637,11 @@ document.addEventListener("DOMContentLoaded", () => {
       : APP_STATE.rulesFormat || "national_dex";
     APP_STATE.rulesFormat = chosenRulesFormat;
 
+    const chosenSwitchMode = DOM.switchModeSelect
+      ? DOM.switchModeSelect.value
+      : APP_STATE.switchMode || "shift";
+    APP_STATE.switchMode = chosenSwitchMode;
+
     // Initialize state
     APP_STATE.battleState = BattleEngine.initBattle(
       validTeam,
@@ -1224,6 +1649,7 @@ document.addEventListener("DOMContentLoaded", () => {
       {
         difficulty: APP_STATE.difficulty,
         format: chosenRulesFormat,
+        switchMode: chosenSwitchMode,
       },
     );
 
@@ -1233,12 +1659,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Transition to Battle phase
     APP_STATE.phase = "battle";
+    document.body.classList.add("battle-active");
     DOM.prepPhase.style.display = "none";
     DOM.summaryPhase.style.display = "none";
     DOM.battlePhase.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     // Setup arena HUD
     updateBattleArena(APP_STATE.battleState);
+    if (window.BattleAnimations && window.BattleAnimations.playShinyEntrance) {
+      setTimeout(() => {
+        if (APP_STATE.battleState?.playerTeam?.[0]?.shiny) {
+          window.BattleAnimations.playShinyEntrance("player");
+        }
+        if (APP_STATE.battleState?.rivalTeam?.[0]?.shiny) {
+          window.BattleAnimations.playShinyEntrance("rival");
+        }
+      }, 250);
+    }
     showMainMenu();
     if (window.lucide) window.lucide.createIcons();
 
@@ -1377,67 +1815,238 @@ document.addEventListener("DOMContentLoaded", () => {
     const playerActive = battleState.playerTeam[battleState.playerActiveIndex];
     const rivalActive = battleState.rivalTeam[battleState.rivalActiveIndex];
 
-    // Sprites – efficient animated/static handling with caching
-    if (!APP_STATE.isTurnResolving || forceSprites) {
-      // Global cache (persistent across updates)
-      const spriteCache = window.__spriteCache || (window.__spriteCache = {});
+    // Sprites – always evaluate; setSprite is idempotent via requestToken
+    // Global cache (persistent across updates)
+    const spriteCache = window.__spriteCache || (window.__spriteCache = {});
 
-      const setSprite = (imgEl, pokemon, isBack) => {
-        if (!imgEl || !pokemon) return;
-
-        const pokeId = pokemon.id || 25;
-        const staticFront = pokemon.spriteFront || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokeId}.png`;
-        const staticBack = pokemon.spriteBack || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${pokeId}.png`;
-
-        // Animated showdown sprites (GIFs): prefer these, fallback to static if unavailable
-        const animatedFront = pokemon.showdownFront || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${pokeId}.gif`;
-        const animatedBack = pokemon.showdownBack || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/back/${pokeId}.gif`;
-
-        // Primary target: animated GIF; fallback: static PNG
-        const targetUrl = isBack ? animatedBack : animatedFront;
-        const fallbackUrl = isBack ? staticBack : staticFront;
-
-        if (imgEl.dataset.current === targetUrl && imgEl.src) return;
-
-        imgEl.decoding = 'async';
-        imgEl.loading = 'eager';
-
-        // On error loading the animated sprite, gracefully fall back to static
-        imgEl.onerror = () => {
-          imgEl.onerror = null;
-          if (imgEl.src !== fallbackUrl) {
-            imgEl.src = fallbackUrl;
-            imgEl.dataset.current = fallbackUrl;
+    const setSprite = (imgEl, pokemon, isBack) => {
+      window._setBattleSprite = setSprite;
+      window._setBattleSpriteBySide = (side) => {
+        const isPlayer = side === "player";
+        const mon = isPlayer
+          ? APP_STATE.battleState?.playerTeam?.[
+              APP_STATE.battleState.playerActiveIndex
+            ]
+          : APP_STATE.battleState?.rivalTeam?.[
+              APP_STATE.battleState.rivalActiveIndex
+            ];
+        const el = isPlayer ? DOM.playerSprite : DOM.rivalSprite;
+        const wrapper = isPlayer
+          ? DOM.playerSpriteWrapper
+          : DOM.rivalSpriteWrapper;
+        if (el && mon) {
+          setSprite(el, mon, isPlayer);
+          if (typeof applyPokemonStaging === "function") {
+            applyPokemonStaging(side, mon, el, wrapper);
           }
-        };
+        }
+      };
+      if (!imgEl || !pokemon) return;
 
-        imgEl.src = targetUrl;
-        imgEl.dataset.current = targetUrl;
+      const pokeId = pokemon.id || 25;
+      const formIdMatch = (
+        pokemon.spriteFront ||
+        pokemon.spriteBack ||
+        ""
+      ).match(/\/(\d+)\.png/);
+      const targetId = String(
+        pokemon.isMega && pokemon.megaFormId
+          ? pokemon.megaFormId
+          : (pokemon.isMega || pokemon.isGigantamax) && formIdMatch
+            ? formIdMatch[1]
+            : pokeId,
+      );
+
+      const reqToken = `${targetId}:${isBack ? "back" : "front"}:${!!pokemon.shiny}:${pokemon.gender || "auto"}`;
+      imgEl.dataset.requestToken = reqToken;
+
+      if (
+        imgEl.dataset.currentToken === reqToken &&
+        imgEl.getAttribute("src")
+      ) {
+        if (!pokemon.isFainted && imgEl.style.opacity === "0") {
+          imgEl.style.opacity = "1";
+        }
+        return;
+      }
+
+      const pickGenSprite = (
+        sprites,
+        { shiny = false, gender = "auto", back = false } = {},
+      ) => {
+        const versions = sprites?.versions;
+        if (!versions) return null;
+        const genOrder = [
+          "generation-ix",
+          "generation-viii",
+          "generation-vii",
+          "generation-vi",
+          "generation-v",
+          "generation-iv",
+          "generation-iii",
+          "generation-ii",
+          "generation-i",
+        ];
+        for (const genKey of genOrder) {
+          const gamesObj = versions[genKey];
+          if (!gamesObj || typeof gamesObj !== "object") continue;
+          for (const node of Object.values(gamesObj)) {
+            if (!node || typeof node !== "object") continue;
+            const fallback = back
+              ? node.back_default || node.back_female
+              : node.front_default || node.front_female;
+            const shinyFallback = back
+              ? node.back_shiny || node.back_shiny_female
+              : node.front_shiny || node.front_shiny_female;
+            if (shiny && !shinyFallback) continue;
+            const base = shiny ? shinyFallback : fallback;
+            if (!base) continue;
+            if (gender === "female") {
+              return (
+                (back
+                  ? shiny
+                    ? node.back_shiny_female
+                    : node.back_female
+                  : shiny
+                    ? node.front_shiny_female
+                    : node.front_female) || base
+              );
+            }
+            if (gender === "male") {
+              return (
+                (back
+                  ? shiny
+                    ? node.back_shiny
+                    : node.back_default
+                  : shiny
+                    ? node.front_shiny
+                    : node.front_default) || base
+              );
+            }
+            return base;
+          }
+        }
+        return null;
       };
 
-      // Set Player and Rival sprites
-      if (playerActive) {
-        setSprite(DOM.playerSprite, playerActive, true);
-      } else if (DOM.playerSprite) {
-        DOM.playerSprite.src = '';
-        DOM.playerSprite.dataset.current = '';
+      // Ensure we have the exact sprites object for targetId in spriteCache
+      if (!spriteCache[targetId]) {
+        imgEl.onerror = null;
+        imgEl.style.opacity = "0";
+        imgEl.removeAttribute("src");
+        imgEl.dataset.currentToken = "";
+
+        if (!spriteCache[`__pending_${targetId}`]) {
+          const fetchData =
+            typeof window.getPokemon === "function"
+              ? window.getPokemon(targetId)
+              : fetch(`https://pokeapi.co/api/v2/pokemon/${targetId}`).then(
+                  (r) => (r.ok ? r.json() : null),
+                );
+          spriteCache[`__pending_${targetId}`] = fetchData
+            .then((data) => {
+              spriteCache[targetId] = data?.sprites || {};
+            })
+            .catch(() => {
+              spriteCache[targetId] = {};
+            })
+            .finally(() => {
+              delete spriteCache[`__pending_${targetId}`];
+            });
+        }
+
+        spriteCache[`__pending_${targetId}`].then(() => {
+          if (imgEl.dataset.requestToken !== reqToken) return;
+          setSprite(imgEl, pokemon, isBack);
+        });
+        return;
       }
 
-      if (rivalActive) {
-        setSprite(DOM.rivalSprite, rivalActive, false);
-      } else if (DOM.rivalSprite) {
-        DOM.rivalSprite.src = '';
-        DOM.rivalSprite.dataset.current = '';
+      const sprites = spriteCache[targetId];
+      pokemon.sprites = sprites;
+      pokemon._spritesId = targetId;
+
+      const genSprite = pickGenSprite(sprites, {
+        shiny: !!pokemon.shiny,
+        gender: pokemon.gender || "auto",
+        back: isBack,
+      });
+      const genFrontFallback = isBack
+        ? pickGenSprite(sprites, {
+            shiny: !!pokemon.shiny,
+            gender: pokemon.gender || "auto",
+            back: false,
+          })
+        : null;
+
+      const rawFrontUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${targetId}.png`;
+      const rawBackUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${targetId}.png`;
+
+      const resolvedTarget = genSprite || (isBack ? rawBackUrl : rawFrontUrl);
+      const fallbackCandidates = (
+        isBack ? [rawBackUrl, genFrontFallback, rawFrontUrl] : [rawFrontUrl]
+      ).filter(
+        (url, idx, arr) =>
+          url && url !== resolvedTarget && arr.indexOf(url) === idx,
+      );
+
+      imgEl.style.objectFit = "contain";
+      imgEl.style.objectPosition = "bottom center";
+      imgEl.decoding = "async";
+      imgEl.loading = "eager";
+
+      let fallbackIdx = 0;
+      imgEl.onload = () => {
+        if (imgEl.dataset.requestToken !== reqToken) return;
+        if (!pokemon.isFainted) {
+          imgEl.style.opacity = "1";
+        }
+      };
+      imgEl.onerror = () => {
+        if (imgEl.dataset.requestToken !== reqToken) return;
+        while (fallbackIdx < fallbackCandidates.length) {
+          const nextCandidate = fallbackCandidates[fallbackIdx++];
+          if (nextCandidate && nextCandidate !== imgEl.src) {
+            imgEl.src = nextCandidate;
+            return;
+          }
+        }
+        imgEl.onerror = null;
+      };
+
+      imgEl.dataset.currentToken = reqToken;
+      if (imgEl.src !== resolvedTarget) {
+        imgEl.style.opacity = "0";
+        imgEl.src = resolvedTarget;
       }
-      // Opacity handling (single assignment)
-      if (DOM.playerSprite && playerActive) {
-        DOM.playerSprite.style.opacity = playerActive.isFainted ? "0" : "1";
+      if (imgEl.complete && imgEl.naturalWidth > 0 && !pokemon.isFainted) {
+        imgEl.style.opacity = "1";
       }
-      if (DOM.rivalSprite && rivalActive) {
-        DOM.rivalSprite.style.opacity = rivalActive.isFainted ? "0" : "1";
-      }
+    };
+
+    // Set Player and Rival sprites
+    if (playerActive) {
+      setSprite(DOM.playerSprite, playerActive, true);
+    } else if (DOM.playerSprite) {
+      DOM.playerSprite.style.opacity = "0";
+      DOM.playerSprite.removeAttribute("src");
+      DOM.playerSprite.dataset.currentToken = "";
     }
 
+    if (rivalActive) {
+      setSprite(DOM.rivalSprite, rivalActive, false);
+    } else if (DOM.rivalSprite) {
+      DOM.rivalSprite.style.opacity = "0";
+      DOM.rivalSprite.removeAttribute("src");
+      DOM.rivalSprite.dataset.currentToken = "";
+    }
+    // Opacity is managed inside setSprite once the sprite is resolved
+    if (DOM.playerSprite && playerActive && playerActive.isFainted) {
+      DOM.playerSprite.style.opacity = "0";
+    }
+    if (DOM.rivalSprite && rivalActive && rivalActive.isFainted) {
+      DOM.rivalSprite.style.opacity = "0";
+    }
 
     applyPokemonStaging(
       "player",
@@ -1467,40 +2076,65 @@ document.addEventListener("DOMContentLoaded", () => {
     BattleAnimations.updateStatusAura("rival", rivalActive.status);
 
     // Dynamic scale and aura for transformations
-    if (playerActive.isDynamax) {
+    if (playerActive && playerActive.isDynamax) {
       DOM.playerSprite.classList.add("dynamax-scaled");
       DOM.playerSprite.classList.add(
         playerActive.isGigantamax ? "gigantamax-aura" : "dynamax-aura",
       );
+      if (DOM.playerDynamaxClouds)
+        DOM.playerDynamaxClouds.style.display = "block";
     } else {
       DOM.playerSprite.classList.remove(
         "dynamax-scaled",
         "dynamax-aura",
         "gigantamax-aura",
       );
+      if (DOM.playerDynamaxClouds)
+        DOM.playerDynamaxClouds.style.display = "none";
     }
-    if (playerActive.isMega) {
+    if (playerActive && playerActive.isMega) {
       DOM.playerSprite.classList.add("mega-evolved-glow");
     } else {
       DOM.playerSprite.classList.remove("mega-evolved-glow");
     }
 
-    if (rivalActive.isDynamax) {
+    if (playerActive && playerActive.isTerastallized) {
+      DOM.playerSprite.classList.add(
+        "terastallized-glow",
+        `tera-glow-${(playerActive.teraType || "normal").toLowerCase()}`,
+      );
+    } else {
+      DOM.playerSprite.classList.remove("terastallized-glow");
+    }
+
+    if (rivalActive && rivalActive.isDynamax) {
       DOM.rivalSprite.classList.add("dynamax-scaled");
       DOM.rivalSprite.classList.add(
         rivalActive.isGigantamax ? "gigantamax-aura" : "dynamax-aura",
       );
+      if (DOM.rivalDynamaxClouds)
+        DOM.rivalDynamaxClouds.style.display = "block";
     } else {
       DOM.rivalSprite.classList.remove(
         "dynamax-scaled",
         "dynamax-aura",
         "gigantamax-aura",
       );
+      if (DOM.rivalDynamaxClouds) DOM.rivalDynamaxClouds.style.display = "none";
     }
-    if (rivalActive.isMega) {
+    if (rivalActive && rivalActive.isMega) {
       DOM.rivalSprite.classList.add("mega-evolved-glow");
     } else {
       DOM.rivalSprite.classList.remove("mega-evolved-glow");
+    }
+
+    if (rivalActive && rivalActive.isTerastallized) {
+      DOM.rivalSprite.classList.add(
+        "terastallized-glow",
+        `tera-glow-${(rivalActive.teraType || "normal").toLowerCase()}`,
+      );
+    } else {
+      DOM.rivalSprite.classList.remove("terastallized-glow");
     }
 
     // Names & Levels
@@ -1510,7 +2144,7 @@ document.addEventListener("DOMContentLoaded", () => {
     DOM.playerLevel.textContent = `${lvlPrefix}${playerActive.level}`;
     DOM.rivalLevel.textContent = `${lvlPrefix}${rivalActive.level}`;
 
-    // Transformation Badges (Mega / Dinamax / Gigamax)
+    // Transformation Badges (Mega / Dinamax / Gigamax / Teracristal)
     if (DOM.playerTransformBadge) {
       if (playerActive.isMega) {
         DOM.playerTransformBadge.innerHTML = `<span class="mega-badge">💎 MEGA</span>`;
@@ -1518,6 +2152,9 @@ document.addEventListener("DOMContentLoaded", () => {
         DOM.playerTransformBadge.innerHTML = `<span class="gigantamax-badge">⚡ G-MAX</span>`;
       } else if (playerActive.isDynamax) {
         DOM.playerTransformBadge.innerHTML = `<span class="dynamax-badge">⚡ D-MAX</span>`;
+      } else if (playerActive.isTerastallized) {
+        const tType = (playerActive.teraType || "normal").toUpperCase();
+        DOM.playerTransformBadge.innerHTML = `<span class="tera-badge tera-badge-${(playerActive.teraType || "normal").toLowerCase()}">🔮 TERA ${tType}</span>`;
       } else {
         DOM.playerTransformBadge.innerHTML = "";
       }
@@ -1530,6 +2167,9 @@ document.addEventListener("DOMContentLoaded", () => {
         DOM.rivalTransformBadge.innerHTML = `<span class="gigantamax-badge">⚡ G-MAX</span>`;
       } else if (rivalActive.isDynamax) {
         DOM.rivalTransformBadge.innerHTML = `<span class="dynamax-badge">⚡ D-MAX</span>`;
+      } else if (rivalActive.isTerastallized) {
+        const tType = (rivalActive.teraType || "normal").toUpperCase();
+        DOM.rivalTransformBadge.innerHTML = `<span class="tera-badge tera-badge-${(rivalActive.teraType || "normal").toLowerCase()}">🔮 TERA ${tType}</span>`;
       } else {
         DOM.rivalTransformBadge.innerHTML = "";
       }
@@ -1553,34 +2193,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // HP Bars & Numbers with Ghost Bar synchronization
-    const playerHpPercent = Math.max(
-      0,
-      Math.min(
-        100,
-        Math.round((playerActive.currentHp / playerActive.maxHp) * 100),
-      ),
-    );
-    const rivalHpPercent = Math.max(
-      0,
-      Math.min(
-        100,
-        Math.round((rivalActive.currentHp / rivalActive.maxHp) * 100),
-      ),
-    );
+    // Only update HP numbers and bars here if no turn is currently resolving animations.
+    // While a turn is resolving, onHpUpdate handles synchronized depletion with attack VFX.
+    if (!APP_STATE.isTurnResolving) {
+      const playerHpPercent = Math.max(
+        0,
+        Math.min(
+          100,
+          Math.round((playerActive.currentHp / playerActive.maxHp) * 100),
+        ),
+      );
+      const rivalHpPercent = Math.max(
+        0,
+        Math.min(
+          100,
+          Math.round((rivalActive.currentHp / rivalActive.maxHp) * 100),
+        ),
+      );
 
-    DOM.playerHpFill.style.width = `${playerHpPercent}%`;
-    DOM.rivalHpFill.style.width = `${rivalHpPercent}%`;
-    if (DOM.playerGhostFill)
-      DOM.playerGhostFill.style.width = `${playerHpPercent}%`;
-    if (DOM.rivalGhostFill)
-      DOM.rivalGhostFill.style.width = `${rivalHpPercent}%`;
+      DOM.playerHpFill.style.width = `${playerHpPercent}%`;
+      DOM.rivalHpFill.style.width = `${rivalHpPercent}%`;
+      if (DOM.playerGhostFill)
+        DOM.playerGhostFill.style.width = `${playerHpPercent}%`;
+      if (DOM.rivalGhostFill)
+        DOM.rivalGhostFill.style.width = `${rivalHpPercent}%`;
 
-    // Colors
-    updateHpBarColor(DOM.playerHpFill, playerHpPercent);
-    updateHpBarColor(DOM.rivalHpFill, rivalHpPercent);
+      // Colors
+      updateHpBarColor(DOM.playerHpFill, playerHpPercent);
+      updateHpBarColor(DOM.rivalHpFill, rivalHpPercent);
 
-    DOM.playerHpNumbers.textContent = `${playerActive.currentHp} / ${playerActive.maxHp} PS`;
-    DOM.rivalHpPercent.textContent = `${rivalHpPercent}%`;
+      DOM.playerHpNumbers.textContent = `${playerActive.currentHp} / ${playerActive.maxHp} PS`;
+      DOM.rivalHpPercent.textContent = `${rivalHpPercent}%`;
+    }
 
     // Status Badges
     renderStatusBadge(DOM.playerStatusBadge, playerActive.status);
@@ -1679,14 +2323,6 @@ document.addEventListener("DOMContentLoaded", () => {
     DOM.dialogueText.appendChild(entry);
     // Auto-scroll to latest message
     DOM.dialogueText.scrollTop = DOM.dialogueText.scrollHeight;
-
-    // Also add to the full log drawer
-    if (DOM.logList) {
-      const li = document.createElement("li");
-      li.className = "py-1 border-bottom border-secondary";
-      li.textContent = text;
-      DOM.logList.prepend(li);
-    }
   }
 
   function clearDialogue() {
@@ -1732,8 +2368,19 @@ document.addEventListener("DOMContentLoaded", () => {
       playerActive &&
       !playerActive.isDynamax &&
       !playerActive.isMega &&
+      !playerActive.isTerastallized &&
       BattleData.canPokemonDynamax &&
       BattleData.canPokemonDynamax(playerActive, rules),
+    );
+
+    const canTera = Boolean(
+      !battleState.playerTerastallizeUsed &&
+      rules.allowTerastal !== false &&
+      playerActive &&
+      !playerActive.isTerastallized &&
+      !playerActive.isDynamax &&
+      !playerActive.isMega &&
+      !playerActive.isFainted,
     );
 
     const isGigantamaxEligible =
@@ -1743,7 +2390,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Transformation controls row
     if (DOM.transformControlsRow) {
-      if (canMega || canDynamax) {
+      if (canMega || canDynamax || canTera) {
         DOM.transformControlsRow.style.display = "flex";
       } else {
         DOM.transformControlsRow.style.display = "none";
@@ -1769,6 +2416,19 @@ document.addEventListener("DOMContentLoaded", () => {
         DOM.btnDynamaxToggleText.textContent = isGigantamaxEligible
           ? "⚡ GIGAMAX"
           : "⚡ DINAMAX";
+      }
+    }
+
+    if (DOM.btnTeraToggle) {
+      DOM.btnTeraToggle.style.display = canTera ? "inline-flex" : "none";
+      DOM.btnTeraToggle.classList.toggle("active", APP_STATE.isTeraToggled);
+      if (DOM.btnTeraToggleText && playerActive) {
+        const teraT = (
+          playerActive.teraType ||
+          (playerActive.types && playerActive.types[0]) ||
+          "NORMAL"
+        ).toUpperCase();
+        DOM.btnTeraToggleText.textContent = `🔮 TERA (${teraT})`;
       }
     }
 
@@ -1836,6 +2496,7 @@ document.addEventListener("DOMContentLoaded", () => {
           moveIndex: idx,
           mega: Boolean(APP_STATE.isMegaToggled),
           dynamax: Boolean(APP_STATE.isDynamaxToggled),
+          terastallize: Boolean(APP_STATE.isTeraToggled),
         });
       });
 
@@ -1849,7 +2510,13 @@ document.addEventListener("DOMContentLoaded", () => {
     DOM.switchPanel.style.display = "block";
     DOM.bagPanel.style.display = "none";
 
-    DOM.btnBackFromSwitch.style.display = isForced ? "none" : "block";
+    const isShiftPrompt =
+      APP_STATE.battleState && APP_STATE.battleState.phase === "shift_prompt";
+    DOM.btnBackFromSwitch.style.display =
+      isForced && !isShiftPrompt ? "none" : "block";
+    DOM.btnBackFromSwitch.textContent = isShiftPrompt
+      ? "No cambiar"
+      : t("battle_sim.back", "← Volver");
 
     DOM.switchGrid.innerHTML = "";
     APP_STATE.battleState.playerTeam.forEach((p, idx) => {
@@ -1870,7 +2537,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!p.isFainted && !isCurrent) {
         card.addEventListener("click", () => {
           if (APP_STATE.isTurnResolving) return;
-          if (isForced) {
+          if (APP_STATE.battleState.phase === "shift_prompt") {
+            handleShiftDecision(idx);
+          } else if (isForced) {
             handleForcedSwitch(idx);
           } else {
             handlePlayerAction({ type: "switch", targetIndex: idx });
@@ -2009,30 +2678,227 @@ document.addEventListener("DOMContentLoaded", () => {
           renderStatusBadge(badgeEl, status);
         },
         onSwitch: (side, newPokemon) => {
-          updateBattleArena(APP_STATE.battleState, true);
+          // Only update the switching side's sprite, name, level, and HUD
+          // Do NOT call full updateBattleArena here as the global state is ahead of animations.
+          if (!newPokemon) return;
+
+          const spriteEl =
+            side === "player" ? DOM.playerSprite : DOM.rivalSprite;
+          const nameEl = side === "player" ? DOM.playerName : DOM.rivalName;
+          const levelEl = side === "player" ? DOM.playerLevel : DOM.rivalLevel;
+          const statusBadgeEl =
+            side === "player" ? DOM.playerStatusBadge : DOM.rivalStatusBadge;
+          const wrapperEl =
+            side === "player"
+              ? DOM.playerSpriteWrapper
+              : DOM.rivalSpriteWrapper;
+          const shadowEl =
+            side === "player" ? DOM.playerShadow : DOM.rivalShadow;
+          const hpFillEl =
+            side === "player" ? DOM.playerHpFill : DOM.rivalHpFill;
+          const ghostFillEl =
+            side === "player" ? DOM.playerGhostFill : DOM.rivalGhostFill;
+
+          // Update sprite using the unified Gen IX -> I logic
+          if (spriteEl && typeof window._setBattleSprite === "function") {
+            window._setBattleSprite(spriteEl, newPokemon, side === "player");
+          }
+
+          // Update name and level
+          if (nameEl) {
+            nameEl.innerHTML = `${newPokemon.name} <span class="hud-gender-${(newPokemon.gender || "M").toLowerCase()}">${newPokemon.gender === "M" ? "♂" : "♀"}</span>`;
+          }
+          const lvlPrefix = t("battle_sim.level_prefix", "Nv.");
+          if (levelEl) levelEl.textContent = `${lvlPrefix}${newPokemon.level}`;
+
+          // Update HP bar for the switched-in Pokémon
+          const hpPct = Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round((newPokemon.currentHp / newPokemon.maxHp) * 100),
+            ),
+          );
+          if (hpFillEl) {
+            hpFillEl.style.width = `${hpPct}%`;
+            updateHpBarColor(hpFillEl, hpPct);
+          }
+          if (ghostFillEl) ghostFillEl.style.width = `${hpPct}%`;
+          if (side === "player") {
+            DOM.playerHpNumbers.textContent = `${newPokemon.currentHp} / ${newPokemon.maxHp} PS`;
+          } else {
+            DOM.rivalHpPercent.textContent = `${hpPct}%`;
+          }
+
+          // Update status badge
+          renderStatusBadge(statusBadgeEl, newPokemon.status || null);
+
+          // Update team balls
+          renderTeamBalls(
+            side === "player" ? DOM.playerBalls : DOM.rivalBalls,
+            side === "player"
+              ? APP_STATE.battleState.playerTeam
+              : APP_STATE.battleState.rivalTeam,
+            side === "player"
+              ? APP_STATE.battleState.playerActiveIndex
+              : APP_STATE.battleState.rivalActiveIndex,
+          );
+
+          // Apply staging (scale, shadow, float)
+          applyPokemonStaging(side, newPokemon, spriteEl, wrapperEl, shadowEl);
+
+          // Clear transformation decorations
+          if (spriteEl) {
+            spriteEl.classList.remove(
+              "dynamax-scaled",
+              "dynamax-aura",
+              "gigantamax-aura",
+              "mega-evolved-glow",
+              "terastallized-glow",
+            );
+          }
+          const cloudsEl =
+            side === "player"
+              ? DOM.playerDynamaxClouds
+              : DOM.rivalDynamaxClouds;
+          if (cloudsEl) cloudsEl.style.display = "none";
+          const transformBadge =
+            side === "player"
+              ? DOM.playerTransformBadge
+              : DOM.rivalTransformBadge;
+          if (transformBadge) transformBadge.innerHTML = "";
         },
         onFaint: (side) => {
-          // Update team balls immediately so the fainted ball turns gray right away
-          updateBattleArena(APP_STATE.battleState, false);
+          // Update team balls immediately so the fainted ball turns gray right away without re-rendering active arena
+          renderTeamBalls(
+            DOM.playerBalls,
+            APP_STATE.battleState.playerTeam,
+            APP_STATE.battleState.playerActiveIndex,
+          );
+          renderTeamBalls(
+            DOM.rivalBalls,
+            APP_STATE.battleState.rivalTeam,
+            APP_STATE.battleState.rivalActiveIndex,
+          );
         },
-        onMegaEvolution: (side, data) => {
-          updateBattleArena(APP_STATE.battleState, true);
+        onMegaEvolution: (side) => {
+          // Only update the transform badge and type badges for the mega-evolving side
+          const activePoke =
+            side === "player"
+              ? APP_STATE.battleState.playerTeam[
+                  APP_STATE.battleState.playerActiveIndex
+                ]
+              : APP_STATE.battleState.rivalTeam[
+                  APP_STATE.battleState.rivalActiveIndex
+                ];
+          if (!activePoke) return;
+          const transformBadge =
+            side === "player"
+              ? DOM.playerTransformBadge
+              : DOM.rivalTransformBadge;
+          if (transformBadge) {
+            transformBadge.innerHTML = `<span class="badge bg-gradient-mega">MEGA</span>`;
+          }
+          // Update name to reflect mega name
+          const nameEl = side === "player" ? DOM.playerName : DOM.rivalName;
+          if (nameEl) {
+            nameEl.innerHTML = `${activePoke.name} <span class="hud-gender-${(activePoke.gender || "M").toLowerCase()}">${activePoke.gender === "M" ? "♂" : "♀"}</span>`;
+          }
         },
-        onDynamaxStart: (side, data) => {
-          updateBattleArena(APP_STATE.battleState, true);
+        onTerastallize: (side, teraType) => {
+          // Only update tera badge for the terastallizing side
+          const transformBadge =
+            side === "player"
+              ? DOM.playerTransformBadge
+              : DOM.rivalTransformBadge;
+          if (transformBadge && teraType) {
+            transformBadge.innerHTML = `<span class="badge bg-gradient-tera tera-badge-${teraType.toLowerCase()}">TERA ${teraType.toUpperCase()}</span>`;
+          }
         },
-        onDynamaxEnd: (side) => {
-          updateBattleArena(APP_STATE.battleState, true);
+        onDynamaxStart: (
+          side,
+          isGigantamax,
+          name,
+          currentHp,
+          maxHp,
+          dynamaxTurnsLeft,
+        ) => {
+          // Only update the dynamaxing side: transform badge and HP
+          const transformBadge =
+            side === "player"
+              ? DOM.playerTransformBadge
+              : DOM.rivalTransformBadge;
+          if (transformBadge) {
+            transformBadge.innerHTML = `<span class="badge bg-gradient-dynamax">${isGigantamax ? "GIGAMAX" : "DYNAMAX"}</span>`;
+          }
+          // Update HP display for new doubled maxHp
+          const hpFillEl =
+            side === "player" ? DOM.playerHpFill : DOM.rivalHpFill;
+          const ghostFillEl =
+            side === "player" ? DOM.playerGhostFill : DOM.rivalGhostFill;
+          const hpPct = Math.max(
+            0,
+            Math.min(100, Math.round((currentHp / maxHp) * 100)),
+          );
+          if (hpFillEl) {
+            hpFillEl.style.width = `${hpPct}%`;
+            updateHpBarColor(hpFillEl, hpPct);
+          }
+          if (ghostFillEl) ghostFillEl.style.width = `${hpPct}%`;
+          if (side === "player") {
+            DOM.playerHpNumbers.textContent = `${currentHp} / ${maxHp} PS`;
+          } else {
+            DOM.rivalHpPercent.textContent = `${hpPct}%`;
+          }
+        },
+        onDynamaxEnd: (side, currentHp, maxHp) => {
+          // Only update the reverting side: clear transform badge and update HP
+          const transformBadge =
+            side === "player"
+              ? DOM.playerTransformBadge
+              : DOM.rivalTransformBadge;
+          if (transformBadge) transformBadge.innerHTML = "";
+          const cloudsEl =
+            side === "player"
+              ? DOM.playerDynamaxClouds
+              : DOM.rivalDynamaxClouds;
+          if (cloudsEl) cloudsEl.style.display = "none";
+          // Update HP display for reverted maxHp
+          if (currentHp !== undefined && maxHp !== undefined) {
+            const hpFillEl =
+              side === "player" ? DOM.playerHpFill : DOM.rivalHpFill;
+            const ghostFillEl =
+              side === "player" ? DOM.playerGhostFill : DOM.rivalGhostFill;
+            const hpPct = Math.max(
+              0,
+              Math.min(100, Math.round((currentHp / maxHp) * 100)),
+            );
+            if (hpFillEl) {
+              hpFillEl.style.width = `${hpPct}%`;
+              updateHpBarColor(hpFillEl, hpPct);
+            }
+            if (ghostFillEl) ghostFillEl.style.width = `${hpPct}%`;
+            if (side === "player") {
+              DOM.playerHpNumbers.textContent = `${currentHp} / ${maxHp} PS`;
+            } else {
+              DOM.rivalHpPercent.textContent = `${hpPct}%`;
+            }
+          }
         },
       });
 
       // Reset transform toggles after action is executed
       APP_STATE.isMegaToggled = false;
       APP_STATE.isDynamaxToggled = false;
+      APP_STATE.isTeraToggled = false;
       if (DOM.btnMegaToggle) DOM.btnMegaToggle.classList.remove("active");
       if (DOM.btnDynamaxToggle) DOM.btnDynamaxToggle.classList.remove("active");
+      if (DOM.btnTeraToggle) DOM.btnTeraToggle.classList.remove("active");
 
-      updateBattleArena(APP_STATE.battleState);
+      // Animations finished — disable resolving flag BEFORE the final arena sync
+      // so that updateBattleArena performs a full refresh including sprites.
+      APP_STATE.isTurnResolving = false;
+      updateBattleArena(APP_STATE.battleState, true);
 
       // Check if battle finished or forced switch is required
       if (APP_STATE.battleState.winner) {
@@ -2045,6 +2911,19 @@ document.addEventListener("DOMContentLoaded", () => {
           ),
         );
         showSwitchMenu(true);
+      } else if (APP_STATE.battleState.phase === "shift_prompt") {
+        const pendingIdx = APP_STATE.battleState.pendingRivalSwitchIndex;
+        const nextRival =
+          pendingIdx !== null && pendingIdx !== undefined
+            ? APP_STATE.battleState.rivalTeam[pendingIdx]
+            : null;
+        const nextRivalName = nextRival
+          ? nextRival.name
+          : "su siguiente Pokémon";
+        setDialogue(
+          `¡El rival va a enviar a ${nextRivalName}! ¿Quieres cambiar de Pokémon?`,
+        );
+        showSwitchMenu(false);
       } else {
         setDialogue(
           t("battle_sim.what_should_do", "¿Qué debería hacer {name}?").replace(
@@ -2069,6 +2948,59 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Handle Shift Mode decision when rival's Pokémon fainted
+  async function handleShiftDecision(newIndex) {
+    if (APP_STATE.isTurnResolving) return;
+    APP_STATE.isTurnResolving = true;
+
+    try {
+      const outcome = BattleEngine.resolveShiftDecision(
+        APP_STATE.battleState,
+        newIndex,
+      );
+      if (!outcome.success) return;
+      showMainMenu();
+
+      await BattleAnimations.playEvents(outcome.events, {
+        onMessage: async (msg) => setDialogue(msg),
+        onSwitch: (side, newPokemon) => {
+          if (!newPokemon) return;
+          const spriteEl =
+            side === "player" ? DOM.playerSprite : DOM.rivalSprite;
+          const nameEl = side === "player" ? DOM.playerName : DOM.rivalName;
+          if (spriteEl && typeof window._setBattleSprite === "function") {
+            window._setBattleSprite(spriteEl, newPokemon, side === "player");
+          }
+          if (nameEl) {
+            nameEl.innerHTML = `${newPokemon.name} <span class="hud-gender-${(newPokemon.gender || "M").toLowerCase()}">${newPokemon.gender === "M" ? "♂" : "♀"}</span>`;
+          }
+        },
+        onEnd: (winner) => {
+          endBattle(winner);
+        },
+      });
+
+      APP_STATE.isTurnResolving = false;
+      updateBattleArena(APP_STATE.battleState, true);
+
+      if (APP_STATE.battleState.winner) {
+        endBattle(APP_STATE.battleState.winner);
+      } else {
+        setDialogue(
+          t("battle_sim.what_should_do", "¿Qué debería hacer {name}?").replace(
+            "{name}",
+            APP_STATE.battleState.playerTeam[
+              APP_STATE.battleState.playerActiveIndex
+            ].name,
+          ),
+        );
+        showMainMenu();
+      }
+    } finally {
+      APP_STATE.isTurnResolving = false;
+    }
+  }
+
   // Handle Forced Switch when Player active fainted
   async function handleForcedSwitch(newIndex) {
     if (APP_STATE.isTurnResolving) return;
@@ -2080,12 +3012,95 @@ document.addEventListener("DOMContentLoaded", () => {
         newIndex,
       );
       if (!outcome.success) return;
+      showMainMenu();
 
       await BattleAnimations.playEvents(outcome.events, {
         onMessage: async (msg) => setDialogue(msg),
-        onSwitch: () => updateBattleArena(APP_STATE.battleState, true),
+        onSwitch: (side, newPokemon) => {
+          // Targeted update for forced switch — only update the switching side
+          if (!newPokemon) return;
+
+          const spriteEl =
+            side === "player" ? DOM.playerSprite : DOM.rivalSprite;
+          const nameEl = side === "player" ? DOM.playerName : DOM.rivalName;
+          const levelEl = side === "player" ? DOM.playerLevel : DOM.rivalLevel;
+          const statusBadgeEl =
+            side === "player" ? DOM.playerStatusBadge : DOM.rivalStatusBadge;
+          const wrapperEl =
+            side === "player"
+              ? DOM.playerSpriteWrapper
+              : DOM.rivalSpriteWrapper;
+          const shadowEl =
+            side === "player" ? DOM.playerShadow : DOM.rivalShadow;
+          const hpFillEl =
+            side === "player" ? DOM.playerHpFill : DOM.rivalHpFill;
+          const ghostFillEl =
+            side === "player" ? DOM.playerGhostFill : DOM.rivalGhostFill;
+
+          if (spriteEl && typeof window._setBattleSprite === "function") {
+            window._setBattleSprite(spriteEl, newPokemon, side === "player");
+          }
+
+          if (nameEl) {
+            nameEl.innerHTML = `${newPokemon.name} <span class="hud-gender-${(newPokemon.gender || "M").toLowerCase()}">${newPokemon.gender === "M" ? "♂" : "♀"}</span>`;
+          }
+          const lvlPrefix = t("battle_sim.level_prefix", "Nv.");
+          if (levelEl) levelEl.textContent = `${lvlPrefix}${newPokemon.level}`;
+
+          const hpPct = Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round((newPokemon.currentHp / newPokemon.maxHp) * 100),
+            ),
+          );
+          if (hpFillEl) {
+            hpFillEl.style.width = `${hpPct}%`;
+            updateHpBarColor(hpFillEl, hpPct);
+          }
+          if (ghostFillEl) ghostFillEl.style.width = `${hpPct}%`;
+          if (side === "player") {
+            DOM.playerHpNumbers.textContent = `${newPokemon.currentHp} / ${newPokemon.maxHp} PS`;
+          } else {
+            DOM.rivalHpPercent.textContent = `${hpPct}%`;
+          }
+
+          renderStatusBadge(statusBadgeEl, newPokemon.status || null);
+          renderTeamBalls(
+            side === "player" ? DOM.playerBalls : DOM.rivalBalls,
+            side === "player"
+              ? APP_STATE.battleState.playerTeam
+              : APP_STATE.battleState.rivalTeam,
+            side === "player"
+              ? APP_STATE.battleState.playerActiveIndex
+              : APP_STATE.battleState.rivalActiveIndex,
+          );
+          applyPokemonStaging(side, newPokemon, spriteEl, wrapperEl, shadowEl);
+
+          if (spriteEl) {
+            spriteEl.classList.remove(
+              "dynamax-scaled",
+              "dynamax-aura",
+              "gigantamax-aura",
+              "mega-evolved-glow",
+              "terastallized-glow",
+            );
+          }
+          const cloudsEl =
+            side === "player"
+              ? DOM.playerDynamaxClouds
+              : DOM.rivalDynamaxClouds;
+          if (cloudsEl) cloudsEl.style.display = "none";
+          const transformBadge =
+            side === "player"
+              ? DOM.playerTransformBadge
+              : DOM.rivalTransformBadge;
+          if (transformBadge) transformBadge.innerHTML = "";
+        },
       });
 
+      // Animations finished — clear resolving flag before final sync refresh
+      APP_STATE.isTurnResolving = false;
       updateBattleArena(APP_STATE.battleState, true);
       showMainMenu();
       setDialogue(
@@ -2104,8 +3119,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- BATTLE SUMMARY ---
   function endBattle(winner) {
     APP_STATE.phase = "summary";
+    document.body.classList.remove("battle-active");
     DOM.battlePhase.style.display = "none";
     DOM.summaryPhase.style.display = "block";
+
+    if (window.BattleAudio) {
+      if (winner === "player") {
+        window.BattleAudio.playVictoryMusic();
+      } else {
+        window.BattleAudio.stopMusic();
+      }
+    }
 
     if (winner === "player") {
       DOM.summaryTitle.textContent = t("battle_sim.victory", "🏆 ¡VICTORIA!");
@@ -2156,6 +3180,51 @@ document.addEventListener("DOMContentLoaded", () => {
         BattleAnimations.setSpeed(val);
       });
     });
+
+    if (DOM.btnAudioMute) {
+      const updateMuteBtn = (isMuted) => {
+        DOM.btnAudioMute.classList.toggle("muted", isMuted);
+        DOM.btnAudioMute.setAttribute("aria-pressed", String(isMuted));
+        DOM.btnAudioMute.title = isMuted
+          ? "Activar sonido"
+          : "Silenciar sonido";
+        DOM.btnAudioMute.setAttribute(
+          "aria-label",
+          isMuted ? "Activar sonido" : "Silenciar sonido",
+        );
+        if (DOM.btnAudioMuteText) {
+          DOM.btnAudioMuteText.textContent = isMuted ? "Silenciado" : "Sonido";
+        }
+        const iconEl = DOM.btnAudioMute.querySelector("i, svg");
+        if (iconEl) {
+          iconEl.setAttribute("data-lucide", isMuted ? "volume-x" : "volume-2");
+          if (
+            window.lucide &&
+            typeof window.lucide.createIcons === "function"
+          ) {
+            window.lucide.createIcons({ nodes: [DOM.btnAudioMute] });
+          }
+        }
+      };
+
+      if (
+        window.BattleAudio &&
+        typeof window.BattleAudio.isMuted === "function"
+      ) {
+        updateMuteBtn(window.BattleAudio.isMuted());
+      }
+
+      DOM.btnAudioMute.addEventListener("click", () => {
+        if (
+          !window.BattleAudio ||
+          typeof window.BattleAudio.toggleMute !== "function"
+        ) {
+          return;
+        }
+        const isMuted = window.BattleAudio.toggleMute();
+        updateMuteBtn(isMuted);
+      });
+    }
   }
 
   // --- GENERAL EVENT LISTENERS ---
@@ -2173,6 +3242,11 @@ document.addEventListener("DOMContentLoaded", () => {
         APP_STATE.difficulty = e.target.value;
       });
     }
+    if (DOM.switchModeSelect) {
+      DOM.switchModeSelect.addEventListener("change", (e) => {
+        APP_STATE.switchMode = e.target.value;
+      });
+    }
 
     if (DOM.rulesSelect) {
       DOM.rulesSelect.addEventListener("change", (e) => {
@@ -2186,8 +3260,10 @@ document.addEventListener("DOMContentLoaded", () => {
         APP_STATE.isMegaToggled = !APP_STATE.isMegaToggled;
         if (APP_STATE.isMegaToggled) {
           APP_STATE.isDynamaxToggled = false;
+          APP_STATE.isTeraToggled = false;
           if (DOM.btnDynamaxToggle)
             DOM.btnDynamaxToggle.classList.remove("active");
+          if (DOM.btnTeraToggle) DOM.btnTeraToggle.classList.remove("active");
         }
         DOM.btnMegaToggle.classList.toggle("active", APP_STATE.isMegaToggled);
         showMovesMenu();
@@ -2199,12 +3275,29 @@ document.addEventListener("DOMContentLoaded", () => {
         APP_STATE.isDynamaxToggled = !APP_STATE.isDynamaxToggled;
         if (APP_STATE.isDynamaxToggled) {
           APP_STATE.isMegaToggled = false;
+          APP_STATE.isTeraToggled = false;
           if (DOM.btnMegaToggle) DOM.btnMegaToggle.classList.remove("active");
+          if (DOM.btnTeraToggle) DOM.btnTeraToggle.classList.remove("active");
         }
         DOM.btnDynamaxToggle.classList.toggle(
           "active",
           APP_STATE.isDynamaxToggled,
         );
+        showMovesMenu();
+      });
+    }
+
+    if (DOM.btnTeraToggle) {
+      DOM.btnTeraToggle.addEventListener("click", () => {
+        APP_STATE.isTeraToggled = !APP_STATE.isTeraToggled;
+        if (APP_STATE.isTeraToggled) {
+          APP_STATE.isMegaToggled = false;
+          APP_STATE.isDynamaxToggled = false;
+          if (DOM.btnMegaToggle) DOM.btnMegaToggle.classList.remove("active");
+          if (DOM.btnDynamaxToggle)
+            DOM.btnDynamaxToggle.classList.remove("active");
+        }
+        DOM.btnTeraToggle.classList.toggle("active", APP_STATE.isTeraToggled);
         showMovesMenu();
       });
     }
@@ -2232,14 +3325,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Submenu Back buttons
     DOM.btnBackFromMoves.addEventListener("click", showMainMenu);
-    DOM.btnBackFromSwitch.addEventListener("click", showMainMenu);
-    DOM.btnBackFromBag.addEventListener("click", showMainMenu);
-
-    // Toggle Combat Log drawer
-    DOM.btnToggleLog.addEventListener("click", () => {
-      const isVisible = DOM.logDrawer.style.display === "block";
-      DOM.logDrawer.style.display = isVisible ? "none" : "block";
+    DOM.btnBackFromSwitch.addEventListener("click", () => {
+      if (
+        APP_STATE.battleState &&
+        APP_STATE.battleState.phase === "shift_prompt"
+      ) {
+        handleShiftDecision(null);
+      } else {
+        showMainMenu();
+      }
     });
+    DOM.btnBackFromBag.addEventListener("click", showMainMenu);
 
     // Summary buttons
     DOM.btnRematch.addEventListener("click", startBattle);
@@ -2248,6 +3344,7 @@ document.addEventListener("DOMContentLoaded", () => {
       startBattle();
     });
     DOM.btnBackToEditor.addEventListener("click", () => {
+      document.body.classList.remove("battle-active");
       DOM.summaryPhase.style.display = "none";
       DOM.battlePhase.style.display = "none";
       DOM.prepPhase.style.display = "block";
@@ -2312,9 +3409,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (window.SpeciesTypeCache) {
                   window.SpeciesTypeCache.set(sm.name, pokeItem.types);
                 }
-                pokeItem.spriteFront =
-                  d.sprites.front_default ||
-                  sprite;
+                pokeItem.spriteFront = d.sprites.front_default || sprite;
                 pokeItem.spriteBack =
                   d.sprites.back_default ||
                   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/${d.id || pId}.png`;
@@ -2531,11 +3626,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Determine target level from current input or default to 50
         const currentLvl = parseInt(DOM.modalLevelInput.value) || 50;
+        const otherHasMega = (APP_STATE.playerTeamConfig || []).some(
+          (tp, idx) =>
+            idx !== APP_STATE.editingSlotIndex &&
+            tp &&
+            tp.item &&
+            BattleData.HELD_ITEMS?.[tp.item]?.isMegaStone,
+        );
         const randomized = BattleData.randomizePokemonBuild
           ? BattleData.randomizePokemonBuild(basePoke, {
               targetLevel: currentLvl,
               variance: 0, // maintain the user's chosen level when randomizing inside modal
-              allowMega: true,
+              allowMega: !otherHasMega,
             })
           : basePoke;
 
@@ -2548,6 +3650,11 @@ document.addEventListener("DOMContentLoaded", () => {
             DOM.modalGenderSelect.value = randomized.gender || "M";
           if (DOM.modalNatureSelect)
             DOM.modalNatureSelect.value = randomized.nature || "hardy";
+          if (DOM.modalShinyToggle) {
+            const isShiny = !!randomized.shiny;
+            DOM.modalShinyToggle.classList.toggle("active", isShiny);
+            DOM.modalShinyToggle.setAttribute("aria-pressed", isShiny ? "true" : "false");
+          }
           if (DOM.modalEvPresetSelect && randomized.evPreset) {
             DOM.modalEvPresetSelect.value = randomized.evPreset;
           }
@@ -2578,6 +3685,18 @@ document.addEventListener("DOMContentLoaded", () => {
           updateItemPreview();
           updateModalPreview(randomized);
         }
+      });
+    }
+
+    // Edit Modal Shiny toggle
+    if (DOM.modalShinyToggle) {
+      DOM.modalShinyToggle.addEventListener("click", () => {
+        if (!APP_STATE.currentModalPokemon) return;
+        const nextShiny = !APP_STATE.currentModalPokemon.shiny;
+        APP_STATE.currentModalPokemon.shiny = nextShiny;
+        DOM.modalShinyToggle.classList.toggle("active", nextShiny);
+        DOM.modalShinyToggle.setAttribute("aria-pressed", nextShiny ? "true" : "false");
+        updateModalPreview(APP_STATE.currentModalPokemon);
       });
     }
 
@@ -2635,6 +3754,9 @@ document.addEventListener("DOMContentLoaded", () => {
       updated.level = parseInt(DOM.modalLevelInput.value) || 50;
       updated.gender = DOM.modalGenderSelect.value || "M";
       updated.nature = DOM.modalNatureSelect.value || "hardy";
+      updated.shiny = !!(
+        APP_STATE.currentModalPokemon && APP_STATE.currentModalPokemon.shiny
+      );
       updated.ability = DOM.modalAbilitySelect.value || "normal";
 
       const legalItems = BattleData.getLegalItemsForPokemon
@@ -2669,7 +3791,7 @@ document.addEventListener("DOMContentLoaded", () => {
         DOM.modalMove2.value,
         DOM.modalMove3.value,
         DOM.modalMove4.value,
-      ].filter((m) => m && legalMoves.includes(m));
+      ].filter((m) => m && (legalMoves.includes(m) || (current.moves && current.moves.includes(m))));
 
       // Guarantee at least 1 valid canon move
       if (chosenMoves.length === 0 && legalMoves.length > 0) {

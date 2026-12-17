@@ -15,11 +15,12 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
     <link rel="stylesheet" href="../assets/css/games.css" />
     <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
     <script src="../assets/js/security.js"></script>
     <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
     <script src="../assets/js/i18n.js"></script>
     <link rel="stylesheet" href="../assets/css/a11y.css" />
     <script src="../assets/js/a11y.js" defer></script>
@@ -28,16 +29,19 @@
       src="https://unpkg.com/lucide@latest"
       crossorigin="anonymous"
     ></script>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
   </head>
 
   <body class="v2-theme">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <!-- Cabecera -->
     <header>
       <div class="dex-top">
         <div class="inner container-fluid">
           <div class="d-flex align-items-center justify-content-between">
             <a href="../index.html" class="brand">
-              <img src="../assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60" />
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
               <h1 class="title mb-0" data-i18n="games.title">Juegos Pokémon</h1>
             </a>
             <div class="d-flex align-items-center gap-2">
@@ -67,10 +71,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="es"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/espana.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Español</a
                     >
@@ -80,10 +84,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="en"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/reino-unido.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       English</a
                     >
@@ -93,10 +97,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="fr"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/francia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Français</a
                     >
@@ -106,10 +110,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="de"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/alemania.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Deutsch</a
                     >
@@ -119,10 +123,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="it"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/italia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Italiano</a
                     >
@@ -132,10 +136,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="pt"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/portugal.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Português</a
                     >
@@ -145,10 +149,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="ja"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/japon.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       日本語</a
                     >
@@ -158,10 +162,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="zh-tw"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/china.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       中文</a
                     >
@@ -175,8 +179,11 @@
 
       <div class="panel">
         <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
           <nav class="dex-nav">
-            <!-- Mundo Pokémon -->
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- Mundo Pokémon -->
             <li class="nav-item dropdown d-inline-block">
               <a
                 class="nav-link dropdown-toggle"
@@ -386,11 +393,13 @@
                     >Sets TCG</a
                   >
                 </li>
+                <li><a class="dropdown-item" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
                 <li>
                   <a class="dropdown-item" href="my-album.html" data-i18n="nav.my_album">Mi Álbum</a>
                 </li>
               </ul>
             </li>
+          </ul>
           </nav>
         </div>
       </div>
@@ -398,7 +407,7 @@
 
     <!-- HERO SECTION -->
     <section class="hero-section">
-      <div class="hero-content container">
+      <div class="hero-content container-fluid games-container">
         <div class="row align-items-center">
           <div class="col-lg-6 hero-text text-center text-lg-start">
             <h2 class="hero-title" data-i18n="games.hero_title">
@@ -429,7 +438,7 @@
           </div>
           <div class="col-lg-6 hero-image-container mt-5 mt-lg-0">
             <div class="featured-card mx-auto" style="max-width: 500px">
-              <img
+              <img loading="lazy" decoding="async"
                 id="featuredGameImg"
                 src=""
                 alt="Featured Game"
@@ -454,7 +463,9 @@
       </div>
     </section>
 
-    <main class="inner container mt-5">
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="inner container-fluid games-container mt-5">
       <!-- FILTROS Y CONTROLES -->
       <div id="controlsPanel" class="controls-panel mb-5">
         <div class="filters">
@@ -542,6 +553,8 @@
     </main>
 
     <!-- Modal de Detalles V3 (CLEAN DUAL-PANE) -->
+    <!-- [SECCIÓN: MODAL / DIÁLOGO]
+         Ventana modal para mostrar detalles o formularios interactivos. -->
     <dialog id="gameModal" class="dex-dialog v2-dialog">
       <div class="modal-content-v2">
         <button
@@ -554,10 +567,14 @@
           <i data-lucide="x"></i>
         </button>
 
+        <!-- [SECCIÓN: MODAL / DIÁLOGO]
+             Ventana modal de Bootstrap para detalles o acciones. -->
         <div class="modal-left">
-          <img id="modalBoxArt" src="" alt="Box Art" class="modal-box-art" width="320" height="320" />
+          <img loading="lazy" decoding="async" id="modalBoxArt" src="" alt="Box Art" class="modal-box-art" width="320" height="320" />
         </div>
 
+        <!-- [SECCIÓN: MODAL / DIÁLOGO]
+             Ventana modal de Bootstrap para detalles o acciones. -->
         <div class="modal-right">
           <div id="modalLoading" class="loading-state text-center">
             <div class="pokeball-loader"></div>
@@ -618,6 +635,8 @@
       </div>
     </dialog>
 
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
 
     <!-- Scripts -->
@@ -628,3 +647,4 @@
     <script src="../assets/js/games.js" defer></script>
   </body>
 </html>
+

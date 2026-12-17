@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-TURN]
+// Lógica JavaScript para 'battle-turn' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Battle Turn & Action Order Manager
  * Calculates official priority resolution, effective speed, dynamic speed tiers,
@@ -98,6 +103,7 @@
    * Mega Evolution / Teracristalización: resolved at turn start before any actions
    * Moves: move.priority (with Prankster / Gale Wings adjustments)
    */
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getActionPriority(action, pokemon) {
     if (!action) return 0;
     if (action.type === "item" || action.type === "switch") {

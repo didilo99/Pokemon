@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+    <link rel="preconnect" href="https://pokeapi.co" crossorigin />
+    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
+    <link rel="dns-prefetch" href="https://pokeapi.co" />
+    <title>Declaración de Accesibilidad — Pokédex</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
+    <link rel="stylesheet" href="../assets/css/cookies.css" />
+    <link rel="stylesheet" href="../assets/css/legal.css" />
+    <link rel="stylesheet" href="../assets/css/a11y.css" />
+    <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
+
+    <script src="../assets/js/security.js"></script>
+    <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/i18n.js"></script>
+    <script src="../assets/js/a11y.js" defer></script>
+    <script src="../assets/js/cookies.js" defer></script>
+    <script
+      src="https://unpkg.com/lucide@latest"
+      crossorigin="anonymous"
+    ></script>
+    <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
+  </head>
+
+  <body class="v2-theme">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Cabecera -->
+    <header>
+      <div class="dex-top">
+        <div class="inner container-fluid">
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="../index.html" class="brand">
+              <img
+                src="../assets/icon/logo.webp"
+                alt="Logo de Pokédex"
+                class="title-logo"
+                fetchpriority="high"
+                width="60"
+                height="60"
+              />
+              <h1 class="title mb-0">Accesibilidad</h1>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+              <div class="dropdown d-inline-block">
+                <button
+                  class="btn btn-sm dropdown-toggle dex-select d-flex align-items-center gap-2"
+                  type="button"
+                  id="langDropdown"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <img
+                    id="currentFlag"
+                    src="../assets/img/flags/espana.png"
+                    alt="ES"
+                    width="20"
+                    height="20"
+                  />
+                  <span id="currentLangLabel">ES</span>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end dex-dropdown-menu"
+                  aria-labelledby="langDropdown"
+                >
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="es"
+                      ><img
+                        loading="lazy"
+                        decoding="async"
+                        src="../assets/img/flags/espana.png"
+                        width="20"
+                        height="20"
+                        alt=""
+                      />
+                      Español</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="en"
+                      ><img
+                        loading="lazy"
+                        decoding="async"
+                        src="../assets/img/flags/reino-unido.png"
+                        width="20"
+                        height="20"
+                        alt=""
+                      />
+                      English</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="fr"
+                      ><img
+                        loading="lazy"
+                        decoding="async"
+                        src="../assets/img/flags/francia.png"
+                        width="20"
+                        height="20"
+                        alt=""
+                      />
+                      Français</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item d-flex align-items-center gap-2"
+                      href="#"
+                      data-lang="de"
+                      ><img
+                        loading="lazy"
+                        decoding="async"
+                        src="../assets/img/flags/alemania.png"
+                        width="20"
+                        height="20"
+                        alt=""
+                      />
+                      Deutsch</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="dex-nav" aria-label="Navegación principal"></nav>
+    </header>
+
+    <main id="main-content" class="a11y-page">
+      <!-- Hero Editorial -->
+      <section class="a11y-hero" aria-labelledby="a11y-hero-title">
+        <div class="a11y-hero-badge">
+          <i data-lucide="accessibility" aria-hidden="true"></i>
+          <span>UNE-EN 301 549 · WCAG 2.2 Nivel AAA</span>
+        </div>
+        <h2 id="a11y-hero-title" class="a11y-hero-title">
+          Declaración de Accesibilidad
+        </h2>
+        <p class="a11y-hero-desc">
+          En <strong>Poke App</strong> trabajamos para garantizar que cualquier persona pueda explorar la Pokédex sin barreras técnicas, físicas, sensoriales o cognitivas.
+        </p>
+        <div class="a11y-meta-strip">
+          <div class="a11y-meta-item">
+            <span class="a11y-meta-label">Estado</span>
+            <span class="a11y-meta-value a11y-status-full">Plenamente conforme</span>
+          </div>
+          <div class="a11y-meta-divider" aria-hidden="true"></div>
+          <div class="a11y-meta-item">
+            <span class="a11y-meta-label">Estándar</span>
+            <span class="a11y-meta-value">WCAG 2.2 (AAA)</span>
+          </div>
+          <div class="a11y-meta-divider" aria-hidden="true"></div>
+          <div class="a11y-meta-item">
+            <span class="a11y-meta-label">Última revisión</span>
+            <span class="a11y-meta-value">28 de noviembre de 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layout de 2 columnas: Índice lateral + Contenido abierto -->
+      <div class="a11y-layout">
+        <aside class="a11y-sidebar" aria-label="Índice de la declaración">
+          <nav class="a11y-toc">
+            <p class="a11y-toc-title">Contenido</p>
+            <ul>
+              <li><a href="#compromiso">1. Compromiso</a></li>
+              <li><a href="#cumplimiento">2. Situación de cumplimiento</a></li>
+              <li><a href="#medidas">3. Medidas implementadas</a></li>
+              <li><a href="#limitaciones">4. Limitaciones conocidas</a></li>
+              <li><a href="#preparacion">5. Preparación</a></li>
+              <li><a href="#contacto">6. Observaciones y contacto</a></li>
+            </ul>
+          </nav>
+        </aside>
+
+        <div class="a11y-article">
+          <section id="compromiso" class="a11y-section">
+            <h3 class="a11y-section-title">
+              <span class="a11y-section-index">01</span>
+              Declaración de Accesibilidad (UNE-EN 301 549 / WCAG 2.2)
+            </h3>
+            <p class="a11y-lead">
+              <strong>Poke App</strong> se compromete a garantizar la accesibilidad digital para todas las personas, independientemente de sus capacidades técnicas, físicas, sensoriales o cognitivas. Trabajamos de conformidad con la norma europea <strong>UNE-EN 301 549</strong> y las Pautas de Accesibilidad para el Contenido Web (<strong>WCAG 2.2</strong>, nivel AAA).
+            </p>
+          </section>
+
+          <section id="cumplimiento" class="a11y-section">
+            <h3 class="a11y-section-title">
+              <span class="a11y-section-index">02</span>
+              Situación de cumplimiento
+            </h3>
+            <div class="a11y-callout">
+              <p class="mb-0">
+                Este sitio web es <strong>plenamente conforme</strong> con la norma UNE-EN 301 549 y las pautas WCAG 2.2 nivel AAA, habiendo implementado contraste reforzado, objetivos táctiles de al menos 44×44 px, indicadores de foco visibles y reducción de movimiento.
+              </p>
+            </div>
+          </section>
+
+          <section id="medidas" class="a11y-section">
+            <h3 class="a11y-section-title">
+              <span class="a11y-section-index">03</span>
+              Medidas de accesibilidad implementadas
+            </h3>
+            <div class="a11y-features-grid">
+              <div class="a11y-feature">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="keyboard"></i>
+                </div>
+                <div>
+                  <h4>Navegación por teclado y salto directo</h4>
+                  <p>Enlace <em>"Saltar al contenido principal"</em> (<code>skip-link</code>) en todas las páginas para evitar bloques repetitivos.</p>
+                </div>
+              </div>
+
+              <div class="a11y-feature">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="scan-eye"></i>
+                </div>
+                <div>
+                  <h4>Indicadores de foco visibles</h4>
+                  <p>Contornos de alto contraste mediante <code>:focus-visible</code> para identificar en todo momento el elemento activo al navegar con teclado.</p>
+                </div>
+              </div>
+
+              <div class="a11y-feature">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="sliders-horizontal"></i>
+                </div>
+                <div>
+                  <h4>Panel de accesibilidad dedicado</h4>
+                  <p>Herramienta integrada que permite ajustar el tamaño del texto, activar el modo de alto contraste, aplicar escala de grises y habilitar el modo lectura.</p>
+                </div>
+              </div>
+
+              <div class="a11y-feature">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="pause-circle"></i>
+                </div>
+                <div>
+                  <h4>Reducción de movimiento</h4>
+                  <p>Respeto automático a la preferencia del sistema operativo <code>prefers-reduced-motion</code> para desactivar animaciones y transiciones innecesarias, incluidas las animaciones del Simulador de Sobres.</p>
+                </div>
+              </div>
+
+              <div class="a11y-feature">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="box"></i>
+                </div>
+                <div>
+                  <h4>Visor 3D con alternativa 2D</h4>
+                  <p>El visor de modelos 3D (WebGL) ofrece rotación e interacción táctil/ratón con respaldo automático a sprites 2D estáticos y animados si WebGL no está disponible o el usuario prefiere no utilizarlo.</p>
+                </div>
+              </div>
+
+              <div class="a11y-feature">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="volume-2"></i>
+                </div>
+                <div>
+                  <h4>Audio opcional en Simulador de Sobres</h4>
+                  <p>Los efectos de sonido sintetizados en la apertura de sobres son opcionales y pueden silenciarse en cualquier momento sin afectar a la experiencia visual ni a la navegación por teclado.</p>
+                </div>
+              </div>
+
+              <div class="a11y-feature a11y-feature-wide">
+                <div class="a11y-feature-icon" aria-hidden="true">
+                  <i data-lucide="code-2"></i>
+                </div>
+                <div>
+                  <h4>Estructura semántica y ARIA</h4>
+                  <p>Uso de regiones HTML5 (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code>), jerarquía de encabezados coherente y atributos ARIA para lectores de pantalla.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="limitaciones" class="a11y-section">
+            <h3 class="a11y-section-title">
+              <span class="a11y-section-index">04</span>
+              Contenido no accesible y limitaciones conocidas
+            </h3>
+            <p>
+              A pesar de nuestros esfuerzos por garantizar la accesibilidad en toda la aplicación, pueden existir limitaciones puntuales:
+            </p>
+            <ul class="a11y-clean-list">
+              <li>
+                <strong>Datos e imágenes externas:</strong> Parte de los recursos gráficos y textos descriptivos provienen de servicios externos como <em>PokéAPI</em>, sobre los cuales no tenemos control directo.
+              </li>
+              <li>
+                <strong>Gráficos interactivos:</strong> Algunas visualizaciones estadísticas o comparativas complejas están en proceso de optimización para ofrecer alternativas textuales aún más detalladas.
+              </li>
+            </ul>
+          </section>
+
+          <section id="preparacion" class="a11y-section">
+            <h3 class="a11y-section-title">
+              <span class="a11y-section-index">05</span>
+              Preparación de esta declaración
+            </h3>
+            <p>
+              La presente declaración fue preparada y revisada por última vez el <strong>28 de noviembre de 2026</strong> mediante una autoevaluación técnica interna sobre la estructura HTML, estilos CSS y flujos de navegación por teclado.
+            </p>
+          </section>
+
+          <section id="contacto" class="a11y-section a11y-section-last">
+            <h3 class="a11y-section-title">
+              <span class="a11y-section-index">06</span>
+              Observaciones y datos de contacto
+            </h3>
+            <p>
+              Si detectas alguna barrera de accesibilidad, encuentras dificultades para acceder a algún contenido o necesitas información en un formato alternativo, puedes comunicárnoslo a través de los canales indicados en la página de <a href="aviso-legal.html" class="a11y-link">Aviso Legal</a>.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bootstrap Bundle JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Footer cargado dinámicamente -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (typeof lucide !== "undefined") {
+          lucide.createIcons();
+        }
+      });
+    </script>
+  </body>
+</html>

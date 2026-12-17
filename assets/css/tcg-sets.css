@@ -1,7 +1,13 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE TCG-SETS]
+   Hoja de estilos específica para la sección/página 'tcg-sets'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS PARA LA PÁGINA DE TCG SETS
    ============================================================================= */
 
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --item-tcg-color: #fbc02d;
 }
@@ -13,6 +19,7 @@
   padding: 10px 0;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   #setsGrid.grid {
     grid-template-columns: repeat(5, 1fr);

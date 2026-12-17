@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO CARDS]
+// Lógica JavaScript para 'cards' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Pokémon TCG Section Logic
  */
@@ -56,6 +61,7 @@ const goBtn = document.getElementById("goBtn");
 const filterName = document.getElementById("filterName");
 const filterSeries = document.getElementById("filterSeries");
 const filterSet = document.getElementById("filterSet");
+const filterArtist = document.getElementById("filterArtist");
 const filterRarity = document.getElementById("filterRarity");
 const filterSupertype = document.getElementById("filterSupertype");
 const filterSubtype = document.getElementById("filterSubtype");
@@ -100,12 +106,13 @@ async function init() {
 
   setupEventListeners();
 
-  // Initialize Filters first, then fetch cards
+  // Initialize Filters (parallelized) first, then fetch cards
   await initFilters();
 
   // Initial fetch
   fetchAndRenderCards().then(() => {
     checkUrlForCard();
+    updateTypeChipCounts();
   });
 }
 
@@ -114,10 +121,39 @@ async function init() {
  */
 async function initFilters() {
   try {
-    // 2. Fetch Rarities
-    let rarities = await window.fetchCached(`${PROXY_URL}?endpoint=rarities&lang=en`);
+    const setsPromise =
+      allSets.length === 0
+        ? (async () => {
+            try {
+              const localSets = await CardStorage.getAllSets(I18n.currentLang);
+              if (localSets && localSets.length > 0) {
+                allSets = localSets;
+              } else {
+                const setsRes = await window.fetchCached(
+                  `${PROXY_URL}?endpoint=sets&lang=${I18n.currentLang}`,
+                );
+                if (setsRes) {
+                  allSets = setsRes;
+                }
+              }
+            } catch (e) {}
+            allSets.sort((a, b) => {
+              const dateA = a.releaseDate || "1900-01-01";
+              const dateB = b.releaseDate || "1900-01-01";
+              return dateB.localeCompare(dateA);
+            });
+          })()
+        : Promise.resolve();
+
+    const [rarities, cat, suf, types] = await Promise.all([
+      window.fetchCached(`${PROXY_URL}?endpoint=rarities&lang=en`).catch(() => null),
+      window.fetchCached(`${PROXY_URL}?endpoint=categories&lang=en`).catch(() => null),
+      window.fetchCached(`${PROXY_URL}?endpoint=suffixes&lang=en`).catch(() => null),
+      window.fetchCached(`${PROXY_URL}?endpoint=types&lang=en`).catch(() => null),
+      setsPromise,
+    ]);
+
     if (rarities) {
-      // Sort alphabetically by localized name
       rarities.sort((a, b) => {
         const nameA = I18n.t(`tcg.rarities.${a.toLowerCase()}`) || a;
         const nameB = I18n.t(`tcg.rarities.${b.toLowerCase()}`) || b;
@@ -131,25 +167,17 @@ async function initFilters() {
       );
     }
 
-    // 2.5 Fetch Categories (Supertypes) and Suffixes (Subtypes)
-    try {
-      let cat = await window.fetchCached(`${PROXY_URL}?endpoint=categories&lang=en`);
-      if (cat) {
-        cat.sort((a, b) => a.localeCompare(b));
-        populateDropdownSimple(filterSupertype, cat, "tcg.all_supertypes", "");
-      }
+    if (cat) {
+      cat.sort((a, b) => a.localeCompare(b));
+      populateDropdownSimple(filterSupertype, cat, "tcg.all_supertypes", "");
+    }
 
-      let suf = await window.fetchCached(`${PROXY_URL}?endpoint=suffixes&lang=en`);
-      if (suf) {
-        suf.sort((a, b) => a.localeCompare(b));
-        populateDropdownSimple(filterSubtype, suf, "tcg.all_subtypes", "");
-      }
-    } catch (e) {}
+    if (suf) {
+      suf.sort((a, b) => a.localeCompare(b));
+      populateDropdownSimple(filterSubtype, suf, "tcg.all_subtypes", "");
+    }
 
-    // 3. Fetch Types (Always in English for internal ID consistency)
-    let types = await window.fetchCached(`${PROXY_URL}?endpoint=types&lang=en`);
     if (types) {
-      // Sort alphabetically by localized name (using current lang for sort order)
       types.sort((a, b) => {
         const nameA = I18n.t(`tcg.types.${a.toLowerCase()}`) || a;
         const nameB = I18n.t(`tcg.types.${b.toLowerCase()}`) || b;
@@ -157,32 +185,6 @@ async function initFilters() {
       });
       populateTypeChips(types);
       updateTypeChipsUI(filterType.value);
-    }
-
-    // 4. Fetch All Sets (Try DB First)
-    if (allSets.length === 0) {
-      try {
-        // Try local storage first
-        const localSets = await CardStorage.getAllSets(I18n.currentLang);
-        if (localSets && localSets.length > 0) {
-          allSets = localSets;
-        } else {
-          // Fallback to API if sync never ran
-          let setsRes = await window.fetchCached(
-            `${PROXY_URL}?endpoint=sets&lang=${I18n.currentLang}`,
-          );
-          if (setsRes) {
-            allSets = setsRes;
-          }
-        }
-      } catch (e) {}
-
-      // Sort sets by releaseDate (newest first)
-      allSets.sort((a, b) => {
-        const dateA = a.releaseDate || "1900-01-01";
-        const dateB = b.releaseDate || "1900-01-01";
-        return dateB.localeCompare(dateA);
-      });
     }
 
     // Define function to update dropdowns based on pocket filter
@@ -280,6 +282,16 @@ async function initFilters() {
     }
 
     filterRarity.value = getValue("rarity");
+    if (filterArtist) {
+      await populateArtistDropdown();
+      const artistVal = getValue("artist");
+      if (artistVal) {
+        const opt = filterArtist.querySelector(`option[value="${CSS.escape(artistVal)}"]`);
+        if (opt) filterArtist.value = artistVal;
+      }
+      if (filterArtist._refreshSearchableSelect) filterArtist._refreshSearchableSelect();
+    }
+    if (filterSet._refreshSearchableSelect) filterSet._refreshSearchableSelect();
     filterSupertype.value = getValue("supertype");
     filterSubtype.value = getValue("subtype");
     filterType.value = getValue("type");
@@ -300,6 +312,7 @@ async function initFilters() {
   } catch (e) {}
 }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
 function loadSavedFilters() {
   try {
     const raw = localStorage.getItem(TCG_STORAGE_KEY);
@@ -313,6 +326,7 @@ function saveFilters() {
   const filters = {
     series: filterSeries.value,
     set: filterSet.value,
+    artist: filterArtist ? filterArtist.value : "",
     rarity: filterRarity.value,
     supertype: filterSupertype.value,
     subtype: filterSubtype.value,
@@ -336,6 +350,7 @@ function updateFiltersCount() {
   if (filterName && filterName.value.trim()) count++;
   if (filterSeries && filterSeries.value) count++;
   if (filterSet && filterSet.value) count++;
+  if (filterArtist && filterArtist.value) count++;
   if (filterRarity && filterRarity.value) count++;
   if (filterSupertype && filterSupertype.value) count++;
   if (filterSubtype && filterSubtype.value) count++;
@@ -430,13 +445,6 @@ function populateTypeChips(types) {
     // Use svgType for consistency
     btn.innerHTML = `${svgType(config.icon)}<span>${displayName}</span><span class="type-chip-count">-</span>`;
 
-    if (window.CardStorage) {
-      window.CardStorage.getCards({ type: type, pocket: true }, "en", 1, 1).then(res => {
-         const countEl = btn.querySelector('.type-chip-count');
-         if (countEl) countEl.textContent = res.total;
-      }).catch(() => {});
-    }
-
     btn.onclick = () => {
       const currentVal = input.value;
       if (currentVal === type) {
@@ -462,6 +470,37 @@ function updateTypeChipsUI(val) {
     } else {
       btn.classList.remove("active");
     }
+  });
+}
+
+function updateTypeChipCounts() {
+  if (!window.CardStorage) return;
+  const container = document.getElementById("typeChips");
+  if (!container) return;
+
+  const baseFilters = {
+    name: filterName ? filterName.value : "",
+    series: filterSeries ? filterSeries.value : "",
+    set: filterSet ? filterSet.value : "",
+    artist: filterArtist ? filterArtist.value : "",
+    rarity: filterRarity ? filterRarity.value : "",
+    supertype: filterSupertype ? filterSupertype.value : "",
+    subtype: filterSubtype ? filterSubtype.value : "",
+    hp: filterHp ? filterHp.value : "",
+    stage: filterStage ? filterStage.value : "",
+    pocket: filterPocket ? filterPocket.checked : false,
+  };
+  const lang = window.I18n ? I18n.currentLang : "en";
+
+  container.querySelectorAll(".type-chip").forEach((btn) => {
+    const type = btn.dataset.value;
+    if (!type) return;
+    window.CardStorage.getCards({ ...baseFilters, type }, lang, 1, 1)
+      .then((res) => {
+        const countEl = btn.querySelector(".type-chip-count");
+        if (countEl) countEl.textContent = res.total;
+      })
+      .catch(() => {});
   });
 }
 
@@ -625,6 +664,8 @@ function setupEventListeners() {
     else params.delete("series");
     if (filterSet.value) params.set("set", filterSet.value);
     else params.delete("set");
+    if (filterArtist && filterArtist.value) params.set("artist", filterArtist.value);
+    else params.delete("artist");
     if (filterRarity.value) params.set("rarity", filterRarity.value);
     else params.delete("rarity");
 
@@ -667,6 +708,7 @@ function setupEventListeners() {
     handleFilterChange();
   });
   filterSet.addEventListener("change", handleFilterChange);
+  if (filterArtist) filterArtist.addEventListener("change", handleFilterChange);
   filterRarity.addEventListener("change", handleFilterChange);
   filterSupertype.addEventListener("change", handleFilterChange);
   filterSubtype.addEventListener("change", handleFilterChange);
@@ -679,6 +721,11 @@ function setupEventListeners() {
     filterName.value = "";
     filterSeries.value = "";
     filterSet.value = "";
+    if (filterArtist) {
+      filterArtist.value = "";
+      if (filterArtist._refreshSearchableSelect) filterArtist._refreshSearchableSelect();
+    }
+    if (filterSet._refreshSearchableSelect) filterSet._refreshSearchableSelect();
     filterRarity.value = "";
     filterSupertype.value = "";
     filterSubtype.value = "";
@@ -951,7 +998,11 @@ async function syncCards(btnElement) {
   // Show progress bar
   if (progressContainer) progressContainer.style.display = "block";
 
-  const SUPPORTED_LANGS = ["en", "es", "fr", "de", "it", "pt", "ja", "zh-tw"];
+  const BASE_LANGS = ["en", "es", "fr", "de", "it", "pt", "ja", "zh-tw"];
+  const activeLang = (window.I18n && I18n.currentLang) ? I18n.currentLang : "en";
+  const SUPPORTED_LANGS = BASE_LANGS.includes(activeLang)
+    ? [activeLang, ...BASE_LANGS.filter((l) => l !== activeLang)]
+    : BASE_LANGS;
   const LANG_NAMES = {
     en: "English",
     es: "Español",
@@ -1086,12 +1137,30 @@ async function syncCards(btnElement) {
         updateGlobalProgress(15); // Phase 1 is up to 15% of lang sync
       }
 
-      // PHASE 2: Fetch full details with controlled concurrency pool
+      // PHASE 2: Incremental sync using batch endpoint with retries
+      const existingCards = await CardStorage.getAllCards(lang);
+      const completeCardIds = new Set();
+      if (Array.isArray(existingCards)) {
+        existingCards.forEach((c) => {
+          if (c && c.id && c.set && (c.rarity || c.hp || c.category || c.types)) {
+            completeCardIds.add(c.id);
+          }
+        });
+      }
+
+      const cardsToFetch = allCardSummaries.filter((s) => s && s.id && !completeCardIds.has(s.id));
       const totalCardsLang = allCardSummaries.length;
-      let synced = 0;
-      const CONCURRENCY = 16; // Optimal concurrency for Apache/XAMPP stability and speed
+      let synced = totalCardsLang - cardsToFetch.length;
+
+      if (synced > 0) {
+        updateStatus("tcg.errors.sync_details", synced, totalCardsLang);
+        const internalPercent = 15 + Math.round((synced / Math.max(1, totalCardsLang)) * 85);
+        updateGlobalProgress(internalPercent);
+      }
+
+      const BATCH_SIZE = 30;
+      const CONCURRENCY = 4; // 4 concurrent batch requests (up to 120 cards in flight, low server load)
       const SAVE_BATCH_SIZE = 150;
-      let nextIndex = 0;
       let pendingBatch = [];
 
       const setDateMap = new Map();
@@ -1107,38 +1176,62 @@ async function syncCards(btnElement) {
         }
       });
 
-      const fetchCardWorker = async () => {
-        while (nextIndex < allCardSummaries.length) {
-          const current = nextIndex++;
-          const summary = allCardSummaries[current];
-          let card = summary;
+      const chunks = [];
+      for (let i = 0; i < cardsToFetch.length; i += BATCH_SIZE) {
+        chunks.push(cardsToFetch.slice(i, i + BATCH_SIZE));
+      }
+      let nextChunkIndex = 0;
 
+      const enrichCard = (cardData) => {
+        if (cardData && cardData.set && cardData.set.id) {
+          if (!cardData.set.releaseDate) {
+            const rDate = setDateMap.get(cardData.set.id);
+            if (rDate) cardData.set.releaseDate = rDate;
+          }
+          if (!cardData.set.series) {
+            const seriesObj = setSeriesMap.get(cardData.set.id);
+            if (seriesObj) cardData.set.series = seriesObj;
+          }
+        }
+        return cardData;
+      };
+
+      const fetchBatchWithRetry = async (ids) => {
+        let retries = 3;
+        let delayMs = 800;
+        while (retries > 0) {
           try {
-            const detailUrl = `${PROXY_URL}?endpoint=cardDetail&id=${encodeURIComponent(summary.id)}&lang=${lang}`;
-            let resp = await fetch(detailUrl);
-            if (!resp.ok && lang !== "en") {
-              resp = await fetch(`${PROXY_URL}?endpoint=cardDetail&id=${encodeURIComponent(summary.id)}&lang=en`);
+            const resp = await fetch(`${PROXY_URL}?endpoint=cardDetailsBatch&lang=${lang}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ids }),
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            return data && data.cards ? data.cards : {};
+          } catch (e) {
+            retries--;
+            if (retries > 0) {
+              await new Promise((r) => setTimeout(r, delayMs));
+              delayMs *= 2;
             }
-            if (resp.ok) {
-              const cardData = await resp.json();
-              if (cardData && cardData.set && cardData.set.id) {
-                if (!cardData.set.releaseDate) {
-                  const rDate = setDateMap.get(cardData.set.id);
-                  if (rDate) cardData.set.releaseDate = rDate;
-                }
-                if (!cardData.set.series) {
-                  const seriesObj = setSeriesMap.get(cardData.set.id);
-                  if (seriesObj) cardData.set.series = seriesObj;
-                }
-              }
-              if (cardData && cardData.id) {
-                card = cardData;
-              }
-            }
-          } catch (e) {}
+          }
+        }
+        return {};
+      };
 
-          pendingBatch.push(card);
-          synced++;
+      const fetchCardWorker = async () => {
+        while (nextChunkIndex < chunks.length) {
+          const chunk = chunks[nextChunkIndex++];
+          const ids = chunk.map((s) => s.id);
+          const cardsMap = await fetchBatchWithRetry(ids);
+
+          for (const summary of chunk) {
+            const detailed = cardsMap[summary.id];
+            const card = detailed && detailed.id ? enrichCard(detailed) : summary;
+            pendingBatch.push(card);
+            synced++;
+          }
 
           if (pendingBatch.length >= SAVE_BATCH_SIZE) {
             const toSave = pendingBatch;
@@ -1146,19 +1239,19 @@ async function syncCards(btnElement) {
             await CardStorage.saveCardsBatch(toSave, lang);
           }
 
-          if (synced % 20 === 0 || synced === totalCardsLang) {
-            updateStatus("tcg.errors.sync_details", synced, totalCardsLang);
-            const internalPercent = 15 + Math.round((synced / totalCardsLang) * 85);
-            updateGlobalProgress(internalPercent);
-          }
+          updateStatus("tcg.errors.sync_details", synced, totalCardsLang);
+          const internalPercent = 15 + Math.round((synced / Math.max(1, totalCardsLang)) * 85);
+          updateGlobalProgress(internalPercent);
         }
       };
 
-      const workers = Array.from(
-        { length: Math.min(CONCURRENCY, allCardSummaries.length) },
-        () => fetchCardWorker()
-      );
-      await Promise.all(workers);
+      if (chunks.length > 0) {
+        const workers = Array.from(
+          { length: Math.min(CONCURRENCY, chunks.length) },
+          () => fetchCardWorker()
+        );
+        await Promise.all(workers);
+      }
 
       // Save any remaining cards in the final batch
       if (pendingBatch.length > 0) {
@@ -1249,6 +1342,7 @@ async function fetchAndRenderCards() {
       name: filterName.value,
       series: filterSeries.value,
       set: filterSet.value,
+      artist: filterArtist ? filterArtist.value : "",
       rarity: filterRarity.value,
       type: filterType.value,
       supertype: filterSupertype.value,
@@ -1327,8 +1421,11 @@ async function fetchAndRenderCards() {
     prevBtn.disabled = currentPage === 1;
     nextBtn.disabled = currentPage >= totalPages;
     if (cardGrid) cardGrid.classList.remove("pager-transitioning");
+    updateTypeChipCounts();
   } catch (error) {
-    cardGrid.innerHTML = `<div class="col-12 text-danger text-center">Error loading cards from database.</div>`;
+    console.error("Error loading cards from database:", error);
+    if (cardGrid) cardGrid.classList.remove("pager-transitioning");
+    cardGrid.innerHTML = `<div class="col-12 text-danger text-center p-4">Error loading cards from database: ${error?.message || error}</div>`;
   } finally {
     isFetching = false;
   }
@@ -1360,7 +1457,7 @@ function renderCards(cards) {
       cardEl.classList.add(`type-${typeKey}`);
     }
 
-    let displayName = I18n.toTitle(card.name);
+    let displayName = card.name ? I18n.toTitle(card.name) : "";
     // REST API image construction
     const smallImage = card.image
       ? `${card.image}/low.png`
@@ -1414,7 +1511,7 @@ function createCardElement(card) {
     cardEl.classList.add("rare-glow");
   }
 
-  let displayName = I18n.toTitle(card.name);
+  let displayName = card.name ? I18n.toTitle(card.name) : "";
   // REST API image construction
   // Check if image exists and if it's a string
   // If card.image is just base path (e.g. ".../1"), append /low.png
@@ -1599,24 +1696,14 @@ async function showCardDetail(cardOrId) {
   // Reset existing themes
   modalContainer.className = "poke-modal";
 
-  // Get type logo container (may not exist if removed from HTML)
-  const typeLogoContainer = document.getElementById("modalCardTypeLogo");
-
   if (card.supertype === "Trainer") {
     modalContainer.classList.add("modal-theme-trainer");
-    if (typeLogoContainer) typeLogoContainer.innerHTML = "";
   } else if (card.supertype === "Energy") {
     modalContainer.classList.add("modal-theme-energy");
-    if (typeLogoContainer) typeLogoContainer.innerHTML = "";
   } else if (card.types && card.types.length > 0) {
     const primaryType = card.types[0];
     const typeKey = primaryType.toLowerCase();
     modalContainer.classList.add(`modal-theme-${typeKey}`);
-
-    // Inject Large Type Logo below card image (if container exists)
-    if (typeLogoContainer) {
-      typeLogoContainer.innerHTML = `<img src="${getPokespriteTypeIcon(typeKey)}" alt="${primaryType}" width="64" height="64">`;
-    }
 
     // Inject accent colors directly for shadow/border backup
     try {
@@ -1749,7 +1836,18 @@ async function showCardDetail(cardOrId) {
  */
 async function fetchLivePrices(cardId, lang) {
   try {
-    const freshCard = await fetchCardDetail(cardId, lang);
+    // Check if we already refreshed prices for this card within the last hour (TCGplayer hourly cadence)
+    const PRICE_TTL_MS = 3600 * 1000;
+    if (window.CardStorage) {
+      try {
+        const local = await CardStorage.getCardById(cardId, lang);
+        if (local && local.pricingUpdatedAt && (Date.now() - local.pricingUpdatedAt < PRICE_TTL_MS)) {
+          return;
+        }
+      } catch (e) {}
+    }
+
+    const freshCard = await fetchCardDetail(cardId, lang, true);
     if (!freshCard || freshCard.error || freshCard.notFound) return;
     
     // If the modal was closed or changed to another card, abort updating the DOM
@@ -1798,10 +1896,10 @@ async function fetchLivePrices(cardId, lang) {
 /**
  * Fetch one card detail from Proxy
  */
-async function fetchCardDetail(id, lang = I18n.currentLang) {
+async function fetchCardDetail(id, lang = I18n.currentLang, forceNetwork = false) {
   try {
-    // 1. Check browser database (IndexedDB) first
-    if (window.CardStorage) {
+    // 1. Check browser database (IndexedDB) first unless forcing a fresh network fetch
+    if (!forceNetwork && window.CardStorage) {
       try {
         const local = await CardStorage.getCardById(id, lang);
         if (local && (local.attacks || local.hp || local.types)) return local;
@@ -1819,6 +1917,7 @@ async function fetchCardDetail(id, lang = I18n.currentLang) {
     if (!response.ok) return null;
     const freshCard = await response.json();
     if (!freshCard || freshCard.error || freshCard.notFound) return null;
+    freshCard.pricingUpdatedAt = Date.now();
 
     // 2. Cache in browser database (IndexedDB)
     if (window.CardStorage && freshCard && freshCard.id) {
@@ -1979,20 +2078,8 @@ function renderCardDetailsToModal(card) {
               <div class="holo-effect"></div>
           </div>
       </div>
-      <div id="modalCardTypeLogo" class="type-logo-container mt-2"></div>
     `;
 
-  // Render type logo below card
-  const typeLogoContainer = document.getElementById("modalCardTypeLogo");
-  if (typeLogoContainer) {
-    if (card.supertype === "Trainer" || card.supertype === "Energy") {
-      typeLogoContainer.innerHTML = "";
-    } else if (card.types && card.types.length > 0) {
-      const primaryType = card.types[0];
-      const typeKey = primaryType.toLowerCase();
-      typeLogoContainer.innerHTML = `<img src="${getPokespriteTypeIcon(typeKey)}" alt="${primaryType}" width="64" height="64">`;
-    }
-  }
 
   // Set Accent Color based on Type
   if (card.supertype === "Trainer") {
@@ -2073,7 +2160,7 @@ function renderCardDetailsToModal(card) {
       const info = getTcgTypeInfo(type);
       const span = document.createElement("span");
       span.className = `type-badge type-${info.class}`;
-      span.textContent = info.name;
+      span.innerHTML = `<img src="${getPokespriteTypeIcon(info.class)}" alt="${info.name}" class="type-icon type-icon-inline" width="16" height="16"> <span>${info.name}</span>`;
       badges.appendChild(span);
     });
   }
@@ -2483,3 +2570,227 @@ function updatePokedexLink(btn, cardName) {
 
 // Start the app
 init();
+
+/**
+ * Populate Artist dropdown from CardStorage unique illustrators
+ */
+async function populateArtistDropdown() {
+  if (!filterArtist || !window.CardStorage || !CardStorage.getUniqueArtists) return;
+  try {
+    const artists = await CardStorage.getUniqueArtists();
+    const currentVal = filterArtist.value;
+    const tAllArtists = window.I18n && I18n.t("tcg.all_artists");
+    const defaultText =
+      tAllArtists && tAllArtists !== "tcg.all_artists"
+        ? tAllArtists
+        : "Todos los Artistas";
+
+    filterArtist.innerHTML = "";
+    const defaultOpt = document.createElement("option");
+    defaultOpt.value = "";
+    defaultOpt.textContent = defaultText;
+    filterArtist.appendChild(defaultOpt);
+
+    const frag = document.createDocumentFragment();
+    for (const artist of artists) {
+      const opt = document.createElement("option");
+      opt.value = artist;
+      opt.textContent = artist;
+      frag.appendChild(opt);
+    }
+    filterArtist.appendChild(frag);
+
+    if (currentVal && artists.includes(currentVal)) {
+      filterArtist.value = currentVal;
+    }
+    if (filterArtist._refreshSearchableSelect) {
+      filterArtist._refreshSearchableSelect();
+    }
+  } catch (e) {
+    console.warn("Could not populate artist dropdown:", e);
+  }
+}
+
+/**
+ * Enhance a native <select> with a searchable dropdown UI while keeping
+ * the underlying <select> synchronized for existing filter logic.
+ */
+function initSearchableSelect(selectEl) {
+  if (!selectEl || selectEl.dataset.searchableInit === "1") return;
+  selectEl.dataset.searchableInit = "1";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "searchable-select";
+  selectEl.parentNode.insertBefore(wrapper, selectEl);
+  wrapper.appendChild(selectEl);
+  selectEl.classList.add("searchable-select-native");
+
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "dex-select searchable-select-trigger";
+  trigger.setAttribute("aria-haspopup", "listbox");
+  trigger.setAttribute("aria-expanded", "false");
+
+  const labelSpan = document.createElement("span");
+  labelSpan.className = "searchable-select-label";
+
+  const arrowSpan = document.createElement("span");
+  arrowSpan.className = "searchable-select-arrow";
+  arrowSpan.textContent = "▼";
+
+  trigger.appendChild(labelSpan);
+  trigger.appendChild(arrowSpan);
+  wrapper.appendChild(trigger);
+
+  const dropdown = document.createElement("div");
+  dropdown.className = "searchable-select-dropdown";
+
+  const searchWrap = document.createElement("div");
+  searchWrap.className = "searchable-select-search-wrap";
+
+  const searchInput = document.createElement("input");
+  searchInput.type = "text";
+  searchInput.className = "searchable-select-search";
+  const tSearch = window.I18n && I18n.t("filters.search");
+  searchInput.placeholder =
+    tSearch && tSearch !== "filters.search" ? tSearch : "Buscar...";
+  searchInput.autocomplete = "off";
+  searchWrap.appendChild(searchInput);
+
+  const optionsList = document.createElement("ul");
+  optionsList.className = "searchable-select-options";
+  optionsList.setAttribute("role", "listbox");
+
+  dropdown.appendChild(searchWrap);
+  dropdown.appendChild(optionsList);
+  wrapper.appendChild(dropdown);
+
+  const normalize = (str) =>
+    (str || "")
+      .toString()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  const updateTrigger = () => {
+    const selectedOpt =
+      selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+    labelSpan.textContent = selectedOpt ? selectedOpt.textContent.trim() : "";
+    trigger.classList.toggle("disabled", selectEl.disabled);
+    trigger.disabled = selectEl.disabled;
+  };
+
+  const renderOptions = (query = "") => {
+    const q = normalize(query.trim());
+    optionsList.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    let count = 0;
+
+    for (let i = 0; i < selectEl.options.length; i++) {
+      const opt = selectEl.options[i];
+      const text = opt.textContent.trim();
+      if (q && opt.value !== "" && !normalize(text).includes(q)) {
+        continue;
+      }
+      const li = document.createElement("li");
+      li.className = "searchable-select-option";
+      if (opt.value === selectEl.value) li.classList.add("selected");
+      li.textContent = text;
+      li.dataset.value = opt.value;
+      li.setAttribute("role", "option");
+      li.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (selectEl.value !== opt.value) {
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        updateTrigger();
+        closeDropdown();
+      });
+      frag.appendChild(li);
+      count++;
+    }
+
+    if (count === 0) {
+      const empty = document.createElement("li");
+      empty.className = "searchable-select-empty";
+      empty.textContent =
+        (window.I18n && I18n.t("filters.no_results_title")) || "Sin resultados";
+      frag.appendChild(empty);
+    }
+
+    optionsList.appendChild(frag);
+  };
+
+  const openDropdown = () => {
+    if (selectEl.disabled) return;
+    document
+      .querySelectorAll(".searchable-select.open")
+      .forEach((el) => {
+        if (el !== wrapper) el.classList.remove("open");
+      });
+    wrapper.classList.add("open");
+    trigger.setAttribute("aria-expanded", "true");
+    const tSearchOpen = window.I18n && I18n.t("filters.search");
+    if (tSearchOpen && tSearchOpen !== "filters.search") {
+      searchInput.placeholder = tSearchOpen;
+    }
+    searchInput.value = "";
+    renderOptions("");
+    setTimeout(() => searchInput.focus(), 0);
+  };
+
+  const closeDropdown = () => {
+    wrapper.classList.remove("open");
+    trigger.setAttribute("aria-expanded", "false");
+  };
+
+  trigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (wrapper.classList.contains("open")) {
+      closeDropdown();
+    } else {
+      openDropdown();
+    }
+  });
+
+  searchInput.addEventListener("input", () => {
+    renderOptions(searchInput.value);
+  });
+
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeDropdown();
+      trigger.focus();
+    }
+  });
+
+  searchInput.addEventListener("click", (e) => e.stopPropagation());
+
+  document.addEventListener("click", (e) => {
+    if (!wrapper.contains(e.target)) {
+      closeDropdown();
+    }
+  });
+
+  selectEl.addEventListener("change", updateTrigger);
+
+  const observer = new MutationObserver(() => {
+    updateTrigger();
+    if (wrapper.classList.contains("open")) {
+      renderOptions(searchInput.value);
+    }
+  });
+  observer.observe(selectEl, {
+    childList: true,
+    attributes: true,
+    attributeFilter: ["disabled"],
+  });
+
+  selectEl._refreshSearchableSelect = updateTrigger;
+  updateTrigger();
+}
+
+// Initialize searchable selects for Expansion and Artist
+initSearchableSelect(filterSet);
+initSearchableSelect(filterArtist);

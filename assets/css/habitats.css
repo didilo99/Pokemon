@@ -1,111 +1,128 @@
-/* =============================================================================
-   POKÉDEX - ESTILOS PARA LA PÁGINA DE HÁBITATS
-   ============================================================================= */
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE HABITATS]
+   Hoja de estilos específica para la sección/página 'habitats'.
+   Tema: Guía de Campo & Ecosistemas (Field Atlas)
+   ========================================================================== */
 
 :root {
-  --item-habitat-color: #8bc34a;
+  --item-habitat-color: #10b981;
+  --item-habitat-dark: #059669;
+  --item-habitat-glow: rgba(16, 185, 129, 0.22);
 }
 
 #habitatsGrid.grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  padding: 10px 0;
+  gap: 20px;
+  padding: 16px 0;
 }
 
 @media (max-width: 1100px) {
   #habitatsGrid.grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
+    gap: 16px;
   }
 }
 @media (max-width: 640px) {
   #habitatsGrid.grid {
     grid-template-columns: repeat(1, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
 }
 
+/* Tarjeta horizontal estilo ficha de bioma / guía de campo */
 .habitat-card {
   background: var(--c-surface);
-  border: 2px solid var(--c-border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
+  border: 1.5px solid var(--c-border);
+  border-left: 5px solid var(--item-habitat-color);
+  border-radius: 6px 20px 20px 6px;
+  padding: 1.25rem 1.5rem;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.25rem;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 6px -1px var(--c-card-shadow);
-  align-items: center;
-  justify-content: center;
-  min-height: 140px;
+  min-height: 108px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
-.card-icon-wrapper {
-  width: 60px;
-  height: 60px;
+/* Patrón topográfico sutil */
+.habitat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 90% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 55%);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.habitat-card .card-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--c-black-20);
-  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  border-radius: 14px;
   color: var(--item-habitat-color);
-  transition: all 0.3s ease;
-  border: 1px solid var(--c-white-10);
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .habitat-card:hover .card-icon-wrapper {
   background: var(--item-habitat-color);
-  color: white;
-  transform: scale(1.05);
-  box-shadow: 0 0 15px var(--item-habitat-color);
+  color: #fff;
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px var(--item-habitat-glow);
 }
 
-.card-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.habitat-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--item-habitat-color);
-  opacity: 0.8;
-  transition: opacity 0.3s ease;
+.habitat-card .card-icon {
+  width: 28px;
+  height: 28px;
 }
 
 .habitat-card:hover {
-  transform: translateY(-4px);
+  transform: translateX(4px) translateY(-3px);
   border-color: var(--item-habitat-color);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+  background: var(--c-surface-hover);
+  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.22);
 }
 
-.item-name {
+.habitat-card .item-name {
   color: var(--c-text);
   font-weight: 800;
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
-  text-align: center;
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+  text-align: left;
 }
 
-.species-count {
-  font-size: 0.9rem;
-  color: var(--c-text-muted);
-  font-weight: 600;
+.habitat-card .species-count {
+  font-size: 0.85rem;
+  color: var(--item-habitat-color);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-align: left;
 }
 
-/* Modal */
+/* Modal Guía de Campo */
 #habitatModal {
-  max-width: 1200px;
-  width: 95%;
+  max-width: 1180px;
+  width: 94%;
   border: none;
-  border-radius: 24px;
+  border-radius: 18px;
   background: transparent;
   padding: 0;
   margin: auto;
@@ -113,79 +130,82 @@
 }
 
 #habitatModal::backdrop {
-  background: rgba(10, 15, 26, 0.75);
+  background: rgba(8, 20, 16, 0.78);
+  backdrop-filter: blur(5px);
 }
 
-.modal-content {
-  background: linear-gradient(135deg, var(--c-bg) 0%, var(--c-surface) 100%);
-  border-radius: 24px;
-  border: 2px solid var(--item-habitat-color);
+#habitatModal .modal-content {
+  background: var(--c-bg);
+  border-radius: 18px;
+  border: 1.5px solid var(--item-habitat-color);
   box-shadow:
-    0 30px 60px var(--c-card-shadow),
-    0 0 20px -5px var(--item-habitat-color),
-    inset 0 1px 0 var(--c-white-10);
+    0 28px 56px rgba(0, 0, 0, 0.45),
+    0 0 24px -6px var(--item-habitat-glow);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: 90vh; /* Ensures it doesn't spill out of screen on tall content */
+  max-height: 90vh;
 }
 
-.modal-header {
-  border-bottom: 1px solid var(--c-border);
-  padding: 2rem 3rem 1rem;
+#habitatModal .modal-header {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, transparent 100%);
+  border-bottom: 2px solid rgba(16, 185, 129, 0.3);
+  padding: 1.5rem 2.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
 }
 
-.header-left {
+#habitatModal .header-left {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
-.modal-title {
-  font-size: 2rem;
+#habitatModal .modal-title {
+  font-size: 1.8rem;
   font-weight: 900;
   margin: 0;
   color: var(--c-text);
   text-transform: capitalize;
 }
 
-.modal-body {
-  padding: 2rem 3rem 3rem;
-  overflow-y: auto; /* Allow scrolling within the body */
+#habitatModal .modal-body {
+  padding: 1.75rem 2.25rem 2.25rem;
+  overflow-y: auto;
 }
 
-.pokemon-badge {
-  padding: 8px 16px;
-  background: var(--c-black-20);
-  border-radius: 20px;
-  font-size: 0.95rem;
+#habitatModal .pokemon-badge {
+  padding: 8px 14px;
+  background: var(--c-surface);
+  border-radius: 10px;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--c-text);
-  border: 1px solid var(--c-white-10);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--item-habitat-color);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
 }
 
-.pokemon-badge:hover {
-  background: var(--c-white-10);
+#habitatModal .pokemon-badge:hover {
+  background: rgba(16, 185, 129, 0.14);
   border-color: var(--item-habitat-color);
   color: var(--c-text);
   transform: translateY(-2px);
 }
 
 @media (max-width: 640px) {
-  .modal-header {
-    padding: 1.5rem;
+  #habitatModal .modal-header {
+    padding: 1.25rem 1.5rem;
   }
-  .modal-body {
-    padding: 1rem 1.5rem 1.5rem;
+  #habitatModal .modal-body {
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 }

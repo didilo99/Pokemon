@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-RULES]
+// Lógica JavaScript para 'battle-rules' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Generation Rulesets & Mechanics Matrix
  * Provides explicit, official mechanics parameterization for Generations 1 through 9.
@@ -196,6 +201,7 @@
   /**
    * Get ruleset definition for a given generation number (1-9) or format string.
    */
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getGenRules(genOrFormat = 9) {
     if (typeof genOrFormat === "string") {
       const match = genOrFormat.match(/gen(\d)/i);

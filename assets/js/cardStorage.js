@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO CARDSTORAGE]
+// Lógica JavaScript para 'cardStorage' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (function () {
   const DB_NAME = "PokedexTCG_DB";
   const DB_VERSION = 5; // Incremented for zh-tw support
@@ -100,6 +105,7 @@
         series: filters.series || "",
         set: filters.set || "",
         rarity: filters.rarity || "",
+        artist: filters.artist || "",
         supertype: filters.supertype || "",
         subtype: filters.subtype || "",
         type: filters.type || "",
@@ -139,6 +145,84 @@
       return this._setsMetaCache;
     },
 
+    /**
+     * Normalize an illustrator/artist name to a canonical key so minor
+     * variations (extra quotes, casing, accents, punctuation, duplicated text)
+     * group together under a single artist entry.
+     */
+    _normalizeArtistKey: function (name) {
+      if (!name || typeof name !== "string") return "";
+      let key = name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/["'“”‘’`´]/g, "")
+        .replace(/[.,\-_/()]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      let compact = key.replace(/\s+/g, "");
+      if (compact.length >= 4 && compact.length % 2 === 0) {
+        const half = compact.slice(0, compact.length / 2);
+        if (half === compact.slice(compact.length / 2)) {
+          compact = half;
+        }
+      }
+      return compact;
+    },
+
+    /**
+     * Get sorted unique list of card illustrators/artists
+     */
+    getUniqueArtists: async function () {
+      await this.init();
+      if (!this.db.objectStoreNames.contains("cards_en")) {
+        return [];
+      }
+      let enCards = this._allCardsCache_en;
+      if (!enCards) {
+        enCards = await this._getAllFromStore("cards_en");
+        this._allCardsCache_en = enCards;
+      }
+      const artistGroups = new Map();
+      for (let i = 0; i < enCards.length; i++) {
+        const ill = enCards[i].illustrator;
+        if (ill && typeof ill === "string") {
+          const trimmed = ill.trim();
+          if (!trimmed) continue;
+          const key = this._normalizeArtistKey(trimmed);
+          if (!key) continue;
+          let counts = artistGroups.get(key);
+          if (!counts) {
+            counts = new Map();
+            artistGroups.set(key, counts);
+          }
+          counts.set(trimmed, (counts.get(trimmed) || 0) + 1);
+        }
+      }
+
+      const artists = [];
+      for (const counts of artistGroups.values()) {
+        // Pick the cleanest/shortest variant; break ties by highest frequency
+        let bestName = "";
+        let bestScore = Infinity;
+        let bestCount = -1;
+        for (const [variant, count] of counts.entries()) {
+          const quoteCount = (variant.match(/["'“”‘’]/g) || []).length;
+          const unbalancedQuote = quoteCount % 2 !== 0 ? 100 : 0;
+          const score = variant.length + unbalancedQuote;
+          if (score < bestScore || (score === bestScore && count > bestCount)) {
+            bestScore = score;
+            bestCount = count;
+            bestName = variant;
+          }
+        }
+        if (bestName) artists.push(bestName);
+      }
+
+      return artists.sort((a, b) => a.localeCompare(b));
+    },
+
     getCards: async function (filters, lang = "en", page = 1, pageSize = 50) {
       await this.init();
 
@@ -175,19 +259,19 @@
       let locMap = null;
       if (lang !== "en") {
         if (!this._locMapCache) this._locMapCache = {};
-        
+
         if (this._locMapCache[lang]) {
-            locMap = this._locMapCache[lang];
+          locMap = this._locMapCache[lang];
         } else {
-            const locStoreName = `cards_${lang}`;
-            if (this.db.objectStoreNames.contains(locStoreName)) {
-                const locCards = await this._getAllFromStore(locStoreName);
-                locMap = new Map();
-                for (let i = 0; i < locCards.length; i++) {
-                    locMap.set(locCards[i].id, locCards[i]);
-                }
-                this._locMapCache[lang] = locMap; // save to RAM
+          const locStoreName = `cards_${lang}`;
+          if (this.db.objectStoreNames.contains(locStoreName)) {
+            const locCards = await this._getAllFromStore(locStoreName);
+            locMap = new Map();
+            for (let i = 0; i < locCards.length; i++) {
+              locMap.set(locCards[i].id, locCards[i]);
             }
+            this._locMapCache[lang] = locMap; // save to RAM
+          }
         }
       }
 
@@ -316,6 +400,8 @@
 
       if (filters.set && card.set?.id !== filters.set) return false;
       if (filters.rarity && card.rarity !== filters.rarity) return false;
+      const filterArtistKey = filters.artist ? this._normalizeArtistKey(filters.artist) : "";
+      if (filterArtistKey && (!card.illustrator || this._normalizeArtistKey(card.illustrator) !== filterArtistKey)) return false;
       if (filters.supertype) {
         const cat = card.supertype || card.category;
         if (cat !== filters.supertype) return false;

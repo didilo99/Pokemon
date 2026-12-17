@@ -16,13 +16,14 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
     <link rel="stylesheet" href="../assets/css/cookies.css" />
     <link rel="stylesheet" href="../assets/css/legal.css" />
     <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
 
     <script src="../assets/js/security.js"></script>
     <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
     <script src="../assets/js/i18n.js"></script>
     <link rel="stylesheet" href="../assets/css/a11y.css" />
     <script src="../assets/js/a11y.js" defer></script>
@@ -31,16 +32,19 @@
       src="https://unpkg.com/lucide@latest"
       crossorigin="anonymous"
     ></script>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
   </head>
 
   <body class="v2-theme">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <!-- Cabecera -->
     <header>
       <div class="dex-top">
         <div class="inner container-fluid">
           <div class="d-flex align-items-center justify-content-between">
             <a href="../index.html" class="brand">
-              <img src="../assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60" />
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
               <h1 class="title mb-0">Política de Cookies</h1>
             </a>
             <div class="d-flex align-items-center gap-2">
@@ -70,10 +74,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="es"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/espana.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Español</a
                     >
@@ -83,10 +87,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="en"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/reino-unido.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       English</a
                     >
@@ -96,10 +100,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="fr"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/francia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Français</a
                     >
@@ -109,10 +113,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="de"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/alemania.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Deutsch</a
                     >
@@ -122,10 +126,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="it"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/italia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Italiano</a
                     >
@@ -135,10 +139,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="pt"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/portugal.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Português</a
                     >
@@ -148,10 +152,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="ja"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/japon.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       日本語</a
                     >
@@ -161,10 +165,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="zh-tw"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/china.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       中文</a
                     >
@@ -178,8 +182,11 @@
 
       <div class="panel">
         <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
           <nav class="dex-nav">
-            <!-- Mundo Pokémon -->
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- Mundo Pokémon -->
             <li class="nav-item dropdown d-inline-block">
               <a
                 class="nav-link dropdown-toggle"
@@ -389,6 +396,7 @@
                     >Sets TCG</a
                   >
                 </li>
+                <li><a class="dropdown-item" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
                 <li>
                   <a
                     class="dropdown-item"
@@ -399,20 +407,23 @@
                 </li>
               </ul>
             </li>
+          </ul>
           </nav>
         </div>
       </div>
     </header>
 
     <!-- Contenido Principal -->
-    <main class="legal-main">
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="legal-main">
       <!-- Hero -->
       <section class="legal-hero">
         <div class="legal-badge">
           <i data-lucide="cookie"></i>
           <span data-i18n="legal.last_updated">Actualizado: Octubre 2026</span>
         </div>
-        <h1 class="legal-hero-title">Política de Cookies</h1>
+        <h2 class="legal-hero-title">Política de Cookies</h2>
         <p class="legal-hero-desc">
           Transparencia absoluta: conoce qué tecnologías de almacenamiento utilizamos en tu navegador, con qué finalidad y cómo gestionarlas o desactivarlas en cualquier momento.
         </p>
@@ -432,12 +443,16 @@
           <i data-lucide="cookie"></i>
           <span data-i18n="legal.nav_cookies">Política de Cookies</span>
         </a>
+        <a href="faq.html" class="legal-tab-link">
+          <i data-lucide="help-circle"></i>
+          <span data-i18n="legal.nav_faq">Preguntas Frecuentes</span>
+        </a>
       </nav>
 
       <!-- Caja interactiva para abrir preferencias de cookies -->
       <div class="cookie-action-box">
         <div class="cookie-action-box-content">
-          <h4>Centro de Control de Preferencias</h4>
+          <h4 data-i18n="cookies_page.prefs_center">Centro de Control de Preferencias</h4>
           <p>Puedes revisar o cambiar tu consentimiento sobre el almacenamiento de datos en cualquier momento.</p>
         </div>
         <button type="button" class="cookie-btn cookie-btn-primary open-cookie-settings">
@@ -450,7 +465,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">1</span>
-          <span>¿Qué son las Cookies y el Almacenamiento Local?</span>
+          <span data-i18n="cookies_page.s1">¿Qué son las Cookies y el Almacenamiento Local?</span>
         </h2>
         <p>
           Una <strong>cookie</strong> es un pequeño archivo de texto que un sitio web almacena en tu dispositivo (ordenador, smartphone o tablet) cuando navegas por él.
@@ -464,7 +479,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">2</span>
-          <span>Tecnologías que Emplea Poke App</span>
+          <span data-i18n="cookies_page.s2">Tecnologías que Emplea Poke App</span>
         </h2>
         <p>
           En este sitio web no utilizamos cookies invasivas ni de rastreo publicitario. Únicamente empleamos las siguientes categorías:
@@ -486,7 +501,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">3</span>
-          <span>Inventario Detallado de Cookies y Claves Locales</span>
+          <span data-i18n="cookies_page.s3">Inventario Detallado de Cookies y Claves Locales</span>
         </h2>
         <p>A continuación se detallan las claves y elementos de almacenamiento empleados por Poke App:</p>
 
@@ -505,51 +520,58 @@
               <tr>
                 <td><code>pokedex_cookie_consent</code></td>
                 <td>LocalStorage</td>
-                <td><span class="legal-pill legal-pill-necessary">Obligatoria</span></td>
+                <td><span class="legal-pill legal-pill-necessary" data-i18n="cookies_page.tag_required">Obligatoria</span></td>
                 <td>Guarda tu decisión de consentimiento de privacidad y configuración de cookies.</td>
-                <td>1 año o hasta borrado</td>
+                <td>30 días (recordatorio mensual) o hasta borrado</td>
               </tr>
               <tr>
                 <td><code>pokedex_lang</code></td>
                 <td>LocalStorage</td>
-                <td><span class="legal-pill legal-pill-preference">Preferencia</span></td>
+                <td><span class="legal-pill legal-pill-preference" data-i18n="cookies_page.tag_pref">Preferencia</span></td>
                 <td>Recuerda el idioma seleccionado en la cabecera (es, en, fr, de, it, pt, ja, zh).</td>
                 <td>Persistente</td>
               </tr>
               <tr>
                 <td><code>theme</code></td>
                 <td>LocalStorage</td>
-                <td><span class="legal-pill legal-pill-preference">Preferencia</span></td>
+                <td><span class="legal-pill legal-pill-preference" data-i18n="cookies_page.tag_pref">Preferencia</span></td>
                 <td>Guarda la elección del tema visual (claro, oscuro o modo automático del sistema).</td>
                 <td>Persistente</td>
               </tr>
               <tr>
                 <td><code>pokedex_a11y</code></td>
                 <td>LocalStorage</td>
-                <td><span class="legal-pill legal-pill-preference">Preferencia</span></td>
+                <td><span class="legal-pill legal-pill-preference" data-i18n="cookies_page.tag_pref">Preferencia</span></td>
                 <td>Almacena ajustes de accesibilidad (alto contraste, fuente aumentada, animaciones reducidas).</td>
                 <td>Persistente</td>
               </tr>
               <tr>
                 <td><code>pokedex_cache_*</code></td>
                 <td>IndexedDB</td>
-                <td><span class="legal-pill legal-pill-cache">Rendimiento</span></td>
+                <td><span class="legal-pill legal-pill-cache" data-i18n="cookies_page.tag_perf">Rendimiento</span></td>
                 <td>Caché local de especies Pokémon, movimientos, habilidades, tipos y sprites de PokeAPI.</td>
                 <td>Hasta actualización o borrado</td>
               </tr>
               <tr>
                 <td><code>myCards</code></td>
                 <td>LocalStorage / IDB</td>
-                <td><span class="legal-pill legal-pill-preference">Personalización</span></td>
-                <td>Guarda la colección personal de cartas marcadas en la sección <em>Mi Álbum</em>.</td>
+                <td><span class="legal-pill legal-pill-preference" data-i18n="cookies_page.tag_pers">Personalización</span></td>
+                <td>Guarda la colección personal de cartas marcadas en la sección <em>Mi Álbum</em> y la caché de cartas para el <em>Simulador de Apertura de Sobres TCG</em> (las estadísticas de sobres y el modo seleccionado se mantienen solo en memoria de sesión o <code>sessionStorage</code>, sin cookies).</td>
                 <td>Persistente</td>
               </tr>
               <tr>
                 <td><code>pokedex_teams</code> / <code>pokedex_ui_v3</code></td>
                 <td>LocalStorage</td>
-                <td><span class="legal-pill legal-pill-preference">Personalización</span></td>
+                <td><span class="legal-pill legal-pill-preference" data-i18n="cookies_page.tag_pers">Personalización</span></td>
                 <td>Guarda las alineaciones y equipos Pokémon creados por el usuario tanto en la Pokédex principal como en el Simulador de Combate.</td>
                 <td>Persistente</td>
+              </tr>
+              <tr>
+                <td><code>PHPSESSID</code> (opcional)</td>
+                <td>Cookie de Sesión</td>
+                <td><span class="legal-pill legal-pill-necessary" data-i18n="cookies_page.tag_tech">Técnica</span></td>
+                <td>Utilizada temporalmente al disputar combates en Modo Servidor Seguro (<code>battle_api.php</code>) para aislar la memoria de la IA rival (movimientos y estadísticas no reveladas) sin almacenar datos personales.</td>
+                <td>Sesión (se destruye al cerrar el navegador)</td>
               </tr>
             </tbody>
           </table>
@@ -560,7 +582,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">4</span>
-          <span>Ausencia Total de Cookies Publicitarias o de Perfilado</span>
+          <span data-i18n="cookies_page.s4">Ausencia Total de Cookies Publicitarias o de Perfilado</span>
         </h2>
         <div class="legal-callout legal-callout-info">
           <div class="legal-callout-icon">
@@ -576,7 +598,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">5</span>
-          <span>Gestión y Eliminación desde tu Navegador</span>
+          <span data-i18n="cookies_page.s5">Gestión y Eliminación desde tu Navegador</span>
         </h2>
         <p>
           Puedes permitir, bloquear o eliminar las cookies y datos de almacenamiento instalados en tu equipo mediante las opciones de configuración de tu navegador web:
@@ -609,6 +631,8 @@
     ></script>
 
     <!-- Footer cargado dinámicamente -->
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
 
     <script>
@@ -620,3 +644,4 @@
     </script>
   </body>
 </html>
+

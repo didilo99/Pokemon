@@ -1,8 +1,14 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO TUTORIALS]
+// Lógica JavaScript para 'tutorials' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * POKÉDEX - LÓGICA DE LA PÁGINA DE TUTORIALES DE HERRAMIENTAS
  * Filtro interactivo, simulaciones pedagógicas en vivo y navegación guiada.
  */
 
+// [SECCIÓN: INICIALIZACIÓN AL CARGAR EL DOM]
 document.addEventListener("DOMContentLoaded", () => {
   initTutorialFilters();
   initQuickJump();

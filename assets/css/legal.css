@@ -1,12 +1,19 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE LEGAL]
+   Hoja de estilos específica para la sección/página 'legal'.
+   ========================================================================== */
+
 /* =============================================================================
    POKÉDEX - ESTILOS DE PÁGINAS LEGALES
    Aviso Legal, Política de Privacidad y Política de Cookies
    ============================================================================= */
 
 .legal-main {
-  max-width: 960px;
+  width: 100%;
+  max-width: 1240px;
   margin: 2rem auto 4rem;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
   font-family: "Inter", sans-serif;
   color: var(--c-text, #f8fafc);
 }
@@ -70,8 +77,10 @@
 /* --- TABS DE NAVEGACIÓN LEGAL --- */
 .legal-nav-tabs {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
   gap: 0.5rem;
   margin-bottom: 2.5rem;
   flex-wrap: wrap;
@@ -84,14 +93,19 @@
 .legal-tab-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 170px;
   gap: 0.5rem;
-  padding: 0.6rem 1.25rem;
+  padding: 0.65rem 1rem;
   border-radius: 0.75rem;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--c-text-muted, #bfcad9);
   text-decoration: none;
-  transition: all 0.2s ease;
+  text-align: center;
+  white-space: nowrap;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .legal-tab-link svg {
@@ -112,6 +126,9 @@
 
 /* --- TARJETAS DE CONTENIDO LEGAL --- */
 .legal-card {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   background: var(--c-bg-lighter, #232c42);
   border: 1px solid var(--c-border, #4d5d80);
   border-radius: 1.25rem;
@@ -155,6 +172,7 @@
   line-height: 1.7;
   color: var(--c-text-muted, #bfcad9);
   margin-bottom: 1rem;
+  max-width: none;
 }
 
 .legal-card p:last-child {
@@ -168,10 +186,12 @@
   line-height: 1.7;
   padding-left: 1.5rem;
   margin-bottom: 1rem;
+  max-width: none;
 }
 
 .legal-card li {
   margin-bottom: 0.5rem;
+  max-width: none;
 }
 
 .legal-card strong {
@@ -320,6 +340,7 @@
 }
 
 /* Responsive */
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 768px) {
   .legal-hero {
     padding: 2rem 1rem;

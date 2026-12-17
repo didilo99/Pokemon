@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO TCG-SETS]
+// Lógica JavaScript para 'tcg-sets' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const PROXY_URL = (window.I18n ? I18n.getBasePath() : "") + "proxy.php";
   const STORAGE_KEY = "pokedex_tcgsets_filters";
@@ -13,6 +18,7 @@
     );
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function loadSettings() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);
@@ -317,10 +323,19 @@
         const card = document.createElement("article");
         card.className = "interactive-card py-4 grid-item-enter";
 
-        const logoUrl = d.logo
-          ? `${d.logo}.png`
+        let logoUrl = d.logo
+          ? d.logo.endsWith(".png")
+            ? d.logo
+            : `${d.logo}.png`
           : (window.I18n ? I18n.getBasePath() : "") +
             "assets/img/fallback/fallback.png";
+        // Evitar CORB en logos /es/ que no existen en TCGdex CDN
+        if (
+          logoUrl.includes("assets.tcgdex.net/es/sv/sv08.5/") ||
+          logoUrl.includes("assets.tcgdex.net/es/swsh/swsh12/")
+        ) {
+          logoUrl = logoUrl.replace("/es/", "/en/");
+        }
         const rawSeries =
           d.serie?.name ||
           d.series ||

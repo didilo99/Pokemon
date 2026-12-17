@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO APP]
+// Lógica JavaScript para 'app' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Pokedex App
  * Refactored for performance, accessibility, and code quality.
@@ -104,6 +109,7 @@ const ALLOWED_ITEM_CATEGORIES = [
 // Note: Requirements moved to i18n/*.json under "forms.requirements_data"
 const FORM_REQUIREMENTS = {}; // Deprecated, mapping now in JSON
 
+// [SECCIÓN: CARGA DE DATOS Y API]
 function getFormRequirement(formName, speciesName = "") {
   if (!formName) return "";
 
@@ -303,8 +309,10 @@ async function discoverDynamicLists() {
           for (const rk of REGION_KEYS) {
             const opt = document.createElement('option');
             opt.value = rk;
-            opt.textContent = I18n.t(`regions.names.${rk}`) || toTitle(rk);
-            opt.setAttribute('data-i18n', `regions.names.${rk}`);
+            const key = `regions.names.${rk}`;
+            const translated = I18n.t(key);
+            opt.textContent = (translated && translated !== key) ? translated : toTitle(rk);
+            opt.setAttribute('data-i18n', key);
             regionSelect.appendChild(opt);
           }
           regionSelect.value = currentValue;
@@ -515,10 +523,16 @@ async function loadIndex() {
   });
 
   // Add morphological forms intelligently to avoid duplicates with varieties
+  // Exclude purely redundant forms whose sprites are identical across all patterns
+  const identicalSpriteFormPrefixes = ["scatterbug-", "spewpa-", "mothim-"];
   if (formRes && formRes.results) {
     formRes.results.forEach((f) => {
       const parts = f.url.split("/").filter(Boolean);
       const id = parseInt(parts[parts.length - 1], 10);
+
+      if (identicalSpriteFormPrefixes.some((prefix) => f.name.startsWith(prefix))) {
+        return;
+      }
       
       // Heuristic: If we already have a variety with this name, or a variety with this ID 
       // whose name is a prefix of this form (e.g. variety "cherrim" and form "cherrim-overcast"),
@@ -1225,8 +1239,21 @@ function renderPage() {
   saveSettings();
 }
 
+const SPRITE_CDN_BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/";
+
+function toFastSpriteUrl(url) {
+  if (!url || typeof url !== "string") return url;
+  return url.replace("https://raw.githubusercontent.com/PokeAPI/sprites/master/", SPRITE_CDN_BASE);
+}
+
+function getDirectSpriteUrl(id, shiny) {
+  return shiny
+    ? `${SPRITE_CDN_BASE}sprites/pokemon/shiny/${id}.png`
+    : `${SPRITE_CDN_BASE}sprites/pokemon/${id}.png`;
+}
+
 const cardObserver = new IntersectionObserver((entries, observer) => {
-  entries.forEach(entry => {
+  entries.forEach((entry) => {
     if (entry.isIntersecting) {
       const node = entry.target;
       const name = node.dataset.name;
@@ -1236,7 +1263,7 @@ const cardObserver = new IntersectionObserver((entries, observer) => {
       }
     }
   });
-}, { rootMargin: "800px" });
+}, { rootMargin: "250px" });
 
 function createCard(name, isPriority = false) {
   const tpl = document.getElementById("card-tpl");
@@ -1247,6 +1274,7 @@ function createCard(name, isPriority = false) {
   const badges = node.querySelector(".badges");
   const controls = node.querySelector(".card-controls");
 
+  img.decoding = "async";
   if (isPriority) {
     img.loading = "eager";
     img.setAttribute("fetchpriority", "high");
@@ -1256,7 +1284,7 @@ function createCard(name, isPriority = false) {
   idEl.textContent = "…";
   img.alt = `${I18n.t("modal.sprite")} ${name}`;
   img.classList.add("skeleton");
-  
+
   const removeSkel = () => img.classList.remove("skeleton");
   img.addEventListener("load", removeSkel, { once: true });
   img.addEventListener("error", () => {
@@ -1265,6 +1293,15 @@ function createCard(name, isPriority = false) {
       img.src = CONSTANTS.FALLBACK_IMAGE;
     }
   }, { once: true });
+
+  // Pre-assign deterministic sprite URL immediately without waiting for PokeAPI JSON
+  const entry = state.indexData?.find((p) => p.name === name);
+  if (entry && !entry.isForm && entry.id) {
+    img.src = getDirectSpriteUrl(entry.id, state.gridShiny);
+    if (img.complete && img.naturalWidth > 0) {
+      removeSkel();
+    }
+  }
 
   const favBtn = createControlBtn(name, "fav");
   const teamBtn = createControlBtn(name, "team");
@@ -1315,8 +1352,11 @@ function loadCardData(node, name) {
       badges.innerHTML = tps.map(typeBadge).join("");
 
       const shiny = state.gridShiny;
-      const spriteUrl = getGridSprite(d, shiny) || fallbackArt(d) || CONSTANTS.FALLBACK_IMAGE;
-      img.src = spriteUrl;
+      const rawSpriteUrl = getGridSprite(d, shiny) || fallbackArt(d) || CONSTANTS.FALLBACK_IMAGE;
+      const spriteUrl = toFastSpriteUrl(rawSpriteUrl);
+      if (img.src !== spriteUrl) {
+        img.src = spriteUrl;
+      }
       if (img.complete && img.naturalWidth > 0) {
         img.classList.remove("skeleton");
       }
@@ -1396,6 +1436,7 @@ function createControlBtn(name, type) {
         ? '<i data-lucide="star" class="lucide-star-filled" style="width:16px;height:16px;"></i>'
         : '<i data-lucide="star" style="width:16px;height:16px;"></i>';
       btn.classList.toggle("fav-on", nowActive);
+      if (typeof lucide !== "undefined") lucide.createIcons({ root: btn });
     } else {
       const wasIn = state.team.some((t) => t.name === name);
       toggleTeam(name).then(() => {
@@ -1404,6 +1445,7 @@ function createControlBtn(name, type) {
           ? '<i data-lucide="check" style="width:16px;height:16px;"></i>'
           : '<i data-lucide="plus" style="width:16px;height:16px;"></i>';
         btn.classList.toggle("team-on", nowIn);
+        if (typeof lucide !== "undefined") lucide.createIcons({ root: btn });
         if (!wasIn && state.team.length > 6) alert(I18n.t("team.full_alert"));
       });
     }
@@ -1795,10 +1837,7 @@ async function openModal(name, preferredSuffix = "", keepShiny = false) {
   $("#shinyToggle").checked = keepShiny;
   $("#genderSelect").value = "auto";
   const spriteOptions = collectSpriteOptions(data);
-  $("#spriteSelect").innerHTML = spriteOptions
-    .map((o) => `<option value="${o.key}">${o.label}</option>`)
-    .join("");
-  $("#spriteSelect").value = "auto";
+  initSpriteDropdown(spriteOptions);
 
   // Combine Varieties and Forms for the selector intelligently
   let allFormOptions = [];
@@ -1915,18 +1954,72 @@ async function openModal(name, preferredSuffix = "", keepShiny = false) {
     }
   };
 
+  const isShinySpriteKey = (key) => Boolean(key && key !== "auto" && key.includes("shiny"));
+
+  const getCounterpartSpriteKey = (key, toShiny) => {
+    if (!key || key === "auto") return key;
+
+    const pairs = [
+      ["front_default", "front_shiny"],
+      ["back_default", "back_shiny"],
+      ["front_female", "front_shiny_female"],
+      ["back_female", "back_shiny_female"],
+      ["official", "other.official-artwork.front_shiny"],
+      ["home_default", "home_shiny"],
+      ["other.home.front_female", "other.home.front_shiny_female"],
+      ["showdown", "showdown_shiny"],
+      ["other.showdown.back_default", "other.showdown.back_shiny"],
+      ["other.showdown.front_female", "other.showdown.front_shiny_female"],
+      ["other.showdown.back_female", "other.showdown.back_shiny_female"],
+    ];
+
+    for (const [normalKey, shinyKey] of pairs) {
+      if (toShiny && key === normalKey) return shinyKey;
+      if (!toShiny && key === shinyKey) return normalKey;
+    }
+
+    if (toShiny && !key.includes("shiny")) {
+      if (key.endsWith("_default")) return key.replace(/_default$/, "_shiny");
+      if (key.endsWith("_female")) return key.replace(/_female$/, "_shiny_female");
+    } else if (!toShiny && key.includes("shiny")) {
+      if (key.endsWith("_shiny_female")) return key.replace(/_shiny_female$/, "_female");
+      if (key.endsWith("_shiny")) return key.replace(/_shiny$/, "_default");
+    }
+
+    return key;
+  };
+
   // Attach listeners for sprite updates
   const updateFn = async () => {
     updateSpriteDisplay(data);
     await buildEvolutionUI(data.name);
   };
 
-  $("#shinyToggle").onchange = updateFn;
+  $("#shinyToggle").onchange = async (e) => {
+    const isShiny = e.target.checked;
+    const currentKey = $("#spriteSelect").value;
+    if (currentKey && currentKey !== "auto" && currentKey !== "3d") {
+      const targetKey = getCounterpartSpriteKey(currentKey, isShiny);
+      const targetOpt = spriteOptions.find((o) => o.key === targetKey);
+      if (targetOpt) {
+        $("#spriteSelect").value = targetOpt.key;
+        const btnLabel = $("#spriteDropdownBtn")?.querySelector(".sprite-dropdown-label");
+        if (btnLabel) btnLabel.textContent = targetOpt.label;
+      }
+    }
+    await updateFn();
+  };
   $("#genderSelect").onchange = async (e) => {
     await syncFormWithGender(e.target.value);
     updateFn();
   };
-  $("#spriteSelect").onchange = updateFn;
+  $("#spriteSelect").onchange = async () => {
+    const currentKey = $("#spriteSelect").value;
+    if (currentKey && currentKey !== "auto" && currentKey !== "3d") {
+      $("#shinyToggle").checked = isShinySpriteKey(currentKey);
+    }
+    await updateFn();
+  };
   $("#formSelect").onchange = async (e) => {
     const newForm = e.target.value;
     if (newForm !== data.name) {
@@ -2021,13 +2114,29 @@ function updateSpriteDisplay(d) {
     CONSTANTS.FALLBACK_IMAGE;
 
   const img = $("#modalSprite");
-  if (img) {
-    img.classList.add("skeleton");
-    const removeSkel = () => img.classList.remove("skeleton");
-    img.onload = removeSkel;
+  const spinner = $("#modalSpriteSpinner");
+  const container3d = $("#modalSprite3dContainer");
+
+  const show2dSprite = () => {
+    if (container3d) container3d.classList.add("d-none");
+    window.Pokemon3DViewer?.clear();
+    if (!img) return;
+    const fastUrl = toFastSpriteUrl(url);
+    img.classList.remove("d-none", "skeleton");
+    img.decoding = "async";
+    img.setAttribute("fetchpriority", "high");
+    img.style.opacity = "0";
+    if (spinner) spinner.classList.remove("d-none");
+    const showSprite = () => {
+      img.style.opacity = "1";
+      if (spinner) spinner.classList.add("d-none");
+    };
+    img.onload = showSprite;
     img.onerror = () => {
-      removeSkel();
-      const staticFallback = (shiny ? d.sprites?.front_shiny : d.sprites?.front_default) || d.sprites?.front_default;
+      showSprite();
+      const staticFallback = toFastSpriteUrl(
+        (shiny ? d.sprites?.front_shiny : d.sprites?.front_default) || d.sprites?.front_default
+      );
       if (staticFallback && img.src !== staticFallback) {
         img.src = staticFallback;
         return;
@@ -2036,17 +2145,37 @@ function updateSpriteDisplay(d) {
         img.src = CONSTANTS.FALLBACK_IMAGE;
       }
     };
-    img.src = url;
+    img.src = fastUrl;
     img.alt = `${I18n.t("modal.sprite")} ${toTitle(d.name)}`;
     if (img.complete && img.naturalWidth > 0) {
-      removeSkel();
+      showSprite();
     }
+  };
+
+  if (key === "3d" && container3d && window.Pokemon3DViewer) {
+    const variant = shiny ? "shiny" : "regular";
+    const glbUrl = `https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/${variant}/${d.id}.glb`;
+    if (img) img.classList.add("d-none");
+    container3d.classList.remove("d-none");
+    if (spinner) spinner.classList.remove("d-none");
+    window.Pokemon3DViewer.load(
+      glbUrl,
+      () => {
+        if (spinner) spinner.classList.add("d-none");
+        window.Pokemon3DViewer.resize();
+      },
+      () => {
+        show2dSprite();
+      }
+    );
+  } else {
+    show2dSprite();
   }
 
   // Sync with team edit if relevant
   const teamSprite = $("#teamEditSprite");
   if (teamSprite && teamSprite.dataset.id === d.name) {
-    teamSprite.src = url;
+    teamSprite.src = toFastSpriteUrl(url);
   }
 }
 
@@ -3069,9 +3198,7 @@ function chooseSprite(d, { shiny = false, gender = "auto" } = {}) {
   if (!d || !d.sprites) return "";
   const s = d.sprites;
 
-  // 1. Prioritize Modern 3D Animated (Showdown)
-  const showdown = s.other?.showdown;
-
+  // 1. Prioritize High-Resolution Artwork (Official Artwork, then HOME)
   const pickFrom = (node) => {
     if (!node) return null;
 
@@ -3096,8 +3223,36 @@ function chooseSprite(d, { shiny = false, gender = "auto" } = {}) {
     return base;
   };
 
-  const anim3d = pickFrom(showdown);
-  if (anim3d) return anim3d;
+  // 1. Prioritize frontal sprites from Generation IX backwards to Generation I
+  const genOrder = [
+    "generation-ix",
+    "generation-viii",
+    "generation-vii",
+    "generation-vi",
+    "generation-v",
+    "generation-iv",
+    "generation-iii",
+    "generation-ii",
+    "generation-i",
+  ];
+  const versions = s.versions || {};
+  for (const genKey of genOrder) {
+    const gamesObj = versions[genKey];
+    if (!gamesObj || typeof gamesObj !== "object") continue;
+    for (const gameSprites of Object.values(gamesObj)) {
+      const picked = pickFrom(gameSprites);
+      if (picked) return picked;
+    }
+  }
+
+  // 2. Fallback to High-Resolution Artwork (Official Artwork, then HOME)
+  const officialArt = pickFrom(s.other?.["official-artwork"]);
+  if (officialArt) return officialArt;
+
+  const homeArt = pickFrom(s.other?.home);
+  if (homeArt) return homeArt;
+
+  // 2. Fallback to Gen V Animated
 
   const bw = s.versions?.["generation-v"]?.["black-white"]?.animated;
   const anim2d = pickFrom(bw);
@@ -3142,51 +3297,291 @@ function fallbackArt(d) {
   );
 }
 
-function collectSpriteOptions(d) {
-  const o = [];
-  const s = d?.sprites || {};
-  const add = (k, l, u) => {
-    // Only present sprite option if the asset URL exists
-    if (u) {
-      o.push({ key: k, label: l });
+function formatSpriteVariantLabel(prop) {
+  const map = {
+    front_default: "Frontal",
+    back_default: "Trasero",
+    front_shiny: "Frontal Shiny",
+    back_shiny: "Trasero Shiny",
+    front_female: "Frontal ♀",
+    back_female: "Trasero ♀",
+    front_shiny_female: "Frontal Shiny ♀",
+    back_shiny_female: "Trasero Shiny ♀",
+    front_gray: "Frontal (Gris)",
+    back_gray: "Trasero (Gris)",
+    front_transparent: "Frontal (Transparente)",
+    back_transparent: "Trasero (Transparente)",
+    front_shiny_transparent: "Frontal Shiny (Transparente)",
+    back_shiny_transparent: "Trasero Shiny (Transparente)",
+  };
+  return map[prop] || toTitle(prop.replace(/_/g, " "));
+}
+
+function formatGenerationLabel(genKey) {
+  const genMap = {
+    "generation-i": "Gen I",
+    "generation-ii": "Gen II",
+    "generation-iii": "Gen III",
+    "generation-iv": "Gen IV",
+    "generation-v": "Gen V",
+    "generation-vi": "Gen VI",
+    "generation-vii": "Gen VII",
+    "generation-viii": "Gen VIII",
+    "generation-ix": "Gen IX",
+  };
+  return genMap[genKey] || toTitle(genKey.replace(/-/g, " "));
+}
+
+function formatGameLabel(gameKey) {
+  const gameMap = {
+    "red-blue": "Red / Blue",
+    yellow: "Yellow",
+    crystal: "Crystal",
+    gold: "Gold",
+    silver: "Silver",
+    emerald: "Emerald",
+    "firered-leafgreen": "FireRed / LeafGreen",
+    "ruby-sapphire": "Ruby / Sapphire",
+    "diamond-pearl": "Diamond / Pearl",
+    "heartgold-soulsilver": "HeartGold / SoulSilver",
+    platinum: "Platinum",
+    "black-white": "Black / White",
+    "omegaruby-alphasapphire": "Omega Ruby / Alpha Sapphire",
+    "x-y": "X / Y",
+    icons: "Iconos",
+    "ultra-sun-ultra-moon": "Ultra Sun / Ultra Moon",
+    "scarlet-violet": "Scarlet / Violet",
+  };
+  return gameMap[gameKey] || toTitle(gameKey.replace(/-/g, " "));
+}
+
+function initSpriteDropdown(options) {
+  const hiddenInput = $("#spriteSelect");
+  const dropdown = $("#spriteDropdown");
+  const btn = $("#spriteDropdownBtn");
+  const btnLabel = btn?.querySelector(".sprite-dropdown-label");
+  const panel = $("#spriteDropdownPanel");
+  const searchInput = $("#spriteSearchInput");
+  const list = $("#spriteDropdownList");
+
+  if (!hiddenInput || !dropdown || !btn || !panel || !searchInput || !list) return;
+
+  hiddenInput.value = "auto";
+  const autoOpt = options.find((o) => o.key === "auto") || options[0];
+  if (btnLabel && autoOpt) btnLabel.textContent = autoOpt.label;
+  panel.hidden = true;
+  btn.setAttribute("aria-expanded", "false");
+  searchInput.value = "";
+
+  const escHtml = (str) =>
+    String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const normalize = (str) =>
+    String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  const renderList = (query = "") => {
+    const q = normalize(query.trim());
+    const filtered = q
+      ? options.filter(
+          (o) => normalize(o.label).includes(q) || normalize(o.group).includes(q),
+        )
+      : options;
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="sprite-dropdown-empty">Sin resultados</div>`;
+      return;
+    }
+
+    // Group options preserving order
+    const groups = new Map();
+    filtered.forEach((opt) => {
+      const g = opt.group || "Otros";
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(opt);
+    });
+
+    const currentVal = hiddenInput.value;
+    let html = "";
+    groups.forEach((items, groupName) => {
+      html += `<div class="sprite-group">`;
+      html += `<div class="sprite-group-header">${escHtml(groupName)}</div>`;
+      items.forEach((item) => {
+        const isSelected = item.key === currentVal;
+        html += `<button type="button" class="sprite-option${isSelected ? " is-selected" : ""}" data-key="${escHtml(item.key)}" role="option" aria-selected="${isSelected}">${escHtml(item.label)}</button>`;
+      });
+      html += `</div>`;
+    });
+    list.innerHTML = html;
+  };
+
+  renderList("");
+
+  const closePanel = () => {
+    panel.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+
+  const openPanel = () => {
+    panel.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    renderList(searchInput.value);
+    requestAnimationFrame(() => searchInput.focus());
+  };
+
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    if (panel.hidden) openPanel();
+    else closePanel();
+  };
+
+  searchInput.oninput = () => {
+    renderList(searchInput.value);
+  };
+
+  searchInput.onclick = (e) => e.stopPropagation();
+
+  list.onclick = (e) => {
+    const optBtn = e.target.closest(".sprite-option");
+    if (!optBtn) return;
+    const key = optBtn.dataset.key;
+    const selected = options.find((o) => o.key === key);
+    if (!selected) return;
+
+    hiddenInput.value = selected.key;
+    if (btnLabel) btnLabel.textContent = selected.label;
+    closePanel();
+    if (typeof hiddenInput.onchange === "function") {
+      hiddenInput.onchange();
     }
   };
-  add("front_default", I18n.t("modal.sprite_front"), s.front_default);
-  add("back_default", I18n.t("modal.sprite_back"), s.back_default);
-  add("front_shiny", I18n.t("modal.sprite_front_shiny"), s.front_shiny);
-  add("back_shiny", I18n.t("modal.sprite_back_shiny"), s.back_shiny);
-  add(
-    "official",
-    I18n.t("modal.sprite_official"),
-    s.other?.["official-artwork"]?.front_default,
-  );
-  add(
-    "home_default",
-    I18n.t("modal.sprite_home"),
-    s.other?.home?.front_default,
-  );
-  add(
-    "home_shiny",
-    I18n.t("modal.sprite_home_shiny"),
-    s.other?.home?.front_shiny,
-  );
-  // Showdown animated sprites (new from PokéAPI)
-  add(
-    "showdown",
-    I18n.t("modal.sprite_showdown"),
-    s.other?.showdown?.front_default,
-  );
-  add(
-    "showdown_shiny",
-    I18n.t("modal.sprite_showdown_shiny"),
-    s.other?.showdown?.front_shiny,
-  );
-  o.unshift({ key: "auto", label: I18n.t("modal.sprite_auto") });
+
+  // Close on outside click or Escape
+  if (window._spriteDropdownDocClick) {
+    document.removeEventListener("click", window._spriteDropdownDocClick);
+  }
+  window._spriteDropdownDocClick = (e) => {
+    if (!dropdown.contains(e.target)) closePanel();
+  };
+  document.addEventListener("click", window._spriteDropdownDocClick);
+
+  dropdown.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      closePanel();
+      btn.focus();
+    }
+  };
+}
+
+function collectSpriteOptions(d) {
+  const o = [
+    { key: "3d", label: "Modelo 3D", group: "General" },
+    { key: "auto", label: I18n.t("modal.sprite_auto") || "Auto", group: "General" },
+  ];
+  const s = d?.sprites || {};
+  const add = (k, l, u, group) => {
+    if (u && typeof u === "string") {
+      o.push({ key: k, label: l, group, url: u });
+    }
+  };
+
+  // 1. Base / Standard sprites
+  const baseGroup = "Estándar";
+  add("front_default", I18n.t("modal.sprite_front") || "Frontal", s.front_default, baseGroup);
+  add("back_default", I18n.t("modal.sprite_back") || "Trasero", s.back_default, baseGroup);
+  add("front_shiny", I18n.t("modal.sprite_front_shiny") || "Frontal Shiny", s.front_shiny, baseGroup);
+  add("back_shiny", I18n.t("modal.sprite_back_shiny") || "Trasero Shiny", s.back_shiny, baseGroup);
+  add("front_female", "Frontal ♀", s.front_female, baseGroup);
+  add("back_female", "Trasero ♀", s.back_female, baseGroup);
+  add("front_shiny_female", "Frontal Shiny ♀", s.front_shiny_female, baseGroup);
+  add("back_shiny_female", "Trasero Shiny ♀", s.back_shiny_female, baseGroup);
+
+  // 2. Other sprites (Official Artwork, HOME, Showdown, Dream World, etc.)
+  const other = s.other || {};
+  if (other["official-artwork"]) {
+    const g = "Official Artwork";
+    add("official", I18n.t("modal.sprite_official") || "Official Artwork", other["official-artwork"].front_default, g);
+    add("other.official-artwork.front_shiny", "Official Artwork Shiny", other["official-artwork"].front_shiny, g);
+  }
+  if (other.home) {
+    const g = "Pokémon HOME";
+    add("home_default", I18n.t("modal.sprite_home") || "HOME", other.home.front_default, g);
+    add("home_shiny", I18n.t("modal.sprite_home_shiny") || "HOME Shiny", other.home.front_shiny, g);
+    add("other.home.front_female", "HOME ♀", other.home.front_female, g);
+    add("other.home.front_shiny_female", "HOME Shiny ♀", other.home.front_shiny_female, g);
+  }
+  if (other.dream_world) {
+    const g = "Dream World";
+    add("other.dream_world.front_default", "Dream World", other.dream_world.front_default, g);
+    add("other.dream_world.front_female", "Dream World ♀", other.dream_world.front_female, g);
+  }
+
+  // Any other unknown keys in `other`
+  const knownOther = new Set(["official-artwork", "home", "showdown", "dream_world"]);
+  Object.entries(other).forEach(([otherKey, otherObj]) => {
+    if (knownOther.has(otherKey) || !otherObj || typeof otherObj !== "object") return;
+    const g = toTitle(otherKey.replace(/-/g, " "));
+    Object.entries(otherObj).forEach(([prop, val]) => {
+      if (typeof val === "string" && val) {
+        add(`other.${otherKey}.${prop}`, `${g} - ${formatSpriteVariantLabel(prop)}`, val, g);
+      }
+    });
+  });
+
+  // 3. Version sprites (Generations I - IX)
+  const versions = s.versions || {};
+  const romanOrder = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+  const getGenNum = (genKey) => {
+    const part = String(genKey || "").toLowerCase().replace(/^generation-/, "");
+    return romanOrder[part] || 999;
+  };
+
+  Object.entries(versions)
+    .sort(([a], [b]) => getGenNum(a) - getGenNum(b))
+    .forEach(([genKey, gamesObj]) => {
+    if (!gamesObj || typeof gamesObj !== "object") return;
+    const genLabel = formatGenerationLabel(genKey);
+    Object.entries(gamesObj).forEach(([gameKey, gameSprites]) => {
+      if (!gameSprites || typeof gameSprites !== "object") return;
+      const gameLabel = formatGameLabel(gameKey);
+      const groupName = `${genLabel} · ${gameLabel}`;
+      Object.entries(gameSprites).forEach(([prop, val]) => {
+        if (prop === "animated" && val && typeof val === "object") {
+          Object.entries(val).forEach(([animProp, animVal]) => {
+            if (typeof animVal === "string" && animVal) {
+              add(
+                `versions.${genKey}.${gameKey}.animated.${animProp}`,
+                `${formatSpriteVariantLabel(animProp)} (Animado)`,
+                animVal,
+                groupName,
+              );
+            }
+          });
+        } else if (typeof val === "string" && val) {
+          add(
+            `versions.${genKey}.${gameKey}.${prop}`,
+            formatSpriteVariantLabel(prop),
+            val,
+            groupName,
+          );
+        }
+      });
+    });
+  });
+
   return o;
 }
 
 function lookupSpriteByKey(d, key, { shiny, gender }) {
-  const s = d.sprites;
+  const s = d?.sprites;
+  if (!s || !key || key === "auto") return null;
+
   switch (key) {
     case "front_default":
       return gender === "female"
@@ -3206,7 +3601,6 @@ function lookupSpriteByKey(d, key, { shiny, gender }) {
       return s.other?.home?.front_default;
     case "home_shiny":
       return s.other?.home?.front_shiny;
-    // Showdown animated sprites
     case "showdown":
       return gender === "female"
         ? s.other?.showdown?.front_female || s.other?.showdown?.front_default
@@ -3216,8 +3610,19 @@ function lookupSpriteByKey(d, key, { shiny, gender }) {
         ? s.other?.showdown?.front_shiny_female ||
             s.other?.showdown?.front_shiny
         : s.other?.showdown?.front_shiny;
-    default:
-      return null;
+    default: {
+      // Resolve dot-path keys like "versions.generation-v.black-white.animated.front_default"
+      const parts = key.split(".");
+      let cur = s;
+      for (const p of parts) {
+        if (cur && typeof cur === "object" && p in cur) {
+          cur = cur[p];
+        } else {
+          return null;
+        }
+      }
+      return typeof cur === "string" ? cur : null;
+    }
   }
 }
 
@@ -3354,8 +3759,22 @@ const currentModalLearnset = {
   moves: [],
   activeMethod: "all",
   searchQuery: "",
+  sortBy: null,
+  sortDir: "asc",
   abortController: null,
 };
+
+function updateMovesSortHeaders() {
+  const thead = $("#modalMovesTable thead");
+  if (!thead) return;
+  thead.querySelectorAll("th[data-sort]").forEach((th) => {
+    if (th.dataset.sort === currentModalLearnset.sortBy) {
+      th.setAttribute("data-sort-dir", currentModalLearnset.sortDir);
+    } else {
+      th.removeAttribute("data-sort-dir");
+    }
+  });
+}
 
 async function renderPokemonLearnset(pokemonData) {
   const section = $("#modalMovesSection");
@@ -3364,6 +3783,9 @@ async function renderPokemonLearnset(pokemonData) {
   currentModalLearnset.pokemonData = pokemonData;
   currentModalLearnset.activeMethod = "all";
   currentModalLearnset.searchQuery = "";
+  currentModalLearnset.sortBy = null;
+  currentModalLearnset.sortDir = "asc";
+  updateMovesSortHeaders();
 
   if (currentModalLearnset.abortController) {
     currentModalLearnset.abortController.abort();
@@ -3512,6 +3934,30 @@ async function renderPokemonLearnset(pokemonData) {
     });
   }
 
+  // Column sort listener (once)
+  const movesThead = $("#modalMovesTable thead");
+  if (movesThead && !movesThead.dataset.initialized) {
+    movesThead.dataset.initialized = "true";
+    movesThead.addEventListener("click", (e) => {
+      const th = e.target.closest("th[data-sort]");
+      if (!th) return;
+      const col = th.dataset.sort;
+      if (currentModalLearnset.sortBy === col) {
+        if (currentModalLearnset.sortDir === "asc") {
+          currentModalLearnset.sortDir = "desc";
+        } else {
+          currentModalLearnset.sortBy = null;
+          currentModalLearnset.sortDir = "asc";
+        }
+      } else {
+        currentModalLearnset.sortBy = col;
+        currentModalLearnset.sortDir = "asc";
+      }
+      updateMovesSortHeaders();
+      applyModalLearnsetFilter();
+    });
+  }
+
   // Background fetch for missing moves
   fetchMissingMoveMetadata(parsedMoves, currentAbortSignal);
 }
@@ -3564,7 +4010,67 @@ function applyModalLearnsetFilter() {
   });
 
   // Sorting
+  const { sortBy, sortDir } = currentModalLearnset;
+  const dir = sortDir === "desc" ? -1 : 1;
+
+  const getMethodPriority = (m) => {
+    if (m.hasLevel && m.levelLearnedAt > 0) return 1;
+    if (m.hasEvo || m.levelLearnedAt === 0) return 2;
+    if (m.hasMachine) return 3;
+    if (m.hasEgg) return 4;
+    if (m.hasTutor) return 5;
+    return 6;
+  };
+
   filtered.sort((a, b) => {
+    if (sortBy) {
+      if (sortBy === "method") {
+        const prioA = getMethodPriority(a);
+        const prioB = getMethodPriority(b);
+        if (prioA !== prioB) return (prioA - prioB) * dir;
+        if (prioA === 1) {
+          const lvlDiff = (a.levelLearnedAt || 0) - (b.levelLearnedAt || 0);
+          if (lvlDiff !== 0) return lvlDiff * dir;
+        }
+        return a.displayName.localeCompare(b.displayName);
+      }
+      if (sortBy === "name") {
+        return a.displayName.localeCompare(b.displayName) * dir;
+      }
+      if (sortBy === "type") {
+        if (!a.type && !b.type) return a.displayName.localeCompare(b.displayName);
+        if (!a.type) return 1;
+        if (!b.type) return -1;
+        const typeA = I18n.t(`types.${a.type}`) || a.type;
+        const typeB = I18n.t(`types.${b.type}`) || b.type;
+        const cmp = typeA.localeCompare(typeB);
+        return cmp !== 0 ? cmp * dir : a.displayName.localeCompare(b.displayName);
+      }
+      if (sortBy === "category") {
+        if (!a.category && !b.category) return a.displayName.localeCompare(b.displayName);
+        if (!a.category) return 1;
+        if (!b.category) return -1;
+        const catA = I18n.t(`modal.${a.category}`) || a.category;
+        const catB = I18n.t(`modal.${b.category}`) || b.category;
+        const cmp = catA.localeCompare(catB);
+        return cmp !== 0 ? cmp * dir : a.displayName.localeCompare(b.displayName);
+      }
+      if (sortBy === "power") {
+        if (a.power === null && b.power === null) return a.displayName.localeCompare(b.displayName);
+        if (a.power === null) return 1;
+        if (b.power === null) return -1;
+        const diff = a.power - b.power;
+        return diff !== 0 ? diff * dir : a.displayName.localeCompare(b.displayName);
+      }
+      if (sortBy === "accuracy") {
+        if (a.accuracy === null && b.accuracy === null) return a.displayName.localeCompare(b.displayName);
+        if (a.accuracy === null) return 1;
+        if (b.accuracy === null) return -1;
+        const diff = a.accuracy - b.accuracy;
+        return diff !== 0 ? diff * dir : a.displayName.localeCompare(b.displayName);
+      }
+    }
+
     if (activeMethod === "level-up") {
       const lvlA = a.levelLearnedAt === 0 ? 999 : a.levelLearnedAt ?? 998;
       const lvlB = b.levelLearnedAt === 0 ? 999 : b.levelLearnedAt ?? 998;
@@ -3573,16 +4079,8 @@ function applyModalLearnsetFilter() {
     }
 
     if (activeMethod === "all") {
-      const getPriority = (m) => {
-        if (m.hasLevel && m.levelLearnedAt > 0) return 1;
-        if (m.hasEvo || m.levelLearnedAt === 0) return 2;
-        if (m.hasMachine) return 3;
-        if (m.hasEgg) return 4;
-        if (m.hasTutor) return 5;
-        return 6;
-      };
-      const prioA = getPriority(a);
-      const prioB = getPriority(b);
+      const prioA = getMethodPriority(a);
+      const prioB = getMethodPriority(b);
       if (prioA !== prioB) return prioA - prioB;
       if (prioA === 1) {
         return (a.levelLearnedAt || 0) - (b.levelLearnedAt || 0);
@@ -3994,7 +4492,16 @@ async function updateTeamPanel() {
 
         div.innerHTML = `
               <div class="slot-header">
-                 <div class="slot-types">${tps.map((t) => svgType(t)).join("")}</div>
+                 <div class="slot-types">${tps
+                   .map((t) => {
+                     const label = I18n.t(`types.${t}`) || toTitle(t);
+                     const iconUrl = new URL(
+                       getPokespriteTypeIcon(t),
+                       document.baseURI,
+                     ).href;
+                     return `<span class="slot-type-icon type-${t}" style="--icon-url: url('${iconUrl}')" title="${label}" aria-label="${label}"></span>`;
+                   })
+                   .join("")}</div>
                  <button class="small-btn delete-btn" onclick="event.stopPropagation(); toggleTeam('${member.name}')" title="${I18n.t("team.add_remove")}">
                     <i data-lucide="x" style="width:16px;height:16px;"></i>
                  </button>
@@ -6017,11 +6524,13 @@ async function renderTeamTypeAnalysis(teamData) {
     const res = typeResults[t];
     const score = res.weak - res.resist - res.immune * 2;
     if (score > 0) {
+      const label = I18n.t(`types.${t}`) || toTitle(t);
       defDiv.innerHTML += `
-        <div class="analysis-badge" title="Débil: ${res.weak}, Resist: ${
+        <div class="analysis-badge type-${t}" title="${label} — Débil: ${res.weak}, Resist: ${
           res.resist
         }, Inmune: ${res.immune}">
           ${svgType(t)}
+          <span class="analysis-type-name">${label}</span>
           <span class="mult mult-4">-${score}</span>
         </div>
       `;
@@ -6101,9 +6610,11 @@ async function renderTeamTypeAnalysis(teamData) {
   offDiv.innerHTML = "";
   TYPE_LIST.forEach((t) => {
     if (coverage.has(t)) {
+      const label = I18n.t(`types.${t}`) || toTitle(t);
       offDiv.innerHTML += `
-        <div class="analysis-badge">
+        <div class="analysis-badge type-${t}" title="${label}">
           ${svgType(t)}
+          <span class="analysis-type-name">${label}</span>
           <span class="mult mult-0-5"><i data-lucide="check" style="width:14px;height:14px;"></i></span>
         </div>
       `;

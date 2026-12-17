@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BATTLE-AI]
+// Lógica JavaScript para 'battle-ai' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Tactical Combat AI Module
  * Supports 3 difficulty levels: Easy, Normal, and Hard (Tactical).
@@ -50,8 +55,16 @@
         !state.rivalDynamaxUsed &&
         rules.allowDynamax !== false &&
         !rivalActive.isMega &&
+        !rivalActive.isTerastallized &&
         canPokemonDynamax &&
         canPokemonDynamax(rivalActive, rules),
+      );
+      const canTera = Boolean(
+        !state.rivalTerastallizeUsed &&
+        rules.allowTerastal !== false &&
+        !rivalActive.isTerastallized &&
+        !rivalActive.isDynamax &&
+        !rivalActive.isMega,
       );
 
       // Filter usable moves (PP > 0)
@@ -102,13 +115,16 @@
         }
 
         // Transformaciones raras y tardías
-        const useMega = canMega && Math.random() < 0.35;
-        const useDynamax = !useMega && canDynamax && Math.random() < 0.25;
+        const turnNum = state.turn || 1;
+        const useMega = canMega && turnNum >= 2 && Math.random() < 0.25;
+        const useDynamax = !useMega && canDynamax && turnNum >= 2 && Math.random() < 0.2;
+        const useTera = !useMega && !useDynamax && canTera && turnNum >= 2 && Math.random() < 0.2;
         return {
           type: "attack",
           moveIndex: chosenMoveIdx,
           mega: useMega,
           dynamax: useDynamax,
+          terastallize: useTera,
         };
       }
 
@@ -187,19 +203,34 @@
           }
         }
 
-        // En Normal: Mega evolución inmediata si está disponible
-        const useMega = canMega;
-        // Dynamax si el rival tiene buena salud (> 40%)
+        // En Normal: evitar quemar la transformación siempre en el turno 1
+        const turnNum = state.turn || 1;
+        const hpRatio = rivalActive.currentHp / rivalActive.maxHp;
+        const useMega =
+          canMega &&
+          hpRatio >= 0.4 &&
+          (turnNum >= 2 || Math.random() < 0.35);
+        // Dynamax si el rival tiene buena salud (>= 50%) y ha pasado al menos un turno o por probabilidad
         const useDynamax =
           !useMega &&
           canDynamax &&
-          rivalActive.currentHp >= rivalActive.maxHp * 0.4;
+          hpRatio >= 0.5 &&
+          turnNum >= 2 &&
+          Math.random() < 0.45;
+        const useTera =
+          !useMega &&
+          !useDynamax &&
+          canTera &&
+          hpRatio >= 0.45 &&
+          turnNum >= 2 &&
+          Math.random() < 0.4;
 
         return {
           type: "attack",
           moveIndex: bestMoveIdx,
           mega: useMega,
           dynamax: useDynamax,
+          terastallize: useTera,
         };
       }
 
@@ -388,24 +419,43 @@
       }
 
       // Decisión de transformación en Modo Difícil:
-      // Mega Evolución: activación inmediata (mejora de estadísticas sin contrapartida)
-      const useMega = canMega;
+      const turnNum = state.turn || 1;
+      const aliveRivalCount = (state.rivalTeam || []).filter((p) => !p.isFainted).length;
+      const hpRatio = rivalActive.currentHp / rivalActive.maxHp;
+      const hasSuperEffectiveMove = rivalActive.moves.some(
+        (m) => m && getTypeEffectiveness(m.type, playerActive.types) > 1.0,
+      );
 
-      // Dynamax: activación táctica si está saludable (> 35% HP) y tiene ventaja o necesita resistir/barrer
-      let useDynamax = false;
-      if (
-        !useMega &&
-        canDynamax &&
-        rivalActive.currentHp >= rivalActive.maxHp * 0.35
-      ) {
-        const hasSuperEffectiveMove = rivalActive.moves.some(
-          (m) => m && getTypeEffectiveness(m.type, playerActive.types) > 1.0,
-        );
-        if (
+      // Mega Evolución: si tiene ventaja, es el último Pokémon, o a partir del turno 2 con buena salud
+      const useMega =
+        canMega &&
+        (aliveRivalCount === 1 ||
           hasSuperEffectiveMove ||
-          playerActive.currentHp > playerActive.maxHp * 0.45
+          (turnNum >= 2 && hpRatio >= 0.4));
+
+      // Dynamax: activación táctica si está saludable (>= 35% HP), no en turno 1 salvo último Pokémon
+      let useDynamax = false;
+      if (!useMega && canDynamax && hpRatio >= 0.35) {
+        if (
+          aliveRivalCount === 1 ||
+          (turnNum >= 2 &&
+            (hasSuperEffectiveMove || playerActive.currentHp > playerActive.maxHp * 0.45))
         ) {
           useDynamax = true;
+        }
+      }
+
+      // Teracristalización táctica: potenciar STAB en buen momento o último Pokémon
+      let useTera = false;
+      if (!useMega && !useDynamax && canTera) {
+        const hasStabTeraMove = rivalActive.moves.some(
+          (m) => m && m.type && m.type.toLowerCase() === (rivalActive.teraType || "").toLowerCase(),
+        );
+        if (
+          aliveRivalCount === 1 ||
+          (turnNum >= 2 && hasStabTeraMove && hpRatio >= 0.35)
+        ) {
+          useTera = true;
         }
       }
 
@@ -414,6 +464,7 @@
         moveIndex: bestMoveIdx,
         mega: useMega,
         dynamax: useDynamax,
+        terastallize: useTera,
       };
     }
 

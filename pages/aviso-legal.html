@@ -16,13 +16,14 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
     <link rel="stylesheet" href="../assets/css/cookies.css" />
     <link rel="stylesheet" href="../assets/css/legal.css" />
     <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
 
     <script src="../assets/js/security.js"></script>
     <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
     <script src="../assets/js/i18n.js"></script>
     <link rel="stylesheet" href="../assets/css/a11y.css" />
     <script src="../assets/js/a11y.js" defer></script>
@@ -31,16 +32,19 @@
       src="https://unpkg.com/lucide@latest"
       crossorigin="anonymous"
     ></script>
+      <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
   </head>
 
   <body class="v2-theme">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <!-- Cabecera -->
     <header>
       <div class="dex-top">
         <div class="inner container-fluid">
           <div class="d-flex align-items-center justify-content-between">
             <a href="../index.html" class="brand">
-              <img src="../assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60" />
+              <img src="../assets/icon/logo.webp" alt="Logo" class="title-logo" fetchpriority="high" width="60" height="60" />
               <h1 class="title mb-0">Aviso Legal</h1>
             </a>
             <div class="d-flex align-items-center gap-2">
@@ -70,10 +74,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="es"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/espana.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Español</a
                     >
@@ -83,10 +87,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="en"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/reino-unido.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       English</a
                     >
@@ -96,10 +100,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="fr"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/francia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Français</a
                     >
@@ -109,10 +113,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="de"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/alemania.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Deutsch</a
                     >
@@ -122,10 +126,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="it"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/italia.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Italiano</a
                     >
@@ -135,10 +139,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="pt"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/portugal.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       Português</a
                     >
@@ -148,10 +152,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="ja"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/japon.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       日本語</a
                     >
@@ -161,10 +165,10 @@
                       class="dropdown-item d-flex align-items-center gap-2"
                       href="#"
                       data-lang="zh-tw"
-                      ><img
+                      ><img loading="lazy" decoding="async"
                         src="../assets/img/flags/china.png"
                         width="20"
-                        height="20"
+                        height="20" alt=""
                       />
                       中文</a
                     >
@@ -178,8 +182,11 @@
 
       <div class="panel">
         <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
           <nav class="dex-nav">
-            <!-- Mundo Pokémon -->
+            <ul class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1">
+<!-- Mundo Pokémon -->
             <li class="nav-item dropdown d-inline-block">
               <a
                 class="nav-link dropdown-toggle"
@@ -389,6 +396,7 @@
                     >Sets TCG</a
                   >
                 </li>
+                <li><a class="dropdown-item" href="pack-simulator.html" data-i18n="nav.pack_simulator">Abrir sobres Pokémon</a></li>
                 <li>
                   <a
                     class="dropdown-item"
@@ -399,20 +407,23 @@
                 </li>
               </ul>
             </li>
+          </ul>
           </nav>
         </div>
       </div>
     </header>
 
     <!-- Contenido Principal -->
-    <main class="legal-main">
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="legal-main">
       <!-- Hero -->
       <section class="legal-hero">
         <div class="legal-badge">
           <i data-lucide="scale"></i>
           <span data-i18n="legal.last_updated">Actualizado: Octubre 2026</span>
         </div>
-        <h1 class="legal-hero-title">Aviso Legal</h1>
+        <h2 class="legal-hero-title">Aviso Legal</h2>
         <p class="legal-hero-desc">
           Información general, condiciones de uso del sitio web, titularidad y descargo de responsabilidades de propiedad intelectual sobre marcas registradas.
         </p>
@@ -432,13 +443,17 @@
           <i data-lucide="cookie"></i>
           <span data-i18n="legal.nav_cookies">Política de Cookies</span>
         </a>
+        <a href="faq.html" class="legal-tab-link">
+          <i data-lucide="help-circle"></i>
+          <span data-i18n="legal.nav_faq">Preguntas Frecuentes</span>
+        </a>
       </nav>
 
       <!-- Tarjeta 1: Titularidad -->
       <article class="legal-card">
         <h2>
           <span class="section-num">1</span>
-          <span>Datos Identificativos del Titular</span>
+          <span data-i18n="legal_page.s1_title">Datos Identificativos del Titular</span>
         </h2>
         <p>
           En cumplimiento de lo dispuesto en la legislación aplicable y en los principios de transparencia de la sociedad de la información, se informa que este sitio web, denominado <strong>Poke App (Pokédex)</strong>, es una aplicación web y enciclopedia digital independiente desarrollada y administrada por <strong>Diego Díaz</strong>.
@@ -452,7 +467,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">2</span>
-          <span>Propiedad Intelectual y Marcas Registradas</span>
+          <span data-i18n="legal_page.s2_title">Propiedad Intelectual y Marcas Registradas</span>
         </h2>
         <div class="legal-callout legal-callout-warning">
           <div class="legal-callout-icon">
@@ -468,9 +483,9 @@
         <p>
           El uso de nombres, logotipos e imágenes en este sitio se realiza con fines exclusivamente informativos, educativos y de referencia enciclopédica, amparado bajo la doctrina del <em>Uso Legítimo</em> (<em>Fair Use</em>) y el derecho de cita y reseña informativa.
         </p>
-        <h3>Fuentes de datos de terceros</h3>
+        <h3 data-i18n="legal_page.s2_h3">Fuentes de datos de terceros</h3>
         <p>
-          Los datos sobre estadísticas, criaturas, movimientos, habilidades y regiones son servidos a través de la API comunitaria y pública de <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokeAPI</a>, los datos de cartas coleccionables proceden de <a href="https://tcgdex.net/" target="_blank" rel="noopener noreferrer">TCGDex</a>, y las referencias descriptivas derivan de la enciclopedia comunitaria <a href="https://bulbapedia.bulbagarden.net/" target="_blank" rel="noopener noreferrer">Bulbapedia</a>.
+          Los datos sobre estadísticas, criaturas, movimientos, habilidades y regiones son servidos a través de la API comunitaria y pública de <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokeAPI</a>, los datos de cartas coleccionables proceden de <a href="https://tcgdex.net/" target="_blank" rel="noopener noreferrer">TCGDex</a>, los modelos tridimensionales (<code>.glb</code>) proceden del repositorio comunitario <a href="https://github.com/Pokemon-3D-api/assets" target="_blank" rel="noopener noreferrer">Pokemon-3D-api</a>, y las referencias descriptivas derivan de la enciclopedia comunitaria <a href="https://bulbapedia.bulbagarden.net/" target="_blank" rel="noopener noreferrer">Bulbapedia</a>.
         </p>
       </article>
 
@@ -478,7 +493,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">3</span>
-          <span>Licencia del Software y Contenido Original</span>
+          <span data-i18n="legal_page.s3_title">Licencia del Software y Contenido Original</span>
         </h2>
         <p>
           El diseño de la interfaz, el código fuente original de la aplicación web y las funcionalidades propietarias desarrolladas por Diego Díaz están licenciados bajo la licencia internacional:
@@ -498,7 +513,7 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">4</span>
-          <span>Condiciones de Uso del Sitio Web</span>
+          <span data-i18n="legal_page.s4_title">Condiciones de Uso del Sitio Web</span>
         </h2>
         <p>
           El acceso y navegación por este sitio web atribuye la condición de usuario e implica la aceptación plena de las presentes condiciones:
@@ -507,6 +522,7 @@
           <li><strong>Uso responsable:</strong> El usuario se compromete a hacer un uso adecuado de los contenidos y herramientas, absteniéndose de realizar actividades ilícitas, ataques de denegación de servicio o manipulación del software.</li>
           <li><strong>Consumo de APIs:</strong> Queda prohibido el raspado abusivo (scraping masivo) que pueda saturar los servidores locales o las APIs comunitarias de terceros conectadas.</li>
           <li><strong>Disponibilidad técnica:</strong> No se garantiza la disponibilidad continua ni la ausencia de interrupciones o errores en la carga de información proveniente de servidores externos.</li>
+          <li><strong>Simulador de Sobres TCG:</strong> La apertura de sobres virtuales es una herramienta gratuita de entretenimiento y simulación sin transacciones con dinero real, sin apuestas ni valor monetario real, y sin afiliación con The Pokémon Company.</li>
         </ul>
       </article>
 
@@ -514,13 +530,13 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">5</span>
-          <span>Exclusión de Garantías y Responsabilidad</span>
+          <span data-i18n="legal_page.s5_title">Exclusión de Garantías y Responsabilidad</span>
         </h2>
         <p>
           El titular del sitio web no se hace responsable, en ningún caso, de los daños y perjuicios de cualquier naturaleza que pudieran ocasionar, a título enunciativo: errores u omisiones en los contenidos mostrados, falta de disponibilidad del portal, o la transmisión de virus o programas maliciosos en los contenidos, a pesar de haber adoptado todas las medidas tecnológicas preventivas necesarias.
         </p>
         <p>
-          Los cálculos realizados por herramientas como la <em>Calculadora de Captura</em> o las simulaciones del <em>Simulador de Combate</em> se ofrecen únicamente con carácter estimativo, lúdico y formativo conforme a las fórmulas conocidas de la franquicia y pueden diferir según la versión del juego o mecánicas particulares.
+          Los cálculos realizados por herramientas como la <em>Calculadora de Captura</em> las simulaciones interactivas del <em>Simulador de Combates Pokémon</em> o el <em>Simulador de Apertura de Sobres TCG</em> (incluyendo probabilidades de aparición, estados de conservación y estimaciones de precios de mercado) se ofrecen únicamente con carácter estimativo, lúdico, estratégico y formativo conforme a las fórmulas y mecánicas conocidas de la franquicia (Gen IX, modificadores de daño, STAB, climas, terrenos y mecánicas especiales como Megaevolución o Dinamax) y pueden diferir según la versión específica de cada videojuego oficial.
         </p>
       </article>
 
@@ -528,10 +544,20 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">6</span>
-          <span>Legislación y Jurisdicción Aplicable</span>
+          <span data-i18n="legal_page.s6_title">Legislación y Jurisdicción Aplicable</span>
         </h2>
         <p>
           Para la resolución de cualquier controversia o cuestión relativa al presente sitio web o a las actividades en él desarrolladas, será de aplicación la normativa vigente en España y en el ámbito de la Unión Europea, sometiéndose las partes a los juzgados y tribunales competentes.
+        </p>
+      </article>
+      <!-- Tarjeta 7: Accesibilidad -->
+      <article class="legal-card">
+        <h2>
+          <span class="section-num">7</span>
+          <span data-i18n="legal_page.s7_title">Compromiso con la Accesibilidad</span>
+        </h2>
+        <p>
+          Poke App trabaja de forma continua para garantizar una experiencia de navegación inclusiva, siguiendo las pautas de accesibilidad web (WCAG). Entre las medidas aplicadas se incluyen la estructura semántica del contenido, el soporte completo para navegación por teclado, la gestión adecuada del foco, el contraste de color legible, los atributos ARIA para lectores de pantalla y el respeto por las preferencias de movimiento reducido del usuario.
         </p>
       </article>
     </main>
@@ -544,6 +570,8 @@
     ></script>
 
     <!-- Footer cargado dinámicamente -->
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
 
     <script>
@@ -555,3 +583,4 @@
     </script>
   </body>
 </html>
+

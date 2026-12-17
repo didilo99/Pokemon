@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE CARDS]
+   Hoja de estilos específica para la sección/página 'cards'.
+   ========================================================================== */
+
 /* TCG Cards Specific Styles - Premium Overhaul */
 
 .grid {
@@ -8,6 +13,7 @@
   justify-content: center;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 1400px) {
   .grid {
     grid-template-columns: repeat(5, 1fr);
@@ -53,7 +59,11 @@
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, text-shadow 0.2s, transform 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    text-shadow 0.2s,
+    transform 0.2s;
   border: 2px solid var(--chip-color, var(--c-border));
   letter-spacing: 0.5px;
   background: transparent !important;
@@ -113,7 +123,10 @@
   flex-shrink: 0 !important;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35) !important;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) !important;
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease !important;
 }
 
 .type-chip.type-stellar .type-icon,
@@ -126,7 +139,9 @@
 .type-chip:hover .type-icon-inline,
 .type-chip.active .type-icon-inline {
   background: rgba(0, 0, 0, 0.25) !important;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.4),
+    0 1px 2px rgba(255, 255, 255, 0.15) !important;
 }
 
 .type-chip.type-electric:hover .type-icon,
@@ -167,26 +182,70 @@
 }
 
 /* Chip Colors for Cards */
-.type-chip.type-normal, .type-chip.type-colorless { --chip-color: var(--tc-normal, #9fa19f); }
-.type-chip.type-fire { --chip-color: var(--tc-fire, #e62829); }
-.type-chip.type-water { --chip-color: var(--tc-water, #2980ef); }
-.type-chip.type-electric, .type-chip.type-lightning { --chip-color: var(--tc-electric, #fac000); }
-.type-chip.type-grass { --chip-color: var(--tc-grass, #3fa129); }
-.type-chip.type-ice { --chip-color: var(--tc-ice, #3dcef3); }
-.type-chip.type-fighting { --chip-color: var(--tc-fighting, #ff8000); }
-.type-chip.type-poison { --chip-color: var(--tc-poison, #9141cb); }
-.type-chip.type-ground { --chip-color: var(--tc-ground, #915121); }
-.type-chip.type-flying { --chip-color: var(--tc-flying, #81b9ef); }
-.type-chip.type-psychic { --chip-color: var(--tc-psychic, #ef4179); }
-.type-chip.type-bug { --chip-color: var(--tc-bug, #91a119); }
-.type-chip.type-rock { --chip-color: var(--tc-rock, #afa981); }
-.type-chip.type-ghost { --chip-color: var(--tc-ghost, #704170); }
-.type-chip.type-dragon { --chip-color: var(--tc-dragon, #5060e1); }
-.type-chip.type-dark, .type-chip.type-darkness { --chip-color: var(--tc-dark, #624d4e); }
-.type-chip.type-steel, .type-chip.type-metal { --chip-color: var(--tc-steel, #60a1b8); }
-.type-chip.type-fairy { --chip-color: var(--tc-fairy, #ef70ef); }
-.type-chip.type-stellar { --chip-color: var(--tc-stellar, #40b5a5); }
-.type-chip.type-unknown { --chip-color: var(--tc-unknown, #68a090); }
+.type-chip.type-normal,
+.type-chip.type-colorless {
+  --chip-color: var(--tc-normal, #9fa19f);
+}
+.type-chip.type-fire {
+  --chip-color: var(--tc-fire, #e62829);
+}
+.type-chip.type-water {
+  --chip-color: var(--tc-water, #2980ef);
+}
+.type-chip.type-electric,
+.type-chip.type-lightning {
+  --chip-color: var(--tc-electric, #fac000);
+}
+.type-chip.type-grass {
+  --chip-color: var(--tc-grass, #3fa129);
+}
+.type-chip.type-ice {
+  --chip-color: var(--tc-ice, #3dcef3);
+}
+.type-chip.type-fighting {
+  --chip-color: var(--tc-fighting, #ff8000);
+}
+.type-chip.type-poison {
+  --chip-color: var(--tc-poison, #9141cb);
+}
+.type-chip.type-ground {
+  --chip-color: var(--tc-ground, #915121);
+}
+.type-chip.type-flying {
+  --chip-color: var(--tc-flying, #81b9ef);
+}
+.type-chip.type-psychic {
+  --chip-color: var(--tc-psychic, #ef4179);
+}
+.type-chip.type-bug {
+  --chip-color: var(--tc-bug, #91a119);
+}
+.type-chip.type-rock {
+  --chip-color: var(--tc-rock, #afa981);
+}
+.type-chip.type-ghost {
+  --chip-color: var(--tc-ghost, #704170);
+}
+.type-chip.type-dragon {
+  --chip-color: var(--tc-dragon, #5060e1);
+}
+.type-chip.type-dark,
+.type-chip.type-darkness {
+  --chip-color: var(--tc-dark, #624d4e);
+}
+.type-chip.type-steel,
+.type-chip.type-metal {
+  --chip-color: var(--tc-steel, #60a1b8);
+}
+.type-chip.type-fairy {
+  --chip-color: var(--tc-fairy, #ef70ef);
+}
+.type-chip.type-stellar {
+  --chip-color: var(--tc-stellar, #40b5a5);
+}
+.type-chip.type-unknown {
+  --chip-color: var(--tc-unknown, #68a090);
+}
 
 .last-updated {
   font-size: 0.7rem;
@@ -203,7 +262,11 @@
     --sp-md
   ); /* Increased from var(--sp-sm) for more breathing room */
   text-align: center;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
   cursor: pointer;
   border: 1px solid var(--c-border);
   display: flex;
@@ -219,6 +282,7 @@
 }
 
 /* Type Color Variables - Synced with Pokedex */
+/* [SECCIÓN: VARIABLES CSS] */
 :root {
   --tcg-fire: var(--tc-fire);
   --tcg-water: var(--tc-water);
@@ -531,7 +595,10 @@
 .holo-effect {
   /* Sandwich Base & Common Props */
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 10;
   overflow: hidden;
   --mx: 50%;
@@ -551,10 +618,8 @@
   /* Level 3: Particles & Overlays (Top) */
   --layer-overlay: none;
 
-  background-image: 
-    var(--layer-overlay), 
-    var(--layer-texture), 
-    var(--layer-reflection);
+  background-image:
+    var(--layer-overlay), var(--layer-texture), var(--layer-reflection);
 }
 
 .card-idle-tilt .holo-effect {
@@ -570,22 +635,23 @@
 
 /* 💎 Rarezas de Rombos y Estrellas (Reflejos de Superficie) */
 
-/* 1. Un Diamante / Infrecuente / Satin: Pulso de Claridad */
-.rarify-diamond-1 .holo-effect, .rarify-satin .holo-effect {
-  --layer-reflection: linear-gradient(0deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
-  background-size: 100% 200%;
-  animation: clarityPulse 4s ease-in-out infinite;
-  mix-blend-mode: screen;
-}
-@keyframes clarityPulse {
-  0% { background-position: 50% 100%; }
-  100% { background-position: 50% -100%; }
+/* 1. Un Diamante / Infrecuente / Común (Satin): Sin efecto (carta limpia) */
+.rarify-diamond-1 .holo-effect,
+.rarify-satin .holo-effect {
+  display: none;
 }
 
 /* 2. Dos Diamantes / Rara: Reflejo Satinado */
 .rarify-diamond-2 .holo-effect,
 .rarify-rare .holo-effect {
-  --layer-reflection: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0.12) 52%, transparent 65%);
+  --layer-reflection: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0.12) 52%,
+    transparent 65%
+  );
   background-size: 300% 300%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: screen;
@@ -597,50 +663,94 @@
   filter: none;
 }
 .rarify-diamond-3 .holo-effect {
-  --layer-overlay: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, transparent 70%);
+  --layer-overlay: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 70%
+  );
   mix-blend-mode: screen;
 }
 
 /* 4. Cuatro Diamantes: Barrido Plateado */
 .rarify-diamond-4 .holo-effect {
-  --layer-reflection: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(200,220,255,0.12) 12px, transparent 14px);
+  --layer-reflection: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(200, 220, 255, 0.12) 12px,
+    transparent 14px
+  );
   background-size: 200% 200%;
   animation: silverSweep 4s linear infinite;
   mix-blend-mode: screen;
 }
 @keyframes silverSweep {
-  from { background-position: 0 0; }
-  to { background-position: 40px 40px; }
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 40px 40px;
+  }
 }
 
 /* 5. Una Estrella: Gota de Luz */
 .rarify-star-1 .holo-effect {
-  --layer-reflection: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 25%, transparent 55%);
+  --layer-reflection: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 25%,
+    transparent 55%
+  );
   mix-blend-mode: screen;
 }
 
 /* 6. Dos Estrellas: Polvo Estelar */
 .rarify-star-2 .holo-effect::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: 
-    radial-gradient(1.5px 1.5px at 15% 25%, rgba(255,255,255,0.8) 100%, transparent),
-    radial-gradient(2px 2px at 75% 35%, rgba(255,255,255,0.8) 100%, transparent),
-    radial-gradient(1px 1px at 35% 75%, rgba(255,255,255,0.8) 100%, transparent),
-    radial-gradient(1.5px 1.5px at 85% 90%, rgba(255,255,255,0.8) 100%, transparent);
+  background-image:
+    radial-gradient(
+      1.5px 1.5px at 15% 25%,
+      rgba(255, 255, 255, 0.8) 100%,
+      transparent
+    ),
+    radial-gradient(
+      2px 2px at 75% 35%,
+      rgba(255, 255, 255, 0.8) 100%,
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 35% 75%,
+      rgba(255, 255, 255, 0.8) 100%,
+      transparent
+    ),
+    radial-gradient(
+      1.5px 1.5px at 85% 90%,
+      rgba(255, 255, 255, 0.8) 100%,
+      transparent
+    );
   animation: stardustBlink 2.5s infinite alternate;
   mix-blend-mode: screen;
 }
 @keyframes stardustBlink {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 0.7; }
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 /* 7. Tres Estrellas: Iridiscencia Tenue */
 .rarify-star-3 .holo-effect {
-  --layer-texture: linear-gradient(135deg, rgba(230,200,255,0.12), rgba(255,220,200,0.12));
+  --layer-texture: linear-gradient(
+    135deg,
+    rgba(230, 200, 255, 0.12),
+    rgba(255, 220, 200, 0.12)
+  );
   mix-blend-mode: screen;
   opacity: 0.3;
   transition: opacity 0.5s;
@@ -652,13 +762,20 @@
 /* ✨ Rarezas "Shiny" y Especiales (Efectos Reactivos) */
 
 /* Un Diamante Shiny / Rara Shiny: Chispas Cinéticas */
-.rarify-shiny .holo-effect::before, .rarify-rare-shiny .holo-effect::before {
-  content: '';
+.rarify-shiny .holo-effect::before,
+.rarify-rare-shiny .holo-effect::before {
+  content: "";
   position: absolute;
-  top: 50%; left: 50%;
-  width: 12px; height: 12px;
-  background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%);
-  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.6) 0%,
+    transparent 70%
+  );
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   transform: translate(-50%, -50%);
   animation: kineticSparks 4s infinite ease-out;
@@ -667,22 +784,42 @@
   mix-blend-mode: screen;
 }
 @keyframes kineticSparks {
-  0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
-  25% { opacity: 0.35; }
-  100% { transform: translate(-50%, -50%) scale(6) rotate(90deg); opacity: 0; }
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(6) rotate(90deg);
+    opacity: 0;
+  }
 }
 
 /* Dos Diamantes Shiny: Nácar Líquido */
 .rarify-diamond-2-shiny .holo-effect {
-  --layer-texture: linear-gradient(120deg, rgba(255,0,255,0.06), rgba(0,255,255,0.06), rgba(255,255,0,0.06), rgba(255,0,255,0.06));
+  --layer-texture: linear-gradient(
+    120deg,
+    rgba(255, 0, 255, 0.06),
+    rgba(0, 255, 255, 0.06),
+    rgba(255, 255, 0, 0.06),
+    rgba(255, 0, 255, 0.06)
+  );
   background-size: 400% 400%;
   animation: liquidNacre 10s linear infinite;
   mix-blend-mode: screen;
 }
 @keyframes liquidNacre {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 /* Ultra Rara Shiny / Ultra Rara: Grabado Metálico */
@@ -694,7 +831,12 @@
 }
 .rarify-ultra-rare .holo-effect,
 .rarify-ultra-rare-shiny .holo-effect {
-  --layer-reflection: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  --layer-reflection: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
   background-size: 200% 100%;
   background-position: var(--mx) center;
   mix-blend-mode: screen;
@@ -702,68 +844,140 @@
 
 /* Rara Radiante: Red de Diamante */
 .rarify-radiant .holo-effect {
-  --layer-texture: 
-    repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,0.06) 7px, transparent 8px),
-    repeating-linear-gradient(-45deg, transparent, transparent 6px, rgba(255,255,255,0.06) 7px, transparent 8px);
-  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0%, transparent 35%);
-  mask-image: radial-gradient(circle at var(--mx) var(--my), #000 0%, transparent 35%);
+  --layer-texture:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 6px,
+      rgba(255, 255, 255, 0.06) 7px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 6px,
+      rgba(255, 255, 255, 0.06) 7px,
+      transparent 8px
+    );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    #000 0%,
+    transparent 35%
+  );
+  mask-image: radial-gradient(
+    circle at var(--mx) var(--my),
+    #000 0%,
+    transparent 35%
+  );
   mix-blend-mode: screen;
 }
 
 /* Increíble Rara: Pulso Neón */
 .rarify-amazing .holo-effect {
-  --layer-overlay: radial-gradient(circle at 30% 30%, hsla(300, 100%, 60%, 0.12), transparent),
-                   radial-gradient(circle at 70% 70%, hsla(190, 100%, 60%, 0.12), transparent);
+  --layer-overlay:
+    radial-gradient(circle at 30% 30%, hsla(300, 100%, 60%, 0.12), transparent),
+    radial-gradient(circle at 70% 70%, hsla(190, 100%, 60%, 0.12), transparent);
   animation: neonPulseAmazing 3s infinite alternate;
   mix-blend-mode: screen;
 }
 @keyframes neonPulseAmazing {
-  to { filter: brightness(1.1); }
+  to {
+    filter: brightness(1.1);
+  }
 }
 
 /* ⚔️ Rarezas de Combate (Efectos Estructurales) */
 
-/* Rara Holo: Olas Verticales (Oil Slick) */
+/* Rara Holo: Olas Verticales Holo Clásicas + Destello Reactivo */
 .rarify-rare-holo .holo-effect {
-  --layer-texture: linear-gradient(90deg, rgba(255,0,0,0.06), rgba(255,255,0,0.06), rgba(0,255,0,0.06), rgba(0,255,255,0.06), rgba(0,0,255,0.06), rgba(255,0,255,0.06), rgba(255,0,0,0.06));
-  background-size: 300% 100%;
-  animation: oilSlick 12s linear infinite;
-  -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 50%, transparent 60%);
-  mask-image: linear-gradient(90deg, transparent 40%, #000 50%, transparent 60%);
-  mask-size: 200% 100%;
-  mask-position: var(--mx) center;
-  mix-blend-mode: screen;
+  --layer-reflection: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.28) 0%,
+    transparent 45%
+  );
+  --layer-texture: linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.09),
+    rgba(255, 255, 0, 0.09),
+    rgba(0, 255, 0, 0.09),
+    rgba(0, 255, 255, 0.09),
+    rgba(0, 0, 255, 0.09),
+    rgba(255, 0, 255, 0.09),
+    rgba(255, 0, 0, 0.09)
+  );
+  background-size:
+    100% 100%,
+    300% 100%;
+  animation: oilSlick 10s linear infinite;
+  mix-blend-mode: color-dodge;
 }
 @keyframes oilSlick {
-  to { background-position: 300% 0; }
+  to {
+    background-position:
+      var(--mx) var(--my),
+      300% 0;
+  }
 }
 
-/* Rara Holo V / Shiny V: Fondo Activo */
-.rarify-rare-holo-v .holo-effect, .rarify-shiny-v .holo-effect {
-  --layer-texture: repeating-linear-gradient(0deg, transparent 0px, rgba(255,255,255,0.05) 1px, transparent 2px, transparent 4px);
+/* Rara Holo V / Shiny V: Rejilla Holo Diagonal + Haz Especular */
+.rarify-rare-holo-v .holo-effect,
+.rarify-shiny-v .holo-effect {
+  --layer-reflection: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 70%
+  );
+  --layer-texture: repeating-linear-gradient(
+    135deg,
+    transparent 0px,
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 2px,
+    transparent 5px
+  );
+  background-size:
+    250% 250%,
+    100% 100%;
+  background-position:
+    var(--mx) var(--my),
+    0 0;
   mix-blend-mode: screen;
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 /* Rara Holo VMAX / Shiny VMAX: Aura de Poder */
-.rarify-rare-holo-vmax, .rarify-shiny-vmax {
+.rarify-rare-holo-vmax,
+.rarify-shiny-vmax {
   animation: powerAuraVMAX 4s infinite alternate;
 }
 @keyframes powerAuraVMAX {
-  0% { box-shadow: 0 0 15px rgba(255,0,255,0.25); }
-  100% { box-shadow: 0 0 45px rgba(0,255,255,0.6); }
+  0% {
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.25);
+  }
+  100% {
+    box-shadow: 0 0 45px rgba(0, 255, 255, 0.6);
+  }
 }
 
 /* Rara Holo VSTAR: Supernova */
 .rarify-rare-holo-vstar .holo-effect {
-  --layer-reflection: linear-gradient(90deg, transparent 42%, rgba(255,255,255,0.3) 50%, transparent 58%);
+  --layer-reflection: linear-gradient(
+    90deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 58%
+  );
   background-size: 250% 100%;
   animation: vstarSupernova 5s infinite cubic-bezier(0.1, 0, 0.9, 1);
   mix-blend-mode: screen;
 }
 @keyframes vstarSupernova {
-  0% { background-position: -150% center; }
-  100% { background-position: 250% center; }
+  0% {
+    background-position: -150% center;
+  }
+  100% {
+    background-position: 250% center;
+  }
 }
 
 /* Holo LV.X: Marco Flotante */
@@ -776,20 +990,35 @@
   filter: none;
 }
 .rarify-lvx .holo-effect {
-  --layer-reflection: radial-gradient(circle at center, rgba(255,255,255,0.18) 0%, transparent 70%);
+  --layer-reflection: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.18) 0%,
+    transparent 70%
+  );
   mix-blend-mode: screen;
 }
 
-/* Prime / LEYENDA: Relieve Profundo */
+/* Prime / LEYENDA: Relieve Profundo + Brillo Metálico */
 .rarify-prime-legend .card-parallax-img,
 .rarify-prime-legend #zoomedImage {
   transform: translateZ(2px);
   filter: none;
 }
+.rarify-prime-legend .holo-effect {
+  --layer-reflection: linear-gradient(110deg, transparent 32%, rgba(255,220,150,0.26) 50%, transparent 68%);
+  background-size: 240% 240%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: screen;
+}
 
 /* Blanco y Negro: Vigencia Retro */
 .rarify-bw .holo-effect {
-  --layer-reflection: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
+  --layer-reflection: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 60%
+  );
   background-size: 200% 200%;
   mix-blend-mode: screen;
   opacity: 0.3 !important;
@@ -797,28 +1026,58 @@
 
 /* 🎨 Rarezas de Arte Completo (Textura y Profundidad) */
 
-/* Ilustración Rara / Arte Completo: Viento de Seda */
+/* Ilustración Rara / Arte Completo: Viento de Seda + Micro-relieve */
 .rarify-illustration .holo-effect {
-  --layer-reflection: linear-gradient(135deg, transparent 35%, rgba(200,230,255,0.2) 50%, transparent 65%);
-  background-size: 350% 350%;
+  --layer-reflection: linear-gradient(
+    135deg,
+    transparent 30%,
+    rgba(180, 225, 255, 0.24) 48%,
+    rgba(255, 210, 245, 0.22) 52%,
+    transparent 70%
+  );
+  --layer-texture: repeating-linear-gradient(
+    45deg,
+    transparent 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 3px
+  );
+  background-size:
+    300% 300%,
+    100% 100%;
   animation: silkWindFlow 8s ease-in-out infinite alternate;
   mix-blend-mode: screen;
 }
 @keyframes silkWindFlow {
-  0% { background-position: 0% 0%; }
-  100% { background-position: 100% 100%; }
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
 }
 
-/* Ilustración Especial Rara: Paralaje Multicapa */
+/* Ilustración Especial Rara: Paralaje Multicapa + Prisma Suave */
 .rarify-special-illustration .card-parallax-img,
 .rarify-special-illustration #zoomedImage {
   transform: translateZ(2px);
   filter: none;
 }
+.rarify-special-illustration .holo-effect {
+  --layer-reflection: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.26) 0%, transparent 50%);
+  --layer-texture: linear-gradient(135deg, rgba(160,220,255,0.14), rgba(255,180,240,0.14), rgba(255,235,160,0.14));
+  background-size: 100% 100%, 250% 250%;
+  animation: silkWindFlow 7s ease-in-out infinite alternate;
+  mix-blend-mode: color-dodge;
+}
 
 /* Entrenador Arte Completo: Brillo Satinado Premium */
 .rarify-full-art-trainer .holo-effect {
-  --layer-reflection: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.22) 50%, transparent 60%);
+  --layer-reflection: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 60%
+  );
   background-size: 200% 100%;
   background-position: var(--mx) center;
   mix-blend-mode: screen;
@@ -826,82 +1085,154 @@
 
 /* 👑 Rarezas Supremas (Lujo Total) */
 
-/* Rara Secreta (Dorada): Oro Líquido */
+/* Rara Secreta (Dorada): Oro Líquido + Reflejo Metálico */
 .rarify-secret-gold .card-inner {
   filter: none;
 }
 .rarify-secret-gold .holo-effect {
-  --layer-texture: linear-gradient(to bottom, rgba(255,215,0,0.08), rgba(218,165,32,0.12));
+  --layer-reflection: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 230, 120, 0.32) 50%,
+    transparent 70%
+  );
+  --layer-texture: linear-gradient(
+    to bottom,
+    rgba(255, 215, 0, 0.12),
+    rgba(218, 165, 32, 0.16)
+  );
+  background-size:
+    250% 250%,
+    100% 100%;
+  background-position:
+    var(--mx) var(--my),
+    0 0;
   mix-blend-mode: screen;
 }
 .rarify-secret-gold::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: -20%;
   pointer-events: none;
-  background-image: 
-    radial-gradient(1.5px 1.5px at 20% 10%, rgba(255,215,0,0.6) 100%, transparent),
-    radial-gradient(1.2px 1.2px at 60% 40%, rgba(255,215,0,0.6) 100%, transparent),
-    radial-gradient(1.5px 1.5px at 40% 70%, rgba(255,215,0,0.6) 100%, transparent),
-    radial-gradient(1px 1px at 80% 90%, rgba(255,215,0,0.6) 100%, transparent);
+  background-image:
+    radial-gradient(
+      1.5px 1.5px at 20% 10%,
+      rgba(255, 215, 0, 0.6) 100%,
+      transparent
+    ),
+    radial-gradient(
+      1.2px 1.2px at 60% 40%,
+      rgba(255, 215, 0, 0.6) 100%,
+      transparent
+    ),
+    radial-gradient(
+      1.5px 1.5px at 40% 70%,
+      rgba(255, 215, 0, 0.6) 100%,
+      transparent
+    ),
+    radial-gradient(
+      1px 1px at 80% 90%,
+      rgba(255, 215, 0, 0.6) 100%,
+      transparent
+    );
   background-size: 40px 80px;
   animation: goldenRainfall 6s linear infinite;
   mix-blend-mode: screen;
   opacity: 0.25;
 }
 @keyframes goldenRainfall {
-  from { background-position: 0 0; }
-  to { background-position: 0 80px; }
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 80px;
+  }
 }
 
-/* Híper Rara (Rainbow): Prisma Infinito */
+/* Híper Rara (Rainbow): Prisma Infinito + Reflejo Especular */
 .rarify-hyper-rainbow .holo-effect {
-  --layer-texture: linear-gradient(45deg, hsla(0, 100%, 75%, 0.08), hsla(120, 100%, 75%, 0.08), hsla(240, 100%, 75%, 0.08));
-  --layer-overlay: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 0 L12 6 L6 12 L0 6 Z' fill='white' fill-opacity='0.06'/%3E%3C/svg%3E");
-  background-size: 300% 300%, 8px 8px;
+  --layer-reflection: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.3) 0%,
+    transparent 50%
+  );
+  --layer-texture: linear-gradient(
+    45deg,
+    hsla(0, 100%, 70%, 0.14),
+    hsla(120, 100%, 70%, 0.14),
+    hsla(240, 100%, 70%, 0.14)
+  );
+  --layer-overlay: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 0 L12 6 L6 12 L0 6 Z' fill='white' fill-opacity='0.08'/%3E%3C/svg%3E");
+  background-size:
+    100% 100%,
+    300% 300%,
+    8px 8px;
   animation: prismShift 20s linear infinite;
-  mix-blend-mode: screen;
+  mix-blend-mode: color-dodge;
 }
 @keyframes prismShift {
-  to { background-position: 100% 100%, 32px 32px; filter: hue-rotate(360deg); }
+  to {
+    background-position:
+      100% 100%,
+      32px 32px;
+    filter: hue-rotate(360deg);
+  }
 }
 
 /* Mega Híper Rara: Fractal de Energía */
 .rarify-mega-hyper .holo-effect {
-  --layer-reflection: conic-gradient(from 0deg at 50% 50%, transparent, rgba(147,197,253,0.15), rgba(244,114,182,0.15), transparent);
+  --layer-reflection: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent,
+    rgba(147, 197, 253, 0.15),
+    rgba(244, 114, 182, 0.15),
+    transparent
+  );
   background-size: 100% 100%;
   animation: energyFractalSpin 15s linear infinite;
   mix-blend-mode: screen;
 }
 @keyframes energyFractalSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ACE SPEC: Resplandor Magenta Seguro */
 .rarify-ace-spec .card-inner::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: -2px;
-  border: 2px solid rgba(236,72,153,0.4);
+  border: 2px solid rgba(236, 72, 153, 0.4);
   border-radius: inherit;
-  box-shadow: 0 0 15px rgba(236,72,153,0.3);
+  box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
   pointer-events: none;
   z-index: 10;
   animation: acePulse 3s ease-in-out infinite alternate;
 }
 @keyframes acePulse {
-  0% { opacity: 0.3; }
-  100% { opacity: 0.7; }
+  0% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0.7;
+  }
 }
 
 /* Corona: Destello de Gema Sutil */
 .rarify-crown::after {
-  content: '';
+  content: "";
   position: absolute;
-  top: 50%; left: 50%;
-  width: 200%; height: 2px;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  height: 2px;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(230,240,255,0.4), transparent 75%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(230, 240, 255, 0.4),
+    transparent 75%
+  );
   transform: translate(-50%, -50%) rotate(45deg);
   mix-blend-mode: screen;
   z-index: 30;
@@ -909,7 +1240,10 @@
   opacity: 0.3;
 }
 @keyframes gemFlareShimmer {
-  to { opacity: 0.15; transform: translate(-50%, -50%) rotate(55deg) scaleY(1.5); }
+  to {
+    opacity: 0.15;
+    transform: translate(-50%, -50%) rotate(55deg) scaleY(1.5);
+  }
 }
 
 /* Colección Clásica: Holograma de Puntos Vintage */
@@ -922,8 +1256,14 @@
   mix-blend-mode: screen;
 }
 @keyframes retroClassicRGB {
-  0% { filter: hue-rotate(0deg); background-position: 0 0; }
-  100% { filter: hue-rotate(360deg); background-position: 50px 50px; }
+  0% {
+    filter: hue-rotate(0deg);
+    background-position: 0 0;
+  }
+  100% {
+    filter: hue-rotate(360deg);
+    background-position: 50px 50px;
+  }
 }
 
 /* Parallax Illustration Layer - Refined to avoid clipping */
@@ -1038,13 +1378,6 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   font-size: 2rem;
-}
-
-.type-logo-container {
-  margin-top: -40px; /* Move UP */
-  position: relative;
-  z-index: 10;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
 }
 
 .genera-text {
@@ -1267,19 +1600,46 @@
   display: inline-block;
   object-fit: contain;
 }
-.type-energy-cost.type-fire { background: var(--tc-fire, #e62829); }
-.type-energy-cost.type-water { background: var(--tc-water, #2980ef); }
-.type-energy-cost.type-grass { background: var(--tc-grass, #3fa129); }
-.type-energy-cost.type-lightning, .type-energy-cost.type-electric { background: var(--tc-electric, #fac000); }
-.type-energy-cost.type-psychic { background: var(--tc-psychic, #ef4179); }
-.type-energy-cost.type-fighting { background: var(--tc-fighting, #ff8000); }
-.type-energy-cost.type-darkness, .type-energy-cost.type-dark { background: var(--tc-dark, #624d4e); }
-.type-energy-cost.type-metal, .type-energy-cost.type-steel { background: var(--tc-steel, #60a1b8); }
-.type-energy-cost.type-dragon { background: var(--tc-dragon, #5060e1); }
-.type-energy-cost.type-fairy { background: var(--tc-fairy, #ef70ef); }
-.type-energy-cost.type-colorless, .type-energy-cost.type-normal { background: var(--tc-normal, #9fa19f); }
-.type-energy-cost.type-stellar { background: var(--tc-stellar-gradient, #40b5a5); }
-
+.type-energy-cost.type-fire {
+  background: var(--tc-fire, #e62829);
+}
+.type-energy-cost.type-water {
+  background: var(--tc-water, #2980ef);
+}
+.type-energy-cost.type-grass {
+  background: var(--tc-grass, #3fa129);
+}
+.type-energy-cost.type-lightning,
+.type-energy-cost.type-electric {
+  background: var(--tc-electric, #fac000);
+}
+.type-energy-cost.type-psychic {
+  background: var(--tc-psychic, #ef4179);
+}
+.type-energy-cost.type-fighting {
+  background: var(--tc-fighting, #ff8000);
+}
+.type-energy-cost.type-darkness,
+.type-energy-cost.type-dark {
+  background: var(--tc-dark, #624d4e);
+}
+.type-energy-cost.type-metal,
+.type-energy-cost.type-steel {
+  background: var(--tc-steel, #60a1b8);
+}
+.type-energy-cost.type-dragon {
+  background: var(--tc-dragon, #5060e1);
+}
+.type-energy-cost.type-fairy {
+  background: var(--tc-fairy, #ef70ef);
+}
+.type-energy-cost.type-colorless,
+.type-energy-cost.type-normal {
+  background: var(--tc-normal, #9fa19f);
+}
+.type-energy-cost.type-stellar {
+  background: var(--tc-stellar-gradient, #40b5a5);
+}
 
 /* Set and Rarity Medatada */
 .set-icon-mini {
@@ -1380,7 +1740,12 @@
   justify-content: center;
   cursor: pointer;
   pointer-events: auto;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s ease,
+    color 0.2s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   font-size: 1.2rem;
   backdrop-filter: blur(8px);
@@ -1482,7 +1847,9 @@
   gap: 12px;
   padding: 8px 16px;
   font-weight: 600;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
   color: var(--c-text);
   text-decoration: none;
 }
@@ -1518,4 +1885,138 @@
 
 #typeDropdownBtn {
   text-align: left;
+}
+
+/* =========================================
+   SEARCHABLE SELECT (Expansión & Artista)
+   ========================================= */
+.searchable-select {
+  position: relative;
+  width: 100%;
+}
+
+.searchable-select select.searchable-select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+.searchable-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+
+.searchable-select-trigger.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.searchable-select-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchable-select-arrow {
+  flex-shrink: 0;
+  font-size: 0.75em;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.searchable-select.open .searchable-select-arrow {
+  transform: rotate(180deg);
+}
+
+.searchable-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1060;
+  display: none;
+  flex-direction: column;
+  background: var(--bg-card, #1e2230);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.searchable-select.open .searchable-select-dropdown {
+  display: flex;
+}
+
+.searchable-select-search-wrap {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+}
+
+.searchable-select-search {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.16));
+  border-radius: 6px;
+  outline: none;
+}
+
+.searchable-select-search:focus {
+  border-color: var(--c-accent, #e3350d);
+}
+
+.searchable-select-options {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  margin: 0;
+  list-style: none;
+}
+
+.searchable-select-option {
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.searchable-select-option:hover,
+.searchable-select-option.highlighted {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--c-accent, #ff5350);
+}
+
+.searchable-select-option.selected {
+  background: var(--c-accent, #e3350d);
+  color: #fff;
+  font-weight: 600;
+}
+
+.searchable-select-empty {
+  padding: 12px 10px;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.65;
 }

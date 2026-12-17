@@ -3,7 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+    <link
+      rel="preconnect"
+      href="https://raw.githubusercontent.com"
+      crossorigin
+    />
     <link rel="preconnect" href="https://pokeapi.co" crossorigin />
     <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
     <link rel="dns-prefetch" href="https://pokeapi.co" />
@@ -16,13 +20,14 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=14" />
     <link rel="stylesheet" href="../assets/css/cookies.css" />
     <link rel="stylesheet" href="../assets/css/legal.css" />
     <link rel="icon" type="image/png" href="../assets/icon/favicon.png" />
 
     <script src="../assets/js/security.js"></script>
     <script src="../assets/js/cache.js"></script>
+    <script src="../assets/js/layout.js"></script>
     <script src="../assets/js/i18n.js"></script>
     <link rel="stylesheet" href="../assets/css/a11y.css" />
     <script src="../assets/js/a11y.js" defer></script>
@@ -31,16 +36,26 @@
       src="https://unpkg.com/lucide@latest"
       crossorigin="anonymous"
     ></script>
+    <link rel="manifest" href="../manifest.webmanifest" />
+      <link rel="stylesheet" href="../assets/css/responsive.css" />
   </head>
 
   <body class="v2-theme">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <!-- Cabecera -->
     <header>
       <div class="dex-top">
         <div class="inner container-fluid">
           <div class="d-flex align-items-center justify-content-between">
             <a href="../index.html" class="brand">
-              <img src="../assets/icon/logo.png" alt="Logo" class="title-logo" width="60" height="60" />
+              <img
+                src="../assets/icon/logo.webp"
+                alt="Logo"
+                class="title-logo"
+                fetchpriority="high"
+                width="60"
+                height="60"
+              />
               <h1 class="title mb-0">Política de Privacidad</h1>
             </a>
             <div class="d-flex align-items-center gap-2">
@@ -71,9 +86,12 @@
                       href="#"
                       data-lang="es"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/espana.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       Español</a
                     >
@@ -84,9 +102,12 @@
                       href="#"
                       data-lang="en"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/reino-unido.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       English</a
                     >
@@ -97,9 +118,12 @@
                       href="#"
                       data-lang="fr"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/francia.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       Français</a
                     >
@@ -110,9 +134,12 @@
                       href="#"
                       data-lang="de"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/alemania.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       Deutsch</a
                     >
@@ -123,9 +150,12 @@
                       href="#"
                       data-lang="it"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/italia.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       Italiano</a
                     >
@@ -136,9 +166,12 @@
                       href="#"
                       data-lang="pt"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/portugal.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       Português</a
                     >
@@ -149,9 +182,12 @@
                       href="#"
                       data-lang="ja"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/japon.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       日本語</a
                     >
@@ -162,9 +198,12 @@
                       href="#"
                       data-lang="zh-tw"
                       ><img
+                        loading="lazy"
+                        decoding="async"
                         src="../assets/img/flags/china.png"
                         width="20"
                         height="20"
+                        alt=""
                       />
                       中文</a
                     >
@@ -178,243 +217,268 @@
 
       <div class="panel">
         <div class="inner container-fluid">
+          <!-- [SECCIÓN: MENÚ DE NAVEGACIÓN PRINCIPAL]
+               Enlaces de navegación entre las distintas secciones de la Pokédex. -->
           <nav class="dex-nav">
-            <!-- Mundo Pokémon -->
-            <li class="nav-item dropdown d-inline-block">
-              <a
-                class="nav-link dropdown-toggle"
-                href="#"
-                id="mundoDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                data-i18n="footer.nav_world"
-              >
-                Mundo Pokémon
-              </a>
-              <ul
-                class="dropdown-menu dex-dropdown-menu"
-                aria-labelledby="mundoDropdown"
-              >
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="../index.html"
-                    data-i18n="nav.pokemon"
-                    >Pokémon</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="regions.html"
-                    data-i18n="nav.regions"
-                    >Regiones</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="generations.html"
-                    data-i18n="nav.generations"
-                    >Generaciones</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="locations.html"
-                    data-i18n="nav.locations"
-                    >Localizaciones</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="breeding.html"
-                    data-i18n="nav.breeding"
-                    >Crianza</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="habitats.html"
-                    data-i18n="nav.habitats"
-                    >Hábitats</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="shapes.html"
-                    data-i18n="nav.shapes"
-                    >Formas</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="capture-calculator.html"
-                    data-i18n="nav.capture_calc"
-                    >Calculadora de Captura</a
-                  >
-                </li>
-              </ul>
-            </li>
+            <ul
+              class="nav list-unstyled mb-0 d-flex flex-wrap align-items-center gap-1"
+            >
+              <!-- Mundo Pokémon -->
+              <li class="nav-item dropdown d-inline-block">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="mundoDropdown"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  data-i18n="footer.nav_world"
+                >
+                  Mundo Pokémon
+                </a>
+                <ul
+                  class="dropdown-menu dex-dropdown-menu"
+                  aria-labelledby="mundoDropdown"
+                >
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="../index.html"
+                      data-i18n="nav.pokemon"
+                      >Pokémon</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="regions.html"
+                      data-i18n="nav.regions"
+                      >Regiones</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="generations.html"
+                      data-i18n="nav.generations"
+                      >Generaciones</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="locations.html"
+                      data-i18n="nav.locations"
+                      >Localizaciones</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="breeding.html"
+                      data-i18n="nav.breeding"
+                      >Crianza</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="habitats.html"
+                      data-i18n="nav.habitats"
+                      >Hábitats</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="shapes.html"
+                      data-i18n="nav.shapes"
+                      >Formas</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="capture-calculator.html"
+                      data-i18n="nav.capture_calc"
+                      >Calculadora de Captura</a
+                    >
+                  </li>
+                </ul>
+              </li>
 
-            <!-- Combate -->
-            <li class="nav-item dropdown d-inline-block">
-              <a
-                class="nav-link dropdown-toggle"
-                href="#"
-                id="combateDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                data-i18n="footer.nav_combat"
-              >
-                Combate
-              </a>
-              <ul
-                class="dropdown-menu dex-dropdown-menu"
-                aria-labelledby="combateDropdown"
-              >
-                <li><a class="dropdown-item" href="battle.html" data-i18n="nav.battle">Simulador de Combate</a></li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="moves.html"
-                    data-i18n="nav.moves"
-                    >Movimientos</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="abilities.html"
-                    data-i18n="nav.abilities"
-                    >Habilidades</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="types.html"
-                    data-i18n="nav.types"
-                    >Tabla de Tipos</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="natures.html"
-                    data-i18n="nav.natures"
-                    >Naturalezas</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="machines.html"
-                    data-i18n="nav.machines"
-                    >Máquinas</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="contests.html"
-                    data-i18n="nav.contests"
-                    >Concursos</a
-                  >
-                </li>
-              </ul>
-            </li>
+              <!-- Combate -->
+              <li class="nav-item dropdown d-inline-block">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="combateDropdown"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  data-i18n="footer.nav_combat"
+                >
+                  Combate
+                </a>
+                <ul
+                  class="dropdown-menu dex-dropdown-menu"
+                  aria-labelledby="combateDropdown"
+                >
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="battle.html"
+                      data-i18n="nav.battle"
+                      >Simulador de Combate</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="moves.html"
+                      data-i18n="nav.moves"
+                      >Movimientos</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="abilities.html"
+                      data-i18n="nav.abilities"
+                      >Habilidades</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="types.html"
+                      data-i18n="nav.types"
+                      >Tabla de Tipos</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="natures.html"
+                      data-i18n="nav.natures"
+                      >Naturalezas</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="machines.html"
+                      data-i18n="nav.machines"
+                      >Máquinas</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="contests.html"
+                      data-i18n="nav.contests"
+                      >Concursos</a
+                    >
+                  </li>
+                </ul>
+              </li>
 
-            <!-- Colección -->
-            <li class="nav-item dropdown d-inline-block">
-              <a
-                class="nav-link dropdown-toggle"
-                href="#"
-                id="coleccionDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                data-i18n="footer.nav_collection"
-              >
-                Colección
-              </a>
-              <ul
-                class="dropdown-menu dex-dropdown-menu"
-                aria-labelledby="coleccionDropdown"
-              >
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="items.html"
-                    data-i18n="nav.items"
-                    >Objetos</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="berries.html"
-                    data-i18n="nav.berries"
-                    >Bayas</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="games.html"
-                    data-i18n="nav.games"
-                    >Juegos</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="cards.html"
-                    data-i18n="nav.cards"
-                    >Cartas TCG</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="tcg-sets.html"
-                    data-i18n="nav.tcg_sets"
-                    >Sets TCG</a
-                  >
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="my-album.html"
-                    data-i18n="nav.my_album"
-                    >Mi Álbum</a
-                  >
-                </li>
-              </ul>
-            </li>
+              <!-- Colección -->
+              <li class="nav-item dropdown d-inline-block">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="coleccionDropdown"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  data-i18n="footer.nav_collection"
+                >
+                  Colección
+                </a>
+                <ul
+                  class="dropdown-menu dex-dropdown-menu"
+                  aria-labelledby="coleccionDropdown"
+                >
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="items.html"
+                      data-i18n="nav.items"
+                      >Objetos</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="berries.html"
+                      data-i18n="nav.berries"
+                      >Bayas</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="games.html"
+                      data-i18n="nav.games"
+                      >Juegos</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="cards.html"
+                      data-i18n="nav.cards"
+                      >Cartas TCG</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="tcg-sets.html"
+                      data-i18n="nav.tcg_sets"
+                      >Sets TCG</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="pack-simulator.html"
+                      data-i18n="nav.pack_simulator"
+                      >Abrir sobres Pokémon</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="my-album.html"
+                      data-i18n="nav.my_album"
+                      >Mi Álbum</a
+                    >
+                  </li>
+                </ul>
+              </li>
+            </ul>
           </nav>
         </div>
       </div>
     </header>
 
     <!-- Contenido Principal -->
-    <main class="legal-main">
+    <!-- [SECCIÓN: CONTENIDO PRINCIPAL]
+         Área principal de la página con los controles, filtros y resultados. -->
+    <main id="main-content" class="legal-main">
       <!-- Hero -->
       <section class="legal-hero">
         <div class="legal-badge">
           <i data-lucide="shield-check"></i>
           <span data-i18n="legal.last_updated">Actualizado: Octubre 2026</span>
         </div>
-        <h1 class="legal-hero-title">Política de Privacidad</h1>
+        <h2 class="legal-hero-title">Política de Privacidad</h2>
         <p class="legal-hero-desc">
-          En Poke App protegemos tu intimidad. Conoce cómo gestionamos los datos locales en tu dispositivo conforme al RGPD y la legislación vigente de protección de datos.
+          En Poke App protegemos tu intimidad. Conoce cómo gestionamos los datos
+          locales en tu dispositivo conforme al RGPD y la legislación vigente de
+          protección de datos.
         </p>
       </section>
 
@@ -432,24 +496,38 @@
           <i data-lucide="cookie"></i>
           <span data-i18n="legal.nav_cookies">Política de Cookies</span>
         </a>
+        <a href="faq.html" class="legal-tab-link">
+          <i data-lucide="help-circle"></i>
+          <span data-i18n="legal.nav_faq">Preguntas Frecuentes</span>
+        </a>
       </nav>
 
       <!-- Tarjeta 1: Principio de privacidad -->
       <article class="legal-card">
         <h2>
           <span class="section-num">1</span>
-          <span>Compromiso de Privacidad por Diseño (RGPD)</span>
+          <span data-i18n="privacy_page.s1"
+            >Compromiso de Privacidad por Diseño (RGPD)</span
+          >
         </h2>
         <div class="legal-callout legal-callout-info">
           <div class="legal-callout-icon">
             <i data-lucide="lock"></i>
           </div>
           <div>
-            <strong>Sin registros personales ni rastreo comercial:</strong> Poke App opera bajo un modelo de privacidad radical: <strong>no requerimos creación de cuenta</strong>, no solicitamos nombre, correo electrónico, teléfono ni información financiera. Tu navegación es completamente anónima.
+            <strong>Sin registros personales ni rastreo comercial:</strong> Poke
+            App opera bajo un modelo de privacidad radical:
+            <strong>no requerimos creación de cuenta</strong>, no solicitamos
+            nombre, correo electrónico, teléfono ni información financiera. Tu
+            navegación es completamente anónima.
           </div>
         </div>
         <p>
-          En cumplimiento del Reglamento General de Protección de Datos (RGPD UE 2016/679) y de la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPD-GDD), se informa a los usuarios sobre los criterios de tratamiento de datos adoptados en esta plataforma web.
+          En cumplimiento del Reglamento General de Protección de Datos (RGPD UE
+          2016/679) y de la Ley Orgánica 3/2018 de Protección de Datos
+          Personales y garantía de los derechos digitales (LOPD-GDD), se informa
+          a los usuarios sobre los criterios de tratamiento de datos adoptados
+          en esta plataforma web.
         </p>
       </article>
 
@@ -457,16 +535,23 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">2</span>
-          <span>Responsable del Tratamiento</span>
+          <span data-i18n="privacy_page.s2">Responsable del Tratamiento</span>
         </h2>
         <p>
-          El responsable del desarrollo técnico y funcionamiento de la aplicación es:
+          El responsable del desarrollo técnico y funcionamiento de la
+          aplicación es:
         </p>
         <ul>
           <li><strong>Responsable:</strong> Diego Díaz</li>
           <li><strong>Sitio Web:</strong> Poke App</li>
-          <li><strong>Naturaleza:</strong> Plataforma web divulgativa y no comercial</li>
-          <li><strong>Contacto para consultas:</strong> A través de los canales del repositorio oficial del proyecto</li>
+          <li>
+            <strong>Naturaleza:</strong> Plataforma web divulgativa y no
+            comercial
+          </li>
+          <li>
+            <strong>Contacto para consultas:</strong> A través de los canales
+            del repositorio oficial del proyecto
+          </li>
         </ul>
       </article>
 
@@ -474,23 +559,67 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">3</span>
-          <span>Tratamiento de Datos en el Dispositivo (Almacenamiento Local)</span>
+          <span data-i18n="privacy_page.s3"
+            >Tratamiento de Datos en el Dispositivo (Almacenamiento Local)</span
+          >
         </h2>
         <p>
-          La totalidad de tus datos de uso y preferencias se almacenan exclusivamente de forma local dentro del navegador de tu propio dispositivo utilizando tecnologías estándar web (<strong>LocalStorage</strong> e <strong>IndexedDB</strong>):
+          La totalidad de tus datos de uso y preferencias se almacenan
+          exclusivamente de forma local dentro del navegador de tu propio
+          dispositivo utilizando tecnologías estándar web (<strong
+            >LocalStorage</strong
+          >
+          e <strong>IndexedDB</strong>):
         </p>
         <ul>
-          <li><strong>Preferencias del usuario:</strong> Idioma seleccionado (Español, Inglés, etc.), tema visual de interfaz (Claro / Oscuro) y configuración de accesibilidad (tamaño de fuente, contraste).</li>
-          <li><strong>Caché de datos de la Pokédex:</strong> Nombres, tipos, estadísticas de Pokémon, movimientos y cartas descargadas de las APIs públicas, con el fin de evitar peticiones redundantes y permitir una navegación fluida e instantánea.</li>
-          <li><strong>Colecciones y álbumes:</strong> Cartas guardadas en la sección <em>Mi Álbum</em> y configuraciones de equipos creados en la aplicación (Team Builder y equipos para el Simulador de Combates).</li>
-          <li><strong>Consentimiento de cookies:</strong> El registro de tus preferencias sobre almacenamiento local y cookies.</li>
+          <li>
+            <strong>Preferencias del usuario:</strong> Idioma seleccionado
+            (Español, Inglés, etc.), tema visual de interfaz (Claro / Oscuro) y
+            configuración de accesibilidad (tamaño de fuente, contraste).
+          </li>
+          <li>
+            <strong>Caché de datos de la Pokédex:</strong> Nombres, tipos,
+            estadísticas de Pokémon, movimientos y cartas descargadas de las
+            APIs públicas, con el fin de evitar peticiones redundantes y
+            permitir una navegación fluida e instantánea.
+          </li>
+          <li>
+            <strong>Colecciones y álbumes:</strong> Cartas guardadas en la
+            sección <em>Mi Álbum</em> y configuraciones de equipos creados en la
+            aplicación (Team Builder y equipos para el Simulador de Combates
+            Pokémon).
+          </li>
+          <li>
+            <strong>Simulador de Apertura de Sobres TCG:</strong> Las
+            estadísticas de sesión (sobres abiertos, valor acumulado, ROI e
+            historial de aperturas) se mantienen únicamente en la memoria
+            temporal del navegador durante la sesión actual y se reinician al
+            recargar o cerrar la pestaña. Las cartas y sets consultados utilizan
+            la caché local de TCGDex a través de <code>proxy.php</code>.
+          </li>
+          <li>
+            <strong>Simulador de Combate y Sesión Segura:</strong> Las batallas
+            se calculan íntegramente en tu navegador en modo local o mediante
+            una sesión temporal y efímera en el servidor (en modo servidor
+            seguro mediante <code>battle_api.php</code>) exclusivamente para
+            ocultar la información secreta del equipo rival (movimientos,
+            naturalezas y estadísticas no reveladas). Dicha sesión no almacena
+            ningún dato identificativo personal, no persiste tras cerrar la
+            pestaña y no se comunica a terceros.
+          </li>
+          <li>
+            <strong>Consentimiento de cookies:</strong> El registro de tus
+            preferencias sobre almacenamiento local y cookies.
+          </li>
         </ul>
         <div class="legal-callout legal-callout-info">
           <div class="legal-callout-icon">
             <i data-lucide="database"></i>
           </div>
           <div>
-            <strong>Control absoluto en tu mano:</strong> Estos datos nunca se envían a ningún servidor externo, no se cruzan con perfiles de marketing ni se transmiten a terceros.
+            <strong>Control absoluto en tu mano:</strong> Estos datos nunca se
+            envían a ningún servidor externo, no se cruzan con perfiles de
+            marketing ni se transmiten a terceros.
           </div>
         </div>
       </article>
@@ -499,18 +628,45 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">4</span>
-          <span>Comunicaciones de Red con APIs de Terceros</span>
+          <span data-i18n="privacy_page.s4"
+            >Comunicaciones de Red con APIs de Terceros</span
+          >
         </h2>
         <p>
-          Para proporcionarte la información enciclopédica más actualizada, la aplicación realiza peticiones HTTP directas a servidores de fuentes públicas abiertas:
+          Para proporcionarte la información enciclopédica más actualizada, la
+          aplicación realiza peticiones HTTP directas a servidores de fuentes
+          públicas abiertas:
         </p>
         <ul>
-          <li><strong>PokeAPI (pokeapi.co):</strong> Suministro de datos de especies, evoluciones, estadísticas y sprites.</li>
-          <li><strong>TCGDex (tcgdex.net):</strong> Suministro de imágenes y datos de cartas del juego de cartas coleccionables.</li>
-          <li><strong>Bulbapedia (bulbagarden.net):</strong> Consulta de información extendida mediante el proxy local del sitio.</li>
+          <li>
+            <strong>PokeAPI (pokeapi.co):</strong> Suministro de datos de
+            especies, evoluciones, estadísticas y sprites.
+          </li>
+          <li>
+            <strong>TCGDex (tcgdex.net):</strong> Suministro de imágenes y datos
+            de cartas del juego de cartas coleccionables.
+          </li>
+          <li>
+            <strong>Bulbapedia (bulbagarden.net):</strong> Consulta de
+            información extendida mediante el proxy local del sitio.
+          </li>
+          <li>
+            <strong>Pokemon-3D-api (raw.githubusercontent.com):</strong>
+            Descarga de modelos tridimensionales (<code>.glb</code>) para el
+            visor 3D interactivo de la Pokédex.
+          </li>
+          <li>
+            <strong>jsDelivr CDN (cdn.jsdelivr.net):</strong> Carga de
+            bibliotecas técnicas de código abierto (decodificador Draco de
+            Three.js para modelos 3D y Tone.js para síntesis de audio en el
+            Simulador de Sobres).
+          </li>
         </ul>
         <p>
-          Estas solicitudes técnicas transmiten únicamente los datos técnicos habituales de conexión (como la dirección IP y la cabecera User-Agent del navegador que exige el protocolo HTTP/HTTPS). Poke App no registra ni asocia dichas direcciones IP a ninguna identidad.
+          Estas solicitudes técnicas transmiten únicamente los datos técnicos
+          habituales de conexión (como la dirección IP y la cabecera User-Agent
+          del navegador que exige el protocolo HTTP/HTTPS). Poke App no registra
+          ni asocia dichas direcciones IP a ninguna identidad.
         </p>
       </article>
 
@@ -518,18 +674,39 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">5</span>
-          <span>Tus Derechos y Cómo Ejercerlos</span>
+          <span data-i18n="privacy_page.s5"
+            >Tus Derechos y Cómo Ejercerlos</span
+          >
         </h2>
         <p>
-          Conforme a la normativa europea de protección de datos, te asisten los derechos de <strong>Acceso</strong>, <strong>Rectificación</strong>, <strong>Supresión (derecho al olvido)</strong>, <strong>Limitación del tratamiento</strong> y <strong>Oposición</strong>.
+          Conforme a la normativa europea de protección de datos, te asisten los
+          derechos de <strong>Acceso</strong>, <strong>Rectificación</strong>,
+          <strong>Supresión (derecho al olvido)</strong>,
+          <strong>Limitación del tratamiento</strong> y
+          <strong>Oposición</strong>.
         </p>
         <p>
-          Dado que Poke App no conserva datos personales identificativos en bases de datos centralizadas, puedes ejercer de manera inmediata e irrevocable tu derecho de supresión de datos locales de las siguientes maneras:
+          Dado que Poke App no conserva datos personales identificativos en
+          bases de datos centralizadas, puedes ejercer de manera inmediata e
+          irrevocable tu derecho de supresión de datos locales de las siguientes
+          maneras:
         </p>
         <ol>
-          <li><strong>Botón "Borrar Caché" en el footer:</strong> Disponible en el pie de página de la aplicación, vacía al instante la base de datos IndexedDB local.</li>
-          <li><strong>Desde la configuración de tu navegador:</strong> Puedes borrar en cualquier instante las cookies y el almacenamiento local desde el panel de privacidad de tu navegador web.</li>
-          <li><strong>Panel de Configuración de Cookies:</strong> Puedes modificar o revocar tus preferencias de almacenamiento en cualquier instante pulsando el botón <em>Configurar Cookies</em> en el footer.</li>
+          <li>
+            <strong>Botón "Borrar Caché" en el footer:</strong> Disponible en el
+            pie de página de la aplicación, vacía al instante la base de datos
+            IndexedDB local.
+          </li>
+          <li>
+            <strong>Desde la configuración de tu navegador:</strong> Puedes
+            borrar en cualquier instante las cookies y el almacenamiento local
+            desde el panel de privacidad de tu navegador web.
+          </li>
+          <li>
+            <strong>Panel de Configuración de Cookies:</strong> Puedes modificar
+            o revocar tus preferencias de almacenamiento en cualquier instante
+            pulsando el botón <em>Configurar Cookies</em> en el footer.
+          </li>
         </ol>
       </article>
 
@@ -537,10 +714,19 @@
       <article class="legal-card">
         <h2>
           <span class="section-num">6</span>
-          <span>Medidas de Seguridad</span>
+          <span data-i18n="privacy_page.s6">Medidas de Seguridad</span>
         </h2>
         <p>
-          La aplicación utiliza protocolos de cifrado y transporte seguro HTTPS en todas sus comunicaciones. Al adoptar una arquitectura donde la información permanece en el propio dispositivo del usuario, se minimiza cualquier riesgo de filtraciones masivas de datos o brechas de seguridad centralizadas.
+          La aplicación utiliza protocolos de cifrado y transporte seguro HTTPS
+          en todas sus comunicaciones y aplica medidas técnicas preventivas
+          estándar (como cabeceras de seguridad HTTP, validación y saneamiento
+          de datos, protección frente a inyecciones o XSS e integridad de
+          recursos externos) para proteger la navegación.
+        </p>
+        <p>
+          Además, al adoptar una arquitectura donde la información permanece en
+          el propio dispositivo del usuario, se minimiza cualquier riesgo de
+          filtraciones masivas de datos o brechas de seguridad centralizadas.
         </p>
       </article>
     </main>
@@ -553,6 +739,8 @@
     ></script>
 
     <!-- Footer cargado dinámicamente -->
+    <!-- [SECCIÓN: PIE DE PÁGINA]
+         Contenedor donde layout.js inyecta dinámicamente includes/footer_snippet.html. -->
     <div id="footer-placeholder"></div>
 
     <script>

@@ -1,4 +1,6 @@
 <?php
+// [SECCIÓN: PROXY DE BULBAPEDIA Y LORE POKÉMON]
+// Obtiene información enciclopédica adicional (Bulbapedia, WikiDex, PokéAPI) evitando bloqueos CORS.
 /**
  * Bulbapedia & Pokémon Lore Proxy / Scraper
  * Multi-tier encyclopedic fetcher: Bulbapedia -> WikiDex -> Pokémon Wiki -> PokéAPI
@@ -10,7 +12,15 @@ if (!ob_start("ob_gzhandler")) {
     ob_start();
 }
 
-header("Access-Control-Allow-Origin: *");
+header("X-Content-Type-Options: nosniff");
+header("X-Frame-Options: SAMEORIGIN");
+header("Referrer-Policy: strict-origin-when-cross-origin");
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$host = $_SERVER['HTTP_HOST'] ?? '';
+if ($origin && (parse_url($origin, PHP_URL_HOST) === $host || preg_match('/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/', $origin))) {
+    header("Access-Control-Allow-Origin: " . $origin);
+    header("Vary: Origin");
+}
 header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=utf-8");

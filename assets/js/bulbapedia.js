@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BULBAPEDIA]
+// Lógica JavaScript para 'bulbapedia' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 /**
  * Bulbapedia & Pokémon Lore Integration Component
  * Handles fetching and rendering extra encyclopedic data from Bulbapedia, WikiDex, and Pokémon Lore archives.

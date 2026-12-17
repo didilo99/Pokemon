@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO ENCOUNTERS]
+// Lógica JavaScript para 'encounters' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
 

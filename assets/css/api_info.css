@@ -1,3 +1,8 @@
+/* ==========================================================================
+   [SECCIÓN: ESTILOS DE API_INFO]
+   Hoja de estilos específica para la sección/página 'api_info'.
+   ========================================================================== */
+
 .api-card {
   background: #2a2a2a;
   border-radius: 12px;
@@ -135,6 +140,7 @@
   font-size: 0.85rem;
 }
 
+/* [SECCIÓN: DISEÑO RESPONSIVE (MEDIA QUERIES)] */
 @media (max-width: 768px) {
   .recent-set-row {
     flex-direction: column;

@@ -1,3 +1,8 @@
+// ==========================================================================
+// [SECCIÓN: MÓDULO BREEDING]
+// Lógica JavaScript para 'breeding' (datos, eventos y renderizado en el DOM).
+// ==========================================================================
+
 (() => {
   const API = "https://pokeapi.co/api/v2";
 
@@ -70,6 +75,7 @@
     }
   }
 
+// [SECCIÓN: CARGA DE DATOS Y API]
   function getIconByValue(name) {
     const map = {
       monster: "skull",
@@ -156,7 +162,7 @@
         }
         breedingPokemonList.appendChild(domFrag);
       } else {
-        breedingPokemonList.innerHTML = `<span class="text-muted">${I18n.t("breeding.no_pokemon", "No hay Pokémon en este grupo.")}</span>`;
+        breedingPokemonList.innerHTML = `<span class="text-muted">${I18n.t("breeding.no_pokemon", I18n.t("breeding.no_pokemon_in_group"))}</span>`;
       }
     }, 100);
 
